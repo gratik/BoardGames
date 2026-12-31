@@ -69,12 +69,4 @@ What it needs first: a display that draws bright lines with a glow and a slight 
 
 The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
 
-- [ ] [#88](https://github.com/gratik/BoardGames/issues/88) Spinball (1983)
-- [ ] [#89](https://github.com/gratik/BoardGames/issues/89) Star Castle (1983)
-- [ ] [#90](https://github.com/gratik/BoardGames/issues/90) Web Wars (1983)
-- [ ] [#91](https://github.com/gratik/BoardGames/issues/91) Art Master (1983, light pen style)
-- [ ] [#92](https://github.com/gratik/BoardGames/issues/92) AnimAction (1984, light pen style)
-- [ ] [#93](https://github.com/gratik/BoardGames/issues/93) Melody Master (1984, light pen style)
-- [ ] [#94](https://github.com/gratik/BoardGames/issues/94) 3D MineStorm (1983, 3D style)
-- [ ] [#95](https://github.com/gratik/BoardGames/issues/95) 3D Crazy Coaster (1984, 3D style)
-- [ ] [#96](https://github.com/gratik/BoardGames/issues/96) 3D Narrow Escape (1984, 3D style)
+All 28 Vectrex-style vector console titles are complete and recorded in [completed.md](completed.md).

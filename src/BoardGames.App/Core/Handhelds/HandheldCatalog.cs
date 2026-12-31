@@ -112,5 +112,14 @@ public static class HandheldCatalog
         new("ice-sub", "Ice Sub", "Navigate drifting pack ice, ping stranded divers, and torpedo mines.", "vectrex"),
         new("circuit-gt", "Circuit GT", "Hold curving apexes, shift into high gear, and pass rival racers.", "vectrex"),
         new("echo-tower", "Echo Tower", "Climb glowing bridge tiers, leap past sentries, and free your friend.", "vectrex"),
+        new("neon-table", "Neon Table", "Work twin glowing flippers, chain bumper hits, and hold the ball aloft.", "vectrex"),
+        new("ring-siege", "Ring Siege", "Blast gaps through three spinning shield rings and shatter the fortress core.", "vectrex"),
+        new("grid-weave", "Grid Weave", "Race across a glowing wire-mesh web, blasting weavers and harvesting pods.", "vectrex"),
+        new("light-sketch", "Light Sketch", "Trace glowing vector lines and stamp geometric stars across the phosphor glass.", "vectrex"),
+        new("frame-reel", "Frame Reel", "Sketch four phosphor key-frames and flip them into a looping vector animation.", "vectrex"),
+        new("tone-staff", "Tone Staff", "Place glowing notes across a five-line staff and play back your phosphor loop.", "vectrex"),
+        new("depth-mines", "Depth Mines", "Track stereo wire-mines plunging out of deep space before impact.", "vectrex"),
+        new("rail-rush", "Rail Rush", "Bank down twin stereo coaster rails and duck beneath overhead steel beams.", "vectrex"),
+        new("trench-escape", "Trench Escape", "Thread a spinning hexagonal shaft and shatter closing bulkhead gates.", "vectrex"),
     ];
 }

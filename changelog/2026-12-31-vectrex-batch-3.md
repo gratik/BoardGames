@@ -1,0 +1,1 @@
+- New: Added the final 9 original Vectrex-style games (Batch 3): Neon Table (#88), Ring Siege (#89), Grid Weave (#90), Light Sketch (#91), Frame Reel (#92), Tone Staff (#93), Depth Mines (#94), Rail Rush (#95), and Trench Escape (#96), completing all 28 vector-console titles.

@@ -18,6 +18,15 @@ import pitchKeeper from './games/pitch-keeper.js';
 import iceSub from './games/ice-sub.js';
 import circuitGt from './games/circuit-gt.js';
 import echoTower from './games/echo-tower.js';
+import neonTable from './games/neon-table.js';
+import ringSiege from './games/ring-siege.js';
+import gridWeave from './games/grid-weave.js';
+import lightSketch from './games/light-sketch.js';
+import frameReel from './games/frame-reel.js';
+import toneStaff from './games/tone-staff.js';
+import depthMines from './games/depth-mines.js';
+import railRush from './games/rail-rush.js';
+import trenchEscape from './games/trench-escape.js';
 
 export const GAMES = [
     starSapper,
@@ -39,4 +48,13 @@ export const GAMES = [
     iceSub,
     circuitGt,
     echoTower,
+    neonTable,
+    ringSiege,
+    gridWeave,
+    lightSketch,
+    frameReel,
+    toneStaff,
+    depthMines,
+    railRush,
+    trenchEscape,
 ];
