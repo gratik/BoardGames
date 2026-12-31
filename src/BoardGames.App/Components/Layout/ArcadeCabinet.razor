@@ -17,6 +17,7 @@
             <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge (Alt+[)" aria-label="Previous game">◀</button>
             <button type="button" class="cab-btn" @onclick="Random" title="Random cartridge (Alt+R)" aria-label="Random game">🎲</button>
             <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge (Alt+])" aria-label="Next game">▶</button>
+            <button type="button" class="cab-btn" @onclick="() => _showGuide = true" title="Manual, History &amp; Tutorial (Alt+G)" aria-label="Game guide">📖 Guide</button>
             <button type="button" class="cab-btn cab-copy" @onclick="CopyLinkAsync" title="Copy shareable link" aria-label="Copy link">@(_copied ? "Copied!" : "Link")</button>
             <a class="cab-btn" href="@Game.Url" target="_top" rel="noopener noreferrer" title="Open standalone page" aria-label="Open fullscreen">↗</a>
         </div>
@@ -30,6 +31,8 @@
     </div>
 </section>
 
+<ArcadeGuideDialog Game="@(_showGuide ? Game : null)" OnClose="() => _showGuide = false" />
+
 @code {
     [Parameter, EditorRequired] public Handheld Game { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
@@ -38,6 +41,7 @@
     private ElementReference _backBtn;
     private string? _focusedId;
     private bool _copied;
+    private bool _showGuide;
 
     private string EmbedUrl => BuildEmbedUrl(Game.Url);
 
@@ -113,12 +117,19 @@
         }
     }
 
+    private Task OpenGuide()
+    {
+        _showGuide = true;
+        return Task.CompletedTask;
+    }
+
     private Task OnKeyDown(KeyboardEventArgs e)
     {
         if (!e.AltKey) return Task.CompletedTask;
         return e.Key.ToLowerInvariant() switch
         {
             "b" => OnClose.InvokeAsync(),
+            "g" => OpenGuide(),
             "[" => Prev(),
             "]" => Next(),
             "r" => Random(),

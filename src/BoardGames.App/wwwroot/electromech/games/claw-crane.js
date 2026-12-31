@@ -1,4 +1,5 @@
 // Claw Crane (#177): Two-axis timing gantry with swaying mechanical claw and plush/brass prizes.
+import { drawCabinetWell, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -25,6 +26,7 @@ function spawnPrizes(rush, rng) {
 export const GAME = {
     id: 'claw-crane',
     name: 'Claw Crane',
+    like: { name: 'Erie Digger Crane', year: 1931 },
     tagline: 'Line up the overhead brass gantry, drop the swinging claw, and carry prizes to the drop chute.',
     games: { a: '5 Tokens', b: 'Golden Rush' },
     labels: { left: '◀ Left', fire: 'Drop Claw', right: 'Right ▶' },
@@ -139,21 +141,27 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#2a2235');
-                bg.addColorStop(0.75, '#191421');
-                bg.addColorStop(1, '#3a2216');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#322645', '#171122');
 
-                // Overhead brass gantry rail
-                ctx.fillStyle = '#c89b44';
+                // Recessed mirror back panel
+                ctx.fillStyle = 'rgba(255,235,190,0.04)';
+                ctx.fillRect(36, 92, W - 72, 340);
+
+                // Overhead brass gantry rail & carriage
+                const rail = ctx.createLinearGradient(0, 58, 0, 76);
+                rail.addColorStop(0, '#fff2c2');
+                rail.addColorStop(0.5, '#c89b44');
+                rail.addColorStop(1, '#5e410d');
+                ctx.fillStyle = rail;
                 ctx.fillRect(24, 62, W - 48, 14);
                 ctx.fillStyle = '#f3d280';
-                ctx.fillRect(this.x - 18, 56, 36, 26);
+                ctx.fillRect(this.x - 18, 54, 36, 28);
+                ctx.strokeStyle = '#3b2314';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x - 18, 54, 36, 28);
 
-                // Left drop chute box
-                ctx.fillStyle = '#0f0b08';
+                // Deep 3D left drop chute
+                ctx.fillStyle = '#090604';
                 ctx.fillRect(28, 438, 96, 140);
                 ctx.strokeStyle = '#d4a64a';
                 ctx.lineWidth = 4;
@@ -163,15 +171,17 @@ export const GAME = {
                 ctx.textAlign = 'center';
                 ctx.fillText('CHUTE', 76, 464);
 
-                // Prize pit bed
-                ctx.fillStyle = '#5c311b';
-                ctx.fillRect(128, 536, W - 150, 44);
+                // Bevelled prize pit bed
+                const pit = ctx.createLinearGradient(0, 530, 0, 580);
+                pit.addColorStop(0, '#7c4526');
+                pit.addColorStop(1, '#30190c');
+                ctx.fillStyle = pit;
+                ctx.fillRect(128, 534, W - 150, 46);
 
-                // Claw cable & prongs
-                ctx.strokeStyle = '#cbd5e1';
+                ctx.strokeStyle = '#e2e8f0';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.moveTo(this.x, 78);
+                ctx.moveTo(this.x, 80);
                 ctx.lineTo(this.x + this.sway * 0.4, this.y);
                 ctx.stroke();
 
@@ -189,15 +199,8 @@ export const GAME = {
                 ctx.lineTo(cx + spread * 0.55, this.y + 38);
                 ctx.stroke();
 
-                // Prizes
                 for (const p of this.prizes) {
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#fff5d8';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    drawSphere3D(ctx, p.x, p.y, p.r, '#fff6df', p.color, '#241208', 1.1);
                     ctx.fillStyle = '#1b110b';
                     ctx.font = 'bold 10px ui-monospace, monospace';
                     ctx.fillText(p.label, p.x, p.y + 3);
@@ -208,6 +211,7 @@ export const GAME = {
                     ctx.font = 'bold 22px Georgia, serif';
                     ctx.fillText(this.flashText, 240, 150);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

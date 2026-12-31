@@ -1,4 +1,5 @@
 // Mole Patrol (#178): 3x3 riveted brass-collar mechanical mallet cabinet.
+import { drawBaize, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -12,6 +13,7 @@ const HOLES = Array.from({ length: 9 }, (_, i) => ({
 export const GAME = {
     id: 'mole-patrol',
     name: 'Mole Patrol',
+    like: { name: 'Whac-A-Mole', year: 1975 },
     tagline: 'Whack brass-collar moles as the cam speeds up—bonk golden moles and dodge red bobbers!',
     games: { a: '45s Rush', b: '3-Miss' },
     labels: { left: 'Row ◀', fire: 'Whack!', right: 'Row ▶' },
@@ -132,16 +134,11 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#2a5934');
-                bg.addColorStop(1, '#18361f');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawBaize(ctx, 0, 0, W, H, '#326d3d', '#142d1a');
 
-                // Cabinet wood plaque banner
                 ctx.fillStyle = '#3b2314';
                 ctx.fillRect(28, 34, W - 56, 62);
-                ctx.strokeStyle = '#d4a64a';
+                ctx.strokeStyle = '#e5be65';
                 ctx.lineWidth = 3;
                 ctx.strokeRect(28, 34, W - 56, 62);
                 ctx.fillStyle = '#ffe9a8';
@@ -153,26 +150,31 @@ export const GAME = {
                     const pos = HOLES[i];
                     const h = this.holes[i];
 
-                    // Riveted brass collar hole
-                    ctx.fillStyle = '#0e0a07';
+                    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                    ctx.beginPath();
+                    ctx.ellipse(pos.x + 3, pos.y + 24, 48, 25, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0c0805';
                     ctx.beginPath();
                     ctx.ellipse(pos.x, pos.y + 18, 44, 24, 0, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.strokeStyle = i === this.cursor ? '#ffe9a8' : '#d4a64a';
+                    ctx.strokeStyle = i === this.cursor ? '#fff0b8' : '#d4a64a';
                     ctx.lineWidth = i === this.cursor ? 5 : 4;
                     ctx.stroke();
 
-                    // Popping character
                     if (h.kind !== 'none' && !h.hit) {
-                        const col = h.kind === 'gold' ? '#f5cb5c' : h.kind === 'decoy' ? '#d84b36' : '#8b5a2b';
-                        ctx.fillStyle = col;
+                        const topCol = h.kind === 'gold' ? '#fff3b8' : h.kind === 'decoy' ? '#ffb3a6' : '#c99057';
+                        const botCol = h.kind === 'gold' ? '#c99219' : h.kind === 'decoy' ? '#8c1d13' : '#523015';
+                        const mg = ctx.createLinearGradient(pos.x - 28, pos.y - 30, pos.x + 28, pos.y + 26);
+                        mg.addColorStop(0, topCol);
+                        mg.addColorStop(1, botCol);
+                        ctx.fillStyle = mg;
                         ctx.beginPath();
                         ctx.roundRect(pos.x - 28, pos.y - 30, 56, 56, [28, 28, 8, 8]);
                         ctx.fill();
                         ctx.strokeStyle = '#fff3cf';
                         ctx.lineWidth = 2;
                         ctx.stroke();
-                        // Eyes + nose
                         ctx.fillStyle = '#1b110b';
                         ctx.beginPath();
                         ctx.arc(pos.x - 10, pos.y - 10, 4, 0, Math.PI * 2);
@@ -184,13 +186,11 @@ export const GAME = {
                         ctx.fill();
                     }
 
-                    // Key label
-                    ctx.fillStyle = 'rgba(255,233,168,0.65)';
+                    ctx.fillStyle = 'rgba(255,233,168,0.7)';
                     ctx.font = 'bold 12px ui-monospace, monospace';
                     ctx.fillText(String(i + 1), pos.x, pos.y + 58);
                 }
 
-                // Mallet impact flash
                 if (this.malletFlash) {
                     const p = HOLES[this.malletFlash.index];
                     ctx.strokeStyle = '#fff5b8';
@@ -199,6 +199,7 @@ export const GAME = {
                     ctx.arc(p.x, p.y, 44, 0, Math.PI * 2);
                     ctx.stroke();
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

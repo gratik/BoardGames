@@ -1,4 +1,5 @@
 // Air Track (#188): Tabletop air-hockey striker duel (1P vs AI & 2P local) with brass score clock.
+import { drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 const GOAL_HALF = 84;
@@ -6,6 +7,7 @@ const GOAL_HALF = 84;
 export const GAME = {
     id: 'air-track',
     name: 'Air Track',
+    like: { name: 'Air Hockey', year: 1972 },
     tagline: 'Slide your brass mallet across the cushion table, bank shots past the AI or a friend, first to 7.',
     games: { a: 'vs AI', b: '2P Local' },
     labels: { left: '◀ Slide', fire: 'Serve', right: 'Slide ▶' },
@@ -142,24 +144,34 @@ export const GAME = {
                 this.hitPaddle(this.p2x, 72, 28);
             },
             draw(ctx) {
-                // Brushed cool-cream enamel air table
                 const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#dbeafe');
-                bg.addColorStop(0.5, '#f0f7ff');
-                bg.addColorStop(1, '#dbeafe');
+                bg.addColorStop(0, '#c8dff9');
+                bg.addColorStop(0.5, '#f2f8ff');
+                bg.addColorStop(1, '#c8dff9');
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, W, H);
 
-                // Rails & goal slots
+                // Subtle air-jet perforation dots
+                ctx.fillStyle = 'rgba(30,58,95,0.08)';
+                for (let y = 44; y < H - 40; y += 26) {
+                    for (let x = 44; x < W - 40; x += 26) {
+                        ctx.fillRect(x, y, 2, 2);
+                    }
+                }
+
+                // Brushed aluminum/navy bevelled rails
                 ctx.strokeStyle = '#1e3a5f';
-                ctx.lineWidth = 10;
+                ctx.lineWidth = 14;
                 ctx.strokeRect(20, 18, W - 40, H - 36);
-                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(27, 25, W - 54, H - 50);
+
+                ctx.fillStyle = '#090f1d';
                 ctx.fillRect(240 - GOAL_HALF, 10, GOAL_HALF * 2, 18);
                 ctx.fillRect(240 - GOAL_HALF, H - 28, GOAL_HALF * 2, 18);
 
-                // Center line & circle
-                ctx.strokeStyle = 'rgba(180,42,34,0.45)';
+                ctx.strokeStyle = 'rgba(180,42,34,0.48)';
                 ctx.lineWidth = 4;
                 ctx.beginPath();
                 ctx.moveTo(26, H / 2); ctx.lineTo(W - 26, H / 2);
@@ -168,30 +180,18 @@ export const GAME = {
                 ctx.arc(240, H / 2, 58, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // P2 / AI striker
-                const drawMallet = (x, y, col) => {
-                    ctx.fillStyle = col;
-                    ctx.beginPath();
-                    ctx.arc(x, y, 28, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#f3d280';
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-                    ctx.fillStyle = '#f8f0dc';
-                    ctx.beginPath();
-                    ctx.arc(x, y, 12, 0, Math.PI * 2);
-                    ctx.fill();
+                const drawMallet = (x, y, col, hi) => {
+                    drawSphere3D(ctx, x, y, 28, hi, col, '#18100d', 1.1);
+                    drawSphere3D(ctx, x, y, 12, '#fff9e6', '#f3e5c0', '#8c6d2c', 0.5);
                 };
-                drawMallet(this.p2x, 72, '#b42a22');
-                drawMallet(this.p1x, H - 72, '#1c6b4e');
+                drawMallet(this.p2x, 72, '#b42a22', '#ff8a7a');
+                drawMallet(this.p1x, H - 72, '#1c6b4e', '#74d6ad');
 
-                // Puck
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath();
-                ctx.arc(this.puck.x, this.puck.y, this.puck.r, 0, Math.PI * 2);
-                ctx.fill();
+                drawSphere3D(ctx, this.puck.x, this.puck.y, this.puck.r, '#475569', '#0f172a', '#020617', 0.9);
                 ctx.strokeStyle = '#f3cb60';
                 ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(this.puck.x, this.puck.y, this.puck.r, 0, Math.PI * 2);
                 ctx.stroke();
 
                 if (this.flash > 0) {
@@ -200,6 +200,7 @@ export const GAME = {
                     ctx.textAlign = 'center';
                     ctx.fillText(this.flashText, 240, H / 2);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

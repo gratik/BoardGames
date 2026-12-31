@@ -1,4 +1,5 @@
 // Penny Pusher (#184): Moving brass pusher shelf cascades coins and prize chips over the ledge.
+import { drawCabinetWell, drawWoodPlanks, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -21,6 +22,7 @@ function seedDeck(rng, frenzy) {
 export const GAME = {
     id: 'penny-pusher',
     name: 'Penny Pusher',
+    like: { name: 'Coin Pusher / Penny Falls', year: 1964 },
     tagline: 'Time brass coin drops behind the moving pusher shelf and cascade prize discs over the ledge.',
     games: { a: '20 Coins', b: 'Prize Frenzy' },
     labels: { left: '◀ Slot', fire: 'Drop Coin', right: 'Slot ▶' },
@@ -161,71 +163,48 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#23160f');
-                bg.addColorStop(0.55, '#4c2c18');
-                bg.addColorStop(1, '#261409');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
-
-                // Side loss gutters
-                ctx.fillStyle = '#0c0704';
+                drawCabinetWell(ctx, W, H, '#321e11', '#1a0f08');
+                // Side loss gutters with recessed depth
+                ctx.fillStyle = '#090503';
                 ctx.fillRect(0, 90, 56, H - 90);
                 ctx.fillRect(W - 56, 90, 56, H - 90);
-                ctx.fillStyle = 'rgba(216,75,54,0.45)';
+                ctx.fillStyle = 'rgba(216,75,54,0.5)';
                 ctx.font = 'bold 11px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText('LOST', 28, 320);
                 ctx.fillText('LOST', W - 28, 320);
 
-                // Brass payout deck & red lip
-                ctx.fillStyle = '#6f4627';
-                ctx.fillRect(56, 110, W - 112, 390);
-                ctx.fillStyle = '#c89b44';
+                // Varnished brass-rimmed payout deck
+                drawWoodPlanks(ctx, 56, 110, W - 112, 390, '#784a26', '#4a2a13');
+                const lip = ctx.createLinearGradient(0, 492, 0, 510);
+                lip.addColorStop(0, '#fff2c2');
+                lip.addColorStop(0.5, '#c89b44');
+                lip.addColorStop(1, '#5e410d');
+                ctx.fillStyle = lip;
                 ctx.fillRect(56, 496, W - 112, 12);
 
-                // Lower payout tray glow
-                ctx.fillStyle = '#140c07';
+                ctx.fillStyle = '#0e0804';
                 ctx.fillRect(56, 508, W - 112, 74);
                 ctx.fillStyle = '#ffe9a8';
                 ctx.font = 'bold 14px ui-monospace, monospace';
                 ctx.fillText('PAYOUT TRAY', 240, 550);
 
-                // Moving brass pusher shelf
+                // 3D beveled brass pusher shelf with drop shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fillRect(58, this.shelfY - 4, W - 116, 14);
                 const shelfGrad = ctx.createLinearGradient(0, this.shelfY - 46, 0, this.shelfY);
-                shelfGrad.addColorStop(0, '#8c661c');
-                shelfGrad.addColorStop(0.85, '#e8bf60');
-                shelfGrad.addColorStop(1, '#fff1b5');
+                shelfGrad.addColorStop(0, '#735112');
+                shelfGrad.addColorStop(0.7, '#d9ad4f');
+                shelfGrad.addColorStop(1, '#fff3bf');
                 ctx.fillStyle = shelfGrad;
                 ctx.fillRect(58, this.shelfY - 46, W - 116, 46);
                 ctx.strokeStyle = '#3a2208';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(58, this.shelfY - 46, W - 116, 46);
 
-                // Coins & ruby prize discs
                 for (const c of this.deck) {
-                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-                    ctx.beginPath();
-                    ctx.arc(c.x + 2, c.y + 4, c.r, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    const cg = ctx.createRadialGradient(c.x - 4, c.y - 4, 2, c.x, c.y, c.r);
-                    if (c.prize) {
-                        cg.addColorStop(0, '#ffd4cc');
-                        cg.addColorStop(0.55, '#d84b36');
-                        cg.addColorStop(1, '#6b120d');
-                    } else {
-                        cg.addColorStop(0, '#fff4be');
-                        cg.addColorStop(0.6, '#d4a64a');
-                        cg.addColorStop(1, '#7a5410');
-                    }
-                    ctx.fillStyle = cg;
-                    ctx.beginPath();
-                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = c.prize ? '#ffe9a8' : '#573a0a';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    if (c.prize) drawSphere3D(ctx, c.x, c.y, c.r, '#ffdad2', '#d84b36', '#5e0f0a', 1.15);
+                    else drawSphere3D(ctx, c.x, c.y, c.r, '#fff8cf', '#d8aa4a', '#68450b', 1.0);
                 }
 
                 // Overhead brass drop slot
@@ -244,6 +223,7 @@ export const GAME = {
                     ctx.font = 'bold 20px Georgia, serif';
                     ctx.fillText(this.flashText, 240, 142);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

@@ -71,4 +71,23 @@ public class HandheldCatalogTests
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "pie-noon" && g.Matches("duel"));
         Assert.DoesNotContain(HandheldCatalog.Every, g => g.Id == "star-sapper" && g.Matches("handheld"));
     }
+
+    [Fact]
+    public void EveryElectronicGame_HasCompleteManualHistoryAndTutorial()
+    {
+        foreach (var game in HandheldCatalog.Every)
+        {
+            Assert.True(ArcadeGuideCatalog.All.ContainsKey(game.Id), $"Missing ArcadeGuideCatalog entry for {game.Id}");
+            var guide = ArcadeGuideCatalog.Get(game.Id);
+            Assert.False(string.IsNullOrWhiteSpace(guide.OriginalName), game.Id);
+            Assert.False(string.IsNullOrWhiteSpace(guide.YearLabel), game.Id);
+            Assert.False(string.IsNullOrWhiteSpace(guide.Era), game.Id);
+            Assert.False(string.IsNullOrWhiteSpace(guide.Maker), game.Id);
+            Assert.True(guide.History.Length >= 40, $"{game.Id}: history too short");
+            Assert.False(string.IsNullOrWhiteSpace(guide.Objective), game.Id);
+            Assert.NotEmpty(guide.Controls);
+            Assert.NotEmpty(guide.Tips);
+            Assert.True(guide.TutorialSteps.Count >= 3, $"{game.Id}: needs at least 3 tutorial steps");
+        }
+    }
 }

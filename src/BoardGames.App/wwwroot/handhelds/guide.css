@@ -1,0 +1,140 @@
+/* Shared Manual / History / Interactive Tutorial card for standalone arcade pages. */
+.ag-card {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 166, 74, 0.35);
+    background: rgba(15, 18, 24, 0.72);
+    color: #eef1f8;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.ag-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.ag-year-badge {
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 210, 128, 0.5);
+    background: rgba(212, 166, 74, 0.16);
+    color: #ffe7a3;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.ag-tabs {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.ag-tab {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 0.3rem 0.7rem;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ag-tab[aria-selected="true"] {
+    background: #d94e1f;
+    border-color: #ff8c66;
+    color: #ffffff;
+}
+
+.ag-panel {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.ag-panel h3 {
+    margin: 0.75rem 0 0.3rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #f3d280;
+}
+
+.ag-panel ul {
+    margin: 0.2rem 0 0.6rem;
+    padding-left: 1.2rem;
+}
+
+.ag-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.ag-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.ag-meta span {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+}
+
+.ag-tut-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.ag-tut-progress i {
+    display: block;
+    height: 100%;
+    background: #4ef0b5;
+    transition: width 180ms ease;
+}
+
+.ag-tut-step {
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(78, 240, 181, 0.3);
+    background: rgba(78, 240, 181, 0.08);
+    margin-bottom: 0.7rem;
+}
+
+.ag-tut-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ag-tut-nav button {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    padding: 0.32rem 0.8rem;
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ag-tut-nav button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

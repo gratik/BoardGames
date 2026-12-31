@@ -1,4 +1,5 @@
 // Fortune Wheel (#186): Weighted brass-peg carnival spinner with leather flapper clicker.
+import { drawCabinetWell, drawBrassPost, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -20,6 +21,7 @@ const WEDGES = [
 export const GAME = {
     id: 'fortune-wheel',
     name: 'Fortune Wheel',
+    like: { name: 'Big Six / Carnival Wheel', year: 1880 },
     tagline: 'Spin the weighted brass-peg wheel past the leather flapper and build your jackpot multiplier.',
     games: { a: '7 Spins', b: 'Jackpot Run' },
     labels: { left: 'Slow Spin', fire: 'Spin!', right: 'Fast Spin' },
@@ -112,14 +114,16 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#3a1420');
-                bg.addColorStop(1, '#18090e');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#441624', '#18080e');
 
                 const cx = 240, cy = 290, r = 192;
                 const slice = (Math.PI * 2) / WEDGES.length;
+
+                // Cast shadow behind heavy wooden wheel
+                ctx.fillStyle = 'rgba(0,0,0,0.58)';
+                ctx.beginPath();
+                ctx.arc(cx + 4, cy + 12, r + 6, 0, Math.PI * 2);
+                ctx.fill();
 
                 ctx.save();
                 ctx.translate(cx, cy);
@@ -147,31 +151,27 @@ export const GAME = {
                     ctx.fillText(w.label, r - 22, 0);
                     ctx.restore();
 
-                    // Outer brass peg
-                    const px = Math.cos(a0) * (r - 2);
-                    const py = Math.sin(a0) * (r - 2);
-                    ctx.fillStyle = '#fff1b5';
-                    ctx.beginPath();
-                    ctx.arc(px, py, 6, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawBrassPost(ctx, Math.cos(a0) * (r - 2), Math.sin(a0) * (r - 2), 6);
                 }
 
-                // Center brass hub
-                ctx.fillStyle = '#d4a64a';
+                // Overhead 3D rim gloss
+                const sheen = ctx.createRadialGradient(-40, -60, 12, 0, 0, r);
+                sheen.addColorStop(0, 'rgba(255,250,225,0.20)');
+                sheen.addColorStop(0.6, 'rgba(0,0,0,0)');
+                sheen.addColorStop(1, 'rgba(0,0,0,0.32)');
+                ctx.fillStyle = sheen;
                 ctx.beginPath();
-                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = '#fff2c2';
-                ctx.lineWidth = 4;
-                ctx.stroke();
+
+                drawBrassPost(ctx, 0, 0, 35);
                 ctx.fillStyle = '#241405';
-                ctx.font = 'bold 16px ui-monospace, monospace';
+                ctx.font = 'bold 18px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(`${this.mult}×`, 0, 1);
                 ctx.restore();
 
-                // Top leather flapper pointer
                 ctx.save();
                 ctx.translate(cx, cy - r - 10);
                 ctx.rotate(-this.flapperKick * 0.45);
@@ -187,12 +187,12 @@ export const GAME = {
                 ctx.stroke();
                 ctx.restore();
 
-                // Banner text
                 ctx.fillStyle = '#ffe9a8';
                 ctx.font = 'bold 24px Georgia, serif';
                 ctx.textAlign = 'center';
                 if (this.flash > 0) ctx.fillText(this.flashText, 240, 540);
                 else ctx.fillText(this.spinning ? 'ROUND AND ROUND…' : 'PRESS SPIN!', 240, 540);
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

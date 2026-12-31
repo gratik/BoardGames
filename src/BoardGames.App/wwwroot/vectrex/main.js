@@ -3,6 +3,7 @@ import { GAMES } from './games.js';
 import { Vector } from './vector.js';
 import { beep, muted, setMuted } from '../handhelds/beeps.js';
 import { best, keep } from '../handhelds/scores.js';
+import { mountArcadeGuide } from '../handhelds/guide.js';
 
 const $ = (selector) => document.querySelector(selector);
 const wanted = new URLSearchParams(location.search).get('game');
@@ -225,6 +226,7 @@ function build() {
     keyControls();
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
     demo();
+    mountArcadeGuide(machine.id, $('.notes'));
     requestAnimationFrame((now) => { lastFrame = now; frame(now); });
 }
 

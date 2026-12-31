@@ -1,0 +1,88 @@
+@using BoardGames.App.Core.Handhelds
+@if (Game is not null)
+{
+    var guide = ArcadeGuideCatalog.Get(Game.Id);
+    <div class="ag-backdrop" @onclick="OnClose" @onkeydown="OnKeyDown">
+        <aside class="ag-modal" role="dialog" aria-modal="true" aria-label="@($"{Game.Name} manual, history and tutorial")" tabindex="-1" @onclick:stopPropagation="true">
+            <header class="ag-modal-head">
+                <div>
+                    <span class="ag-modal-chip">@guide.OriginalName · @guide.YearLabel</span>
+                    <h2>@Game.Name</h2>
+                </div>
+                <button type="button" class="btn btn-icon" @onclick="OnClose" aria-label="Close guide">
+                    <Icon Name="close" />
+                </button>
+            </header>
+
+            <div class="ag-modal-tabs" role="tablist">
+                <button type="button" role="tab" aria-selected="@(_tab == "manual" ? "true" : "false")"
+                        class="ag-modal-tab @(_tab == "manual" ? "is-active" : null)"
+                        @onclick='() => _tab = "manual"'>📖 Manual</button>
+                <button type="button" role="tab" aria-selected="@(_tab == "history" ? "true" : "false")"
+                        class="ag-modal-tab @(_tab == "history" ? "is-active" : null)"
+                        @onclick='() => _tab = "history"'>📜 History</button>
+                <button type="button" role="tab" aria-selected="@(_tab == "tutorial" ? "true" : "false")"
+                        class="ag-modal-tab @(_tab == "tutorial" ? "is-active" : null)"
+                        @onclick='() => _tab = "tutorial"'>🎓 Tutorial</button>
+            </div>
+
+            <div class="ag-modal-body" role="tabpanel">
+                @if (_tab == "manual")
+                {
+                    <h3>Objective</h3>
+                    <p>@guide.Objective</p>
+                    <h3>Controls</h3>
+                    <ul>@foreach (var c in guide.Controls) { <li>@c</li> }</ul>
+                    <h3>Tips</h3>
+                    <ul>@foreach (var t in guide.Tips) { <li>@t</li> }</ul>
+                }
+                else if (_tab == "history")
+                {
+                    <div class="ag-meta-grid">
+                        <div><span>Inspired by</span><strong>@guide.OriginalName</strong></div>
+                        <div><span>Introduced</span><strong>@guide.YearLabel</strong></div>
+                        <div><span>Era / Format</span><strong>@guide.Era</strong></div>
+                        <div><span>Origin / Maker</span><strong>@guide.Maker</strong></div>
+                    </div>
+                    <h3>Historical Notes</h3>
+                    <p>@guide.History</p>
+                }
+                else
+                {
+                    var total = Math.Max(1, guide.TutorialSteps.Count);
+                    var pct = (int)Math.Round((_step + 1) * 100.0 / total);
+                    <div class="ag-bar"><i style="width:@(pct)%"></i></div>
+                    <div class="ag-step-box">
+                        <strong>Step @(_step + 1) of @total</strong>
+                        <p>@guide.TutorialSteps[Math.Clamp(_step, 0, total - 1)]</p>
+                    </div>
+                    <div class="ag-step-nav">
+                        <button type="button" class="btn btn-sm btn-outline" disabled="@(_step == 0)" @onclick="() => _step = Math.Max(0, _step - 1)">← Back</button>
+                        <button type="button" class="btn btn-sm btn-primary" @onclick="() => _step = _step >= total - 1 ? 0 : _step + 1">@(_step >= total - 1 ? "Restart ↺" : "Next →")</button>
+                    </div>
+                }
+            </div>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public Handheld? Game { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string _tab = "manual";
+    private int _step;
+    private string? _lastId;
+
+    protected override void OnParametersSet()
+    {
+        if (Game?.Id != _lastId)
+        {
+            _lastId = Game?.Id;
+            _tab = "manual";
+            _step = 0;
+        }
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask;
+}

@@ -5,6 +5,7 @@ import { GAMES } from './games.js';
 import { Screen } from './lcd.js';
 import { beep, muted, setMuted } from './beeps.js';
 import { best, keep } from './scores.js';
+import { mountArcadeGuide } from './guide.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 function actionPad(action, label) {
@@ -322,6 +323,7 @@ function build() {
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 
     showClock();
+    mountArcadeGuide(handheld.id, $('.notes'));
     requestAnimationFrame((now) => { lastFrame = now; frame(now); });
 }
 

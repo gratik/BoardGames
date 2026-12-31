@@ -824,3 +824,10 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 
 - Completed the remaining 5 Electromechanical cabinets (**278** total games across the app, **102** arcade titles with distinct verified WebP previews): **Penny Pusher** (`#184`), **Bagatelle Brass** (`#185`), **Fortune Wheel** (`#186`), **Gallery Shot** (`#187`), and **Air Track** (`#188`, with local 2P Duel support added to `HandheldCatalog.DuelIds`).
 - Added headless simulation unit tests for all 10 electromechanical games in `tests/handhelds/electromech.test.mjs`, updated `HandheldCatalogTests` and `GameLobbyTests`, and synced `App.razor`, `CommandPalette.razor`, `manifest.webmanifest`, `README.md`, `docs/architecture.md`, and `docs/roadmap.md`.
+
+
+## 2026-12-31 — Electromechanical 3D Playfields, Chime Audio & 102 Electronic Game Guides
+
+- Upgraded all 10 `wwwroot/electromech/` cabinets with `stage3d.js` recessed 3D-depth rendering (varnished wood planks, woven baize, overhead spotlight pools, bevelled rails, riveted brass corners, shadowed domed spheres/bumpers), hit-spark bursts, cabinet shake, and `like: { name, year }` provenance metadata; re-rendered all 10 distinct WebP previews.
+- Upgraded `wwwroot/electromech/chimes.js` with polyphony-guarded metallic chime-bar synthesis (inharmonic xylophone overtones `1 : 2.756 : 5.404`), spring plunger sweeps, dual-coil solenoid thumps, bouncing coin drops, wooden mallet thwacks, and mechanical score-reel advance clacks.
+- Added `ArcadeGuideCatalog.cs`, `GET /api/arcade-guides/{id}`, `ArcadeGuideDialog.razor` (`📖 Guide` button / `Alt+G` inside `ArcadeCabinet`), and standalone `wwwroot/handhelds/guide.js` + `guide.css` delivering tabbed **Manual · History & Date · Interactive Tutorial** across all **102** electronic games, verified by `HandheldCatalogTests.EveryElectronicGame_HasCompleteManualHistoryAndTutorial`.

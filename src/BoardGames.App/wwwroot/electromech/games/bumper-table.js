@@ -1,4 +1,5 @@
 // Bumper Table (#176): 1960s electromechanical chime-reel pinball with twin flippers,
+import { drawCabinetWell, drawBumper3D, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 // three glowing pop bumpers, drop targets and bonus multiplier.
 const W = 480;
 const H = 600;
@@ -12,6 +13,7 @@ const BUMPERS = [
 export const GAME = {
     id: 'bumper-table',
     name: 'Bumper Table',
+    like: { name: 'Electromechanical Pinball', year: 1947 },
     tagline: 'Work twin electromechanical flippers, light pop bumpers, drop targets, and ring the brass chime reels.',
     games: { a: '3-Ball', b: '2x Bonus' },
     labels: { left: 'Left Flip', fire: 'Plunge', right: 'Right Flip' },
@@ -195,27 +197,27 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#1f3659');
-                bg.addColorStop(0.55, '#192a47');
-                bg.addColorStop(1, '#101b30');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#24416b', '#13223b');
 
-                // Playfield decorative stripes
-                ctx.strokeStyle = 'rgba(243,210,128,0.16)';
+                // Painted art-deco playfield chevrons
+                ctx.strokeStyle = 'rgba(243,210,128,0.18)';
                 ctx.lineWidth = 3;
                 ctx.strokeRect(24, 24, W - 48, H - 48);
+                ctx.beginPath();
+                ctx.moveTo(240, 140); ctx.lineTo(110, 390);
+                ctx.moveTo(240, 140); ctx.lineTo(370, 390);
+                ctx.stroke();
 
-                // Multiplier indicator lamp
                 ctx.fillStyle = '#ffe9a8';
                 ctx.font = 'bold 18px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText(`BONUS ${this.mult}×`, 240, 390);
 
-                // Drop targets
+                // Drop targets with 3D cast shadows
                 for (let i = 0; i < 3; i++) {
                     const tx = 148 + i * 92;
+                    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                    ctx.fillRect(tx - 22, 87, 48, 18);
                     ctx.fillStyle = this.targets[i] ? '#f3cb60' : 'rgba(255,255,255,0.12)';
                     ctx.fillRect(tx - 24, 82, 48, 18);
                     ctx.strokeStyle = '#fff5d4';
@@ -223,64 +225,54 @@ export const GAME = {
                     ctx.strokeRect(tx - 24, 82, 48, 18);
                 }
 
-                // Pop bumpers
+                // Multi-ring 3D pop bumpers
                 for (let i = 0; i < BUMPERS.length; i++) {
                     const bmp = BUMPERS[i];
-                    const glow = this.bumperFlash[i];
-                    ctx.fillStyle = glow > 0.1 ? '#fff4b8' : bmp.color;
-                    ctx.beginPath();
-                    ctx.arc(bmp.x, bmp.y, bmp.r + glow * 4, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#f8e6b8';
-                    ctx.lineWidth = 5;
-                    ctx.stroke();
-                    ctx.fillStyle = '#1b110b';
-                    ctx.font = 'bold 13px ui-monospace, monospace';
-                    ctx.fillText(String(bmp.pts), bmp.x, bmp.y + 4);
+                    drawBumper3D(ctx, bmp.x, bmp.y, bmp.r, bmp.color, String(bmp.pts), this.bumperFlash[i]);
                 }
 
-                // Drain guide rails
-                ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 10;
+                // Bevelled brass drain guide rails
                 ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(32, 417); ctx.lineTo(136, 517);
+                ctx.moveTo(452, 417); ctx.lineTo(348, 517);
+                ctx.stroke();
+                ctx.strokeStyle = '#e0b355';
+                ctx.lineWidth = 10;
                 ctx.beginPath();
                 ctx.moveTo(30, 412); ctx.lineTo(134, 512);
                 ctx.moveTo(450, 412); ctx.lineTo(346, 512);
                 ctx.stroke();
 
-                // Flippers
                 const drawFlip = (px, py, len, ang) => {
-                    ctx.strokeStyle = '#f3e5c3';
-                    ctx.lineWidth = 16;
+                    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+                    ctx.lineWidth = 18;
                     ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(px + 2, py + 6);
+                    ctx.lineTo(px + Math.cos(ang) * len + 2, py + Math.sin(ang) * len + 6);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#f8ecd0';
+                    ctx.lineWidth = 16;
                     ctx.beginPath();
                     ctx.moveTo(px, py);
                     ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
                     ctx.stroke();
-                    ctx.fillStyle = '#b42a22';
-                    ctx.beginPath();
-                    ctx.arc(px, py, 9, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawSphere3D(ctx, px, py, 9, '#ffd0c7', '#b42a22', '#4c0d09', 0.4);
                 };
                 drawFlip(134, 512, 92, this.leftAngle);
                 drawFlip(346, 512, 92, this.rightAngle);
 
-                // Steel pinball
                 if (this.ball) {
-                    const b = this.ball;
-                    const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
-                    grad.addColorStop(0, '#ffffff');
-                    grad.addColorStop(0.55, '#cbd5e1');
-                    grad.addColorStop(1, '#1e293b');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawSphere3D(ctx, this.ball.x, this.ball.y, this.ball.r, '#ffffff', '#dbe4ee', '#1e293b', 1.4);
                 } else if (!this.over) {
                     ctx.fillStyle = '#ffe9a8';
                     ctx.font = 'bold 16px ui-monospace, monospace';
                     ctx.fillText('PRESS PLUNGE', 240, 445);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

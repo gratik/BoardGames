@@ -1,8 +1,10 @@
 if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');
 import { GAMES } from './games.js';
 import { playChime } from './chimes.js';
+import { drawGlassSheen } from './stage3d.js';
 import { muted, setMuted } from '../handhelds/beeps.js';
 import { best, keep } from '../handhelds/scores.js';
+import { mountArcadeGuide } from '../handhelds/guide.js';
 
 const $ = (s) => document.querySelector(s);
 const wanted = new URLSearchParams(location.search).get('game');
@@ -19,12 +21,50 @@ let mode = 'a';
 let lastFrame = 0;
 let bulbClock = 0;
 let lastScore = -1;
+let shake = 0;
+let sparks = [];
+
+function spawnSparks(count = 10, color = '#ffe599') {
+    const cx = canvas.width * (0.28 + Math.random() * 0.44);
+    const cy = canvas.height * (0.22 + Math.random() * 0.42);
+    for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 145;
+        sparks.push({ x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.25 + Math.random() * 0.25, max: 0.5, color });
+    }
+}
+
+function tickSparks(dt) {
+    const next = [];
+    for (const p of sparks) {
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 240 * dt;
+        next.push(p);
+    }
+    sparks = next;
+}
+
+function drawSparks() {
+    for (const p of sparks) {
+        const a = Math.max(0, p.life / p.max);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5 + a * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+}
 
 function say(text) { $('#status').textContent = text; }
 
 function updateDrums(score) {
     const val = Math.max(0, Math.min(99999, Math.floor(score)));
     if (val === lastScore) return;
+    if (state === 'playing' && lastScore >= 0 && val > lastScore) playChime('reel');
     lastScore = val;
     const text = String(val).padStart(5, '0');
     for (let i = 0; i < drums.length; i++) drums[i].textContent = text[i];
@@ -50,6 +90,8 @@ function start(next) {
     mode = next;
     game = machine.create({ mode });
     lastScore = -1;
+    sparks = [];
+    shake = 0;
     state = 'playing';
     playChime('start');
     say(`${machine.games[mode]} — good luck!`);
@@ -82,7 +124,12 @@ function flushSounds() {
     if (!game?.sounds?.length) return;
     const batch = game.sounds.splice(0, game.sounds.length);
     if (state !== 'playing' && state !== 'over') return;
-    for (const s of batch) playChime(s);
+    for (const s of batch) {
+        playChime(s);
+        if (s === 'jackpot') { shake = 5.5; spawnSparks(18, '#ffe98a'); }
+        else if (s === 'bumper' || s === 'bell') { shake = Math.max(shake, 3.0); spawnSparks(8, '#fff0b3'); }
+        else if (s === 'chime') spawnSparks(6, '#ffd27d');
+    }
 }
 
 function tickBulbs(dt) {
@@ -98,6 +145,8 @@ function frame(ts) {
     const dt = Math.min(0.05, (ts - lastFrame) / 1000);
     lastFrame = ts;
     tickBulbs(dt);
+    tickSparks(dt);
+    shake = Math.max(0, shake - dt * 18);
     if (game) {
         if (state === 'playing') {
             game.tick(dt);
@@ -108,7 +157,14 @@ function frame(ts) {
             game.tick(dt * 0.45);
             game.sounds.length = 0;
         }
+        ctx.save();
+        if (shake > 0.2) {
+            ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
+        }
         game.draw(ctx, canvas.width, canvas.height);
+        drawSparks();
+        drawGlassSheen(ctx, canvas.width, canvas.height);
+        ctx.restore();
     }
     requestAnimationFrame(frame);
 }
@@ -224,6 +280,7 @@ function setup() {
     });
 
     demo();
+    mountArcadeGuide(machine.id, $('.notes'));
     requestAnimationFrame(frame);
 }
 

@@ -5,6 +5,7 @@ import { GAMES } from './games.js';
 import { Glow } from './glow.js';
 import { beep, muted, setMuted } from '../handhelds/beeps.js';
 import { best, keep } from '../handhelds/scores.js';
+import { mountArcadeGuide } from '../handhelds/guide.js';
 
 const STEER = {
     ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
@@ -280,6 +281,7 @@ function build() {
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 
     demo();
+    mountArcadeGuide(machine.id, $('.notes'));
     requestAnimationFrame((now) => { lastFrame = now; frame(now); });
 }
 

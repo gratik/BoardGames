@@ -248,3 +248,11 @@ The application now presents **268 games** inside a single unified lobby (`GameL
   - `GET /sitemap.xml` — dynamically lists `/`, `/handhelds/`, `/tabletops/`, `/vectrex/`, and every `/print/{game}`.
   - `wwwroot/robots.txt` — allows public pages and disallows `/ping` and `/health`.
 - **Deep-link query parameters on `/` (`Home.razor`):** `/?room=CODE`, `/?game=...`, `/?arcade=<id>`, `/?cmd=daily`, `/?challenge=...`, and `/?dealChallenge=...`.
+
+
+## Electronic Game Manuals, Histories & Interactive Tutorials
+
+- **`ArcadeGuideCatalog.cs`** is the single source of truth for **all 102 electronic games** (43 LCD handhelds, 21 VFD tabletops, 28 Vectrex CRT vector titles, and 10 electromechanical cabinets): original inspiration name, verified introduction year, era/format, maker/origin, historical notes, objective, controls, tips, and a 4-step interactive tutorial.
+- **`GET /api/arcade-guides/{id}`** serves guide JSON (cached 1 h) directly to the standalone arcade pages via `wwwroot/handhelds/guide.js` + `guide.css`.
+- **`ArcadeGuideDialog.razor`** opens from the `📖 Guide` button (`Alt+G`) inside `ArcadeCabinet.razor`, giving identical tabbed Manual / History / Tutorial access inside the Blazor shell.
+- **`wwwroot/electromech/stage3d.js`** and upgraded **`chimes.js`** provide recessed 3D-depth shading, wood planks, woven baize, domed brass/chrome/wood spheres with shadows, glowing pop bumpers, hit-spark bursts, cabinet shake, and polyphony-guarded metallic chime-bar + solenoid + reel-clack audio.

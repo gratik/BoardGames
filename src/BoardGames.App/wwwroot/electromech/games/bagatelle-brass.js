@@ -1,4 +1,5 @@
 // Bagatelle Brass (#185): Tabletop spring-plunger marble board with brass arches and nail forest.
+import { drawCabinetWell, drawBrassPost, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -23,6 +24,7 @@ const CUPS = [
 export const GAME = {
     id: 'bagatelle-brass',
     name: 'Bagatelle Brass',
+    like: { name: 'Bagatelle', year: 1777 },
     tagline: 'Pull the spring plunger and bank glass marbles around the arch into numbered brass scoring cups.',
     games: { a: '9 Marbles', b: 'Double Cup' },
     labels: { left: 'Softer ◀', fire: 'Plunge!', right: 'Harder ▶' },
@@ -162,16 +164,10 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#5a241b');
-                bg.addColorStop(0.5, '#7a3327');
-                bg.addColorStop(1, '#3d1610');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#6a281d', '#33120c');
 
-                // Brass curved rim
-                ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#e0b355';
+                ctx.lineWidth = 7;
                 ctx.beginPath();
                 ctx.arc(240, 230, 198, Math.PI, 0, false);
                 ctx.lineTo(W - 26, 560);
@@ -179,9 +175,12 @@ export const GAME = {
                 ctx.closePath();
                 ctx.stroke();
 
-                // Scoring cups with brass arches
                 for (const cup of CUPS) {
-                    ctx.fillStyle = '#180b07';
+                    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+                    ctx.beginPath();
+                    ctx.arc(cup.x + 2, cup.y + 4, cup.r + 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#140906';
                     ctx.beginPath();
                     ctx.arc(cup.x, cup.y, cup.r, 0, Math.PI * 2);
                     ctx.fill();
@@ -195,40 +194,23 @@ export const GAME = {
                     ctx.fillText(cup.label, cup.x, cup.y);
                 }
 
-                // Brass nails
-                for (const n of NAILS) {
-                    const ng = ctx.createRadialGradient(n.x - 2, n.y - 2, 1, n.x, n.y, 6);
-                    ng.addColorStop(0, '#fff7cc');
-                    ng.addColorStop(1, '#8c6115');
-                    ctx.fillStyle = ng;
-                    ctx.beginPath();
-                    ctx.arc(n.x, n.y, 5.5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
+                for (const n of NAILS) drawBrassPost(ctx, n.x, n.y, 6);
 
-                // Plunger bar
-                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillStyle = 'rgba(0,0,0,0.55)';
                 ctx.fillRect(88, 566, W - 176, 14);
                 ctx.fillStyle = '#f3cb60';
                 ctx.fillRect(90, 568, (W - 180) * this.power, 10);
 
-                // Waiting / rolling marble
                 const mx = this.ball ? this.ball.x : W - 46;
                 const my = this.ball ? this.ball.y : 525;
-                const mg = ctx.createRadialGradient(mx - 3, my - 3, 1, mx, my, 10);
-                mg.addColorStop(0, '#e0f2fe');
-                mg.addColorStop(0.55, '#60a5fa');
-                mg.addColorStop(1, '#1e3a8a');
-                ctx.fillStyle = mg;
-                ctx.beginPath();
-                ctx.arc(mx, my, 10, 0, Math.PI * 2);
-                ctx.fill();
+                drawSphere3D(ctx, mx, my, 10.5, '#f0f9ff', '#60a5fa', '#1e3a8a', 1.3);
 
                 if (this.flash > 0) {
                     ctx.fillStyle = '#ffe9a8';
                     ctx.font = 'bold 26px Georgia, serif';
                     ctx.fillText(this.flashText, 240, 88);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

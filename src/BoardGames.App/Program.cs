@@ -118,6 +118,12 @@ app.MapGet("/health", (HttpContext ctx, OnlineRoomService rooms) =>
     });
 }).DisableAntiforgery();
 
+app.MapGet("/api/arcade-guides/{id}", (string id, HttpContext ctx) =>
+{
+    ctx.Response.Headers.CacheControl = "public, max-age=3600";
+    return Results.Json(ArcadeGuideCatalog.Get(id));
+}).DisableAntiforgery();
+
 app.MapGet("/sitemap.xml", (HttpContext ctx) =>
 {
     var origin = $"{ctx.Request.Scheme}://{ctx.Request.Host}";

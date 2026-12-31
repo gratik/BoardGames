@@ -1,4 +1,5 @@
 // Pachinko (#175): Vertical brass-pin cabinet with tulip catchers and center jackpot chute.
+import { drawBaize, drawBrassPost, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -27,6 +28,7 @@ const POCKETS = [
 export const GAME = {
     id: 'pachinko',
     name: 'Pachinko',
+    like: { name: 'Pachinko', year: 1925 },
     tagline: 'Dial the spring tension and fire steel marbles through a forest of brass pins into the tulip jackpot.',
     games: { a: '15 Balls', b: '25 Balls' },
     labels: { left: 'Less ◀', fire: 'Launch', right: 'More ▶' },
@@ -172,16 +174,10 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#133b2e');
-                bg.addColorStop(0.55, '#19503d');
-                bg.addColorStop(1, '#0d261e');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawBaize(ctx, 0, 0, W, H, '#256e52', '#0b221a');
 
-                // Ornate brass arch frame
                 ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 6;
+                ctx.lineWidth = 7;
                 ctx.beginPath();
                 ctx.arc(240, 250, 212, Math.PI, 0, false);
                 ctx.lineTo(W - 14, 570);
@@ -189,10 +185,9 @@ export const GAME = {
                 ctx.closePath();
                 ctx.stroke();
 
-                // Decorative sunburst rays behind tulip
                 ctx.save();
                 ctx.translate(240, 318);
-                ctx.strokeStyle = 'rgba(243,210,128,0.12)';
+                ctx.strokeStyle = 'rgba(243,210,128,0.14)';
                 ctx.lineWidth = 8;
                 for (let i = 0; i < 12; i++) {
                     const a = (i / 12) * Math.PI * 2;
@@ -203,20 +198,19 @@ export const GAME = {
                 }
                 ctx.restore();
 
-                // Brass pins
-                for (const pin of PINS) {
-                    const grad = ctx.createRadialGradient(pin.x - 2, pin.y - 2, 1, pin.x, pin.y, pin.r);
-                    grad.addColorStop(0, '#fff4be');
-                    grad.addColorStop(1, '#9b6e19');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(pin.x, pin.y, pin.r, 0, Math.PI * 2);
-                    ctx.fill();
-                }
+                for (const pin of PINS) drawBrassPost(ctx, pin.x, pin.y, pin.r);
 
-                // Center tulip jackpot catcher
                 const tulip = POCKETS[2];
                 const wing = this.tulipOpen ? 24 : 11;
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.beginPath();
+                ctx.moveTo(tulip.x - wing + 3, tulip.y - 14);
+                ctx.lineTo(tulip.x - 7, tulip.y + 22);
+                ctx.lineTo(tulip.x + 13, tulip.y + 22);
+                ctx.lineTo(tulip.x + wing + 3, tulip.y - 14);
+                ctx.closePath();
+                ctx.fill();
+
                 ctx.fillStyle = this.tulipOpen ? '#f3cb60' : '#b42a22';
                 ctx.beginPath();
                 ctx.moveTo(tulip.x - wing, tulip.y - 18);
@@ -233,36 +227,28 @@ export const GAME = {
                 ctx.textAlign = 'center';
                 ctx.fillText('250', tulip.x, tulip.y + 4);
 
-                // Lower pockets
                 for (const p of POCKETS) {
                     if (p.tulip) continue;
+                    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                    ctx.fillRect(p.x - p.w / 2 + 2, p.y - 6, p.w, 34);
                     ctx.fillStyle = p.color;
                     ctx.fillRect(p.x - p.w / 2, p.y - 10, p.w, 34);
                     ctx.strokeStyle = '#f3d280';
-                    ctx.lineWidth = 2;
+                    ctx.lineWidth = 2.5;
                     ctx.strokeRect(p.x - p.w / 2, p.y - 10, p.w, 34);
                     ctx.fillStyle = '#fff8e2';
                     ctx.font = 'bold 14px ui-monospace, monospace';
                     ctx.fillText(p.label, p.x, p.y + 12);
                 }
 
-                // Tension gauge rail on right side
-                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fillStyle = 'rgba(0,0,0,0.55)';
                 ctx.fillRect(W - 36, 460, 16, 100);
                 ctx.fillStyle = '#f3cb60';
                 const h = this.tension * 96;
                 ctx.fillRect(W - 34, 558 - h, 12, h);
 
-                // Steel marbles
                 for (const b of this.balls) {
-                    const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
-                    grad.addColorStop(0, '#ffffff');
-                    grad.addColorStop(0.5, '#cbd5e1');
-                    grad.addColorStop(1, '#334155');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawSphere3D(ctx, b.x, b.y, b.r, '#ffffff', '#cbd5e1', '#1e293b', 1.25);
                 }
 
                 if (this.flash > 0) {
@@ -271,6 +257,7 @@ export const GAME = {
                     ctx.textAlign = 'center';
                     ctx.fillText(this.flashText, 240, 102);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

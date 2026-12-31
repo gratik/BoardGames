@@ -1,0 +1,3 @@
+- Better: Upgraded all 10 Electromechanical & Coin-Op cabinets with recessed 3D-depth playfields, wood planks, woven baize, spotlight pools, riveted brass corners, shadowed domed spheres/bumpers, hit-spark bursts, and subtle cabinet shake.
+- Better: Upgraded electromechanical audio with polyphony-guarded metallic xylophone chime bars, dual-coil solenoids, spring plunger sweeps, wooden mallet thwacks, bouncing coin drops, and score-reel advance clacks.
+- New: Manuals, verified introduction dates & histories, and step-by-step interactive tutorials for all 102 electronic games (LCD handhelds, VFD tabletops, Vectrex vector games, and electromechanical cabinets), available inside every standalone page and via `📖 Guide` (`Alt+G`) in the Arcade Cabinet wrapper.

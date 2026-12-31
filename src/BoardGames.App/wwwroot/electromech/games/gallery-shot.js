@@ -1,4 +1,5 @@
 // Gallery Shot (#187): 1950s carnival shooting gallery with ducks, bullseyes and bonus bell.
+import { drawCabinetWell, drawWoodPlanks, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -20,6 +21,7 @@ function makeTargets() {
 export const GAME = {
     id: 'gallery-shot',
     name: 'Gallery Shot',
+    like: { name: 'Mechanical Shooting Gallery', year: 1895 },
     tagline: 'Track moving tin ducks, spinning bullseyes, and the hinged brass bell across the 1950s gallery.',
     games: { a: '45s Gallery', b: '20 Shells' },
     labels: { left: 'Aim ◀', fire: 'Fire!', right: 'Aim ▶' },
@@ -123,27 +125,34 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#5a221c');
-                bg.addColorStop(0.55, '#3b1510');
-                bg.addColorStop(1, '#24110b');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#62211b', '#280e0a');
+                // Velvet curtain pleats
+                for (let x = 0; x < W; x += 48) {
+                    ctx.fillStyle = (x / 48) % 2 === 0 ? 'rgba(0,0,0,0.16)' : 'rgba(255,190,140,0.04)';
+                    ctx.fillRect(x, 0, 48, 488);
+                }
 
-                // Curtain rails
-                ctx.fillStyle = '#d4a64a';
-                ctx.fillRect(0, 268, W, 10);
-                ctx.fillRect(0, 404, W, 10);
-                ctx.fillStyle = '#3b2314';
-                ctx.fillRect(0, 488, W, 112);
+                // Bevelled brass rails & wooden counter ledge
+                const rail = ctx.createLinearGradient(0, 0, 0, 12);
+                ctx.fillStyle = '#e0b355';
+                ctx.fillRect(0, 268, W, 11);
+                ctx.fillRect(0, 404, W, 11);
+                drawWoodPlanks(ctx, 0, 488, W, 112, '#623a1e', '#361e0e');
 
-                // Targets
                 for (const t of this.targets) {
                     if (!t.up) continue;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                    ctx.beginPath();
+                    ctx.ellipse(t.x + 4, t.y + 8, t.r + 3, t.r * 0.85, 0, 0, Math.PI * 2);
+                    ctx.fill();
                     if (t.kind === 'bell') {
-                        ctx.fillStyle = '#f5cb5c';
+                        const bg = ctx.createRadialGradient(t.x - 6, t.y - 6, 3, t.x, t.y, t.r + 6);
+                        bg.addColorStop(0, '#fff7cc');
+                        bg.addColorStop(0.55, '#f0c04a');
+                        bg.addColorStop(1, '#7d540d');
+                        ctx.fillStyle = bg;
                         ctx.beginPath();
                         ctx.arc(t.x, t.y, t.r, Math.PI, 0, false);
                         ctx.lineTo(t.x + t.r + 4, t.y + 16);
@@ -157,7 +166,7 @@ export const GAME = {
                         ctx.font = 'bold 11px ui-monospace, monospace';
                         ctx.fillText('250', t.x, t.y + 2);
                     } else if (t.kind === 'duck') {
-                        ctx.fillStyle = '#f4d35e';
+                        ctx.fillStyle = '#f5d25c';
                         ctx.beginPath();
                         ctx.ellipse(t.x, t.y, 24, 16, 0, 0, Math.PI * 2);
                         ctx.fill();
@@ -166,6 +175,10 @@ export const GAME = {
                         ctx.fill();
                         ctx.fillStyle = '#d84b36';
                         ctx.fillRect(t.x + 24, t.y - 14, 10, 5);
+                        ctx.fillStyle = '#1b110b';
+                        ctx.beginPath();
+                        ctx.arc(t.x + 19, t.y - 14, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
                     } else {
                         ctx.fillStyle = '#f5efe0';
                         ctx.beginPath();
@@ -182,7 +195,6 @@ export const GAME = {
                     }
                 }
 
-                // Crosshair reticle
                 ctx.strokeStyle = this.muzzleFlash > 0 ? '#fff5b8' : '#ffe9a8';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
@@ -196,6 +208,7 @@ export const GAME = {
                     ctx.font = 'bold 24px Georgia, serif';
                     ctx.fillText(this.hitText, 240, 540);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;

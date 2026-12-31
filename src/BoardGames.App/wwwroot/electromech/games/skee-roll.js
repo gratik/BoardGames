@@ -1,4 +1,5 @@
 // Skee-Roll (#174): 1909 curved-ramp alley roller with concentric scoring rings and twin 100 cups.
+import { drawCabinetWell, drawWoodPlanks, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 const W = 480;
 const H = 600;
 
@@ -14,6 +15,7 @@ const CUPS = [
 export const GAME = {
     id: 'skee-roll',
     name: 'Skee-Roll',
+    like: { name: 'Skee-Ball', year: 1909 },
     tagline: 'Roll wooden balls up the curved alley into concentric brass rings and corner 100 cups.',
     games: { a: '9-Ball', b: '60s Rush' },
     labels: { left: 'Aim ◀', fire: 'Hold & Roll', right: 'Aim ▶' },
@@ -138,54 +140,51 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                // Warm maple lane planks
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#2a180d');
-                bg.addColorStop(0.55, '#5e3b1f');
-                bg.addColorStop(1, '#8c5d32');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                drawCabinetWell(ctx, W, H, '#3a2212', '#1f1209');
+                // Varnished maple alley planks (with subtle 3D perspective side walls)
+                drawWoodPlanks(ctx, 64, 360, W - 128, H - 360, '#85532a', '#4f2e14');
 
-                // Side wooden rails
-                ctx.fillStyle = '#331c0e';
+                // Side wooden rails with brass edge caps
+                ctx.fillStyle = '#2d180b';
                 ctx.fillRect(0, 0, 62, H);
                 ctx.fillRect(W - 62, 0, 62, H);
-                ctx.strokeStyle = '#d4a64a';
+                ctx.strokeStyle = '#e6be67';
                 ctx.lineWidth = 4;
                 ctx.beginPath();
                 ctx.moveTo(62, 0); ctx.lineTo(62, H);
                 ctx.moveTo(W - 62, 0); ctx.lineTo(W - 62, H);
                 ctx.stroke();
 
-                // Lane grain lines
-                ctx.strokeStyle = 'rgba(255,220,165,0.1)';
-                ctx.lineWidth = 1;
-                for (let x = 90; x < W - 80; x += 26) {
-                    ctx.beginPath(); ctx.moveTo(x, 360); ctx.lineTo(x, H); ctx.stroke();
-                }
-
-                // Target corkboard & concentric brass rings
-                ctx.fillStyle = '#1b110b';
+                // Recessed corkboard target box with 3D inner lip
+                ctx.fillStyle = '#130b07';
                 ctx.beginPath();
-                ctx.roundRect(70, 62, W - 140, 294, 24);
+                ctx.roundRect(70, 58, W - 140, 300, 26);
                 ctx.fill();
                 ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 4;
+                ctx.lineWidth = 5;
                 ctx.stroke();
+                const pitGlow = ctx.createRadialGradient(240, 190, 24, 240, 210, 180);
+                pitGlow.addColorStop(0, 'rgba(255,220,150,0.12)');
+                pitGlow.addColorStop(1, 'rgba(0,0,0,0.65)');
+                ctx.fillStyle = pitGlow;
+                ctx.fill();
 
-                // Concentric visual rings
                 for (const rad of [138, 104, 70, 38]) {
-                    ctx.strokeStyle = 'rgba(212,166,74,0.35)';
+                    ctx.strokeStyle = 'rgba(243,210,128,0.34)';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.arc(240, 224, rad, 0, Math.PI * 2);
                     ctx.stroke();
                 }
 
-                // Scoring cups
+                // 3D beveled brass cups
                 for (const cup of CUPS) {
                     const hit = this.flashTimer > 0 && this.lastHit?.x === cup.x && this.lastHit?.y === cup.y;
-                    ctx.fillStyle = hit ? '#fff1b8' : '#090604';
+                    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                    ctx.beginPath();
+                    ctx.arc(cup.x + 2, cup.y + 4, cup.r + 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = hit ? '#fff4c2' : '#080503';
                     ctx.beginPath();
                     ctx.arc(cup.x, cup.y, cup.r, 0, Math.PI * 2);
                     ctx.fill();
@@ -199,11 +198,14 @@ export const GAME = {
                     ctx.fillText(String(cup.pts), cup.x, cup.y);
                 }
 
-                // Curved ramp divider bar
-                ctx.fillStyle = '#c89b44';
-                ctx.fillRect(62, 364, W - 124, 12);
+                // Bevelled brass jump ramp
+                const ramp = ctx.createLinearGradient(0, 358, 0, 378);
+                ramp.addColorStop(0, '#fff0ba');
+                ramp.addColorStop(0.5, '#c89b44');
+                ramp.addColorStop(1, '#5e410d');
+                ctx.fillStyle = ramp;
+                ctx.fillRect(62, 360, W - 124, 16);
 
-                // Aim guide & ball waiting on alley
                 if (!this.ball && !this.over) {
                     ctx.strokeStyle = 'rgba(243,210,128,0.45)';
                     ctx.lineWidth = 2;
@@ -213,40 +215,16 @@ export const GAME = {
                     ctx.lineTo(this.aimX + (this.aimX - 240) * 0.6, 130);
                     ctx.stroke();
                     ctx.setLineDash([]);
-
-                    // Glossy wooden ball
-                    const bx = this.aimX, by = 536;
-                    const grad = ctx.createRadialGradient(bx - 4, by - 5, 2, bx, by, 14);
-                    grad.addColorStop(0, '#fff4cf');
-                    grad.addColorStop(0.55, '#c98e46');
-                    grad.addColorStop(1, '#543211');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 14, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawSphere3D(ctx, this.aimX, 536, 14, '#fff5cf', '#c98e46', '#4a290c', 1.2);
                 }
 
-                // Active rolling ball
                 if (this.ball) {
                     const b = this.ball;
                     const scale = 0.72 + (b.y / H) * 0.35;
-                    const r = 14 * scale;
-                    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-                    ctx.beginPath();
-                    ctx.arc(b.x + 3, b.y + 7, r, 0, Math.PI * 2);
-                    ctx.fill();
-                    const grad = ctx.createRadialGradient(b.x - r * 0.3, b.y - r * 0.3, 1, b.x, b.y, r);
-                    grad.addColorStop(0, '#fff4cf');
-                    grad.addColorStop(0.55, '#d49a4e');
-                    grad.addColorStop(1, '#543211');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
-                    ctx.fill();
+                    drawSphere3D(ctx, b.x, b.y, 14 * scale, '#fff5cf', '#d49a4e', '#4a290c', 1.5);
                 }
 
-                // Power gauge bar along bottom edge
-                ctx.fillStyle = 'rgba(0,0,0,0.55)';
+                ctx.fillStyle = 'rgba(0,0,0,0.6)';
                 ctx.fillRect(88, 566, W - 176, 14);
                 const pGrad = ctx.createLinearGradient(88, 0, W - 88, 0);
                 pGrad.addColorStop(0, '#34b57c');
@@ -255,13 +233,13 @@ export const GAME = {
                 ctx.fillStyle = pGrad;
                 ctx.fillRect(90, 568, (W - 180) * this.power, 10);
 
-                // Score popup banner
                 if (this.flashTimer > 0 && this.lastHit) {
                     ctx.fillStyle = '#ffe9a8';
                     ctx.font = 'bold 28px Georgia, serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(`+${this.lastHit.pts}!`, 240, 420);
                 }
+                drawCornerRivets(ctx, W, H, 18);
             },
         };
         return g;
