@@ -207,9 +207,8 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 }
 
 .device[data-shell] .face h1 {
-    font: 800 1.08rem var(--font-display);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font: 800 1.1rem var(--font-display);
+    letter-spacing: 0.02em;
     color: color-mix(in srgb, var(--shell-accent, #222) 72%, #181715);
 }
 
