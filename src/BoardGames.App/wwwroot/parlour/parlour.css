@@ -72,8 +72,10 @@ body {
     background: linear-gradient(180deg, #ffe299, #cf9829);
     color: #261404;
 }
+.pl-btn[hidden] { display: none !important; }
 
 .pl-stage {
+    position: relative;
     border-radius: 14px;
     border: 3px solid var(--pl-brass);
     overflow: hidden;
@@ -88,6 +90,7 @@ body {
     aspect-ratio: 1 / 1;
     cursor: crosshair;
 }
+.pl-stage canvas[hidden] { display: none !important; }
 
 .pl-status {
     text-align: center;
