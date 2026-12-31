@@ -6,6 +6,7 @@ import { Screen } from './lcd.js';
 import { beep, muted, setMuted } from './beeps.js';
 import { best, keep } from './scores.js';
 import { mountArcadeGuide } from './guide.js';
+import { shellFor } from './shells.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 function actionPad(action, label) {
@@ -236,12 +237,22 @@ function pushes(element, action) {
 
 function build() {
     document.title = `${handheld.name} · Handhelds`;
+    const shell = shellFor(handheld);
+    const deviceEl = $('.device');
+    deviceEl.dataset.shell = shell.type;
     document.documentElement.style.setProperty('--plate', handheld.plate);
+    document.documentElement.style.setProperty('--shell-body', shell.body);
+    document.documentElement.style.setProperty('--shell-plate', shell.plate);
+    document.documentElement.style.setProperty('--shell-accent', shell.accent);
+    document.documentElement.style.setProperty('--shell-btn', shell.btn);
+    document.documentElement.style.setProperty('--shell-btn-edge', shell.btnEdge);
+    document.documentElement.style.setProperty('--shell-btn-text', shell.btnText);
     document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : handheld.tall ? 300 / 480 : 480 / 300);
-    $('.device').classList.toggle('is-tall', handheld.screens === 2 || !!handheld.tall);
-    $('.device').classList.toggle('upright', !!handheld.tall);
-    $('.device').classList.toggle('pull', ['pull', 'jump', 'flap'].includes(handheld.pad));
-    $('.device').classList.toggle('hose', handheld.pad === 'hose');
+    $('#shell-badge').textContent = shell.label;
+    deviceEl.classList.toggle('is-tall', handheld.screens === 2 || !!handheld.tall);
+    deviceEl.classList.toggle('upright', !!handheld.tall);
+    deviceEl.classList.toggle('pull', ['pull', 'jump', 'flap'].includes(handheld.pad));
+    deviceEl.classList.toggle('hose', handheld.pad === 'hose');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
     $('#about').textContent = handheld.about ?? (handheld.like

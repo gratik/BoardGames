@@ -6,6 +6,7 @@ import { Glow } from './glow.js';
 import { beep, muted, setMuted } from '../handhelds/beeps.js';
 import { best, keep } from '../handhelds/scores.js';
 import { mountArcadeGuide } from '../handhelds/guide.js';
+import { tabletopShellFor } from './shells.js';
 
 const STEER = {
     ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
@@ -234,6 +235,18 @@ function keys() {
 
 function build() {
     document.title = `${machine.name} · Tabletops`;
+    const shell = tabletopShellFor(machine);
+    const cab = $('.cabinet');
+    cab.dataset.shell = shell.type;
+    cab.toggleAttribute('data-coin', !!shell.coin);
+    cab.style.setProperty('--cab-body', shell.body);
+    cab.style.setProperty('--cab-dark', shell.bodyDark);
+    cab.style.setProperty('--cab-trim', shell.trim);
+    cab.style.setProperty('--cab-marquee', shell.marqueeBg);
+    cab.style.setProperty('--cab-marquee-text', shell.marqueeText);
+    cab.style.setProperty('--cab-deck', shell.deck);
+    cab.style.setProperty('--cab-accent', shell.accent);
+    $('#shell-badge').textContent = shell.label;
     $('#name').textContent = machine.name;
     $('#tagline').textContent = machine.tagline;
     $('#scores').textContent = machine.scores;

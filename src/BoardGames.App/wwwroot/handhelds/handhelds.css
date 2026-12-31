@@ -165,3 +165,215 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
     .upright .keys { gap: 0.25rem; }
     .upright .keys button { min-width: 0; padding: 0 0.5rem; }
 }
+
+/* ── Authentic Hardware Console Shells (data-shell) ─────────────────── */
+.face-head {
+    display: flex; flex-direction: column; align-items: center; gap: 0.12rem; width: 100%;
+    text-align: center;
+}
+.shell-badge {
+    font: 700 0.62rem/1.1 var(--font);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.72;
+    color: #2b2720;
+}
+
+.device[data-shell] {
+    position: relative;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 14%, rgba(0, 0, 0, 0.18) 100%),
+        linear-gradient(165deg, color-mix(in srgb, var(--shell-body, var(--plate)) 84%, white), var(--shell-body, var(--plate)) 48%, color-mix(in srgb, var(--shell-body, var(--plate)) 76%, black));
+    border: 2px solid color-mix(in srgb, var(--shell-body, var(--plate)) 58%, black);
+    box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.34),
+        0 20px 44px rgba(8, 14, 24, 0.42);
+}
+
+/* Brushed metallic aluminum faceplate shared by classic Game & Watch models */
+.device[data-shell] .face {
+    position: relative;
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(0, 0, 0, 0.025) 1px 3px),
+        linear-gradient(160deg, color-mix(in srgb, var(--shell-plate, #dedcd4) 92%, white), var(--shell-plate, #dedcd4) 52%, color-mix(in srgb, var(--shell-plate, #dedcd4) 84%, black));
+    border: 2px solid color-mix(in srgb, var(--shell-accent, #555) 72%, black);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        inset 0 0 0 3px color-mix(in srgb, var(--shell-plate, #dedcd4) 88%, black),
+        inset 0 0 0 4px color-mix(in srgb, var(--shell-accent, #555) 55%, transparent),
+        0 2px 6px rgba(0, 0, 0, 0.35);
+    color: #22201c;
+}
+
+.device[data-shell] .face h1 {
+    font: 800 1.08rem var(--font-display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--shell-accent, #222) 72%, #181715);
+}
+
+.device[data-shell] .glass {
+    border: 3px solid color-mix(in srgb, var(--shell-accent, #23262b) 42%, #1a1d21);
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.device[data-shell] .pad {
+    background: radial-gradient(circle at 35% 28%,
+        color-mix(in srgb, var(--shell-btn, #d43628) 72%, white),
+        var(--shell-btn, #d43628) 58%,
+        var(--shell-btn-edge, #7d1910));
+    color: var(--shell-btn-text, #fff4eb);
+    box-shadow:
+        0 6px 0 var(--shell-btn-edge, #7d1910),
+        0 10px 18px rgba(0, 0, 0, 0.4),
+        inset 0 2px 2px rgba(255, 255, 255, 0.3);
+}
+.device[data-shell] .pad.is-down {
+    box-shadow:
+        0 2px 0 var(--shell-btn-edge, #7d1910),
+        0 4px 8px rgba(0, 0, 0, 0.38);
+}
+
+/* Signature oblong pill Game A / Game B / Time keys */
+.device[data-shell] .keys button {
+    background: linear-gradient(180deg, #f3f1ea, #c9c5bc);
+    color: #24211e;
+    border: 1px solid #6b665d;
+    min-height: 36px;
+    min-width: 76px;
+    box-shadow: 0 3px 0 #5b564e, inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    font: 800 0.76rem var(--font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.device[data-shell] .keys button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffffff, #dcd8cf);
+}
+.device[data-shell] .keys button:active:not(:disabled) {
+    box-shadow: 0 1px 0 #5b564e;
+}
+.device[data-shell] .keys button[aria-pressed=true],
+.device[data-shell] .keys button[aria-pressed=true]:hover:not(:disabled) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--shell-accent) 88%, white), var(--shell-accent));
+    color: #fffaf2;
+    border-color: color-mix(in srgb, var(--shell-accent) 65%, black);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--shell-accent) 55%, black);
+}
+
+/* Silver Series (1980): sleek rounded pocket aluminum shell */
+.device[data-shell="silver"] {
+    border-radius: 26px;
+    padding: 0.95rem 1.05rem;
+}
+.device[data-shell="silver"] .face {
+    border-radius: 14px;
+    padding: 0.55rem 0.9rem 0.75rem;
+}
+.device[data-shell="silver"] .pad {
+    border: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Gold Series (1981): warm anodized champagne gold inside dark burgundy rim */
+.device[data-shell="gold"] {
+    border-radius: 24px;
+    border-color: #2f1410;
+    box-shadow:
+        inset 0 2px 1px rgba(255, 224, 150, 0.35),
+        inset 0 -5px 8px rgba(0, 0, 0, 0.48),
+        0 22px 46px rgba(10, 6, 4, 0.48);
+}
+.device[data-shell="gold"] .face {
+    border-color: #7c4b14;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 246, 200, 0.8),
+        inset 0 0 0 3px #b68a35,
+        inset 0 0 0 5px #5e241b,
+        0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.device[data-shell="gold"] .shell-badge { color: #5c360b; }
+
+/* Wide Screen & New Wide Screen (1981–1991): iconic coloured bezel + brushed inner face */
+.device[data-shell="widescreen"] {
+    border-radius: 30px;
+}
+.device[data-shell="widescreen"] .face {
+    border-radius: 16px;
+}
+
+/* Multi Screen Clamshell (1982–1988): hinged vertical dual-screen case with central barrel hinge */
+.device[data-shell="multiscreen"] {
+    border-radius: 22px;
+    border-width: 3px;
+    box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.36),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.45),
+        0 24px 48px rgba(8, 10, 16, 0.5);
+}
+.device[data-shell="multiscreen"] .face {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--shell-body) 72%, black);
+}
+/* Lock the ribbed barrel hinge to the exact seam of the dual-screen .glass at every viewport size */
+.device[data-shell="multiscreen"] .glass {
+    position: relative;
+}
+.device[data-shell="multiscreen"] #screen {
+    position: relative;
+    z-index: 1;
+}
+.device[data-shell="multiscreen"] .glass::before {
+    content: "";
+    position: absolute;
+    left: -120px;
+    right: -120px;
+    top: 50%;
+    height: 18px;
+    transform: translateY(-50%);
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(15, 17, 20, 0.92), #2f333a 25%, #181a1f 48%, #474e59 60%, #14161a 88%, rgba(15, 17, 20, 0.94));
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 -1px 2px rgba(255, 255, 255, 0.25);
+}
+/* Chrome latch clasp tabs on top and bottom edges */
+.device[data-shell="multiscreen"]::before,
+.device[data-shell="multiscreen"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72px;
+    height: 7px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #4b5058, #cfd4dc 35%, #8a9099 65%, #3d4147);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+.device[data-shell="multiscreen"]::before { top: -4px; }
+.device[data-shell="multiscreen"]::after { bottom: -4px; }
+
+/* Super Color (1984): tall vertical silver candy-bar with vivid rainbow accent line */
+.device[data-shell="supercolor"] {
+    border-radius: 26px;
+}
+.device[data-shell="supercolor"] .glass {
+    border-top: 4px solid transparent;
+    background:
+        linear-gradient(#23262b, #23262b) padding-box,
+        linear-gradient(90deg, #38bdf8, #fbbf24, #f472b6, #34d399) border-box;
+}
+
+/* Pocket Casino Card Edition */
+.device[data-shell="card"] .face {
+    border-color: #9e7e2b;
+    box-shadow:
+        inset 0 0 0 2px #1f4938,
+        inset 0 0 0 4px #c9a342,
+        0 2px 8px rgba(0, 0, 0, 0.42);
+}
+.device[data-shell="card"] .shell-badge { color: #362a0d; }
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .shell-badge { display: none; }
+}

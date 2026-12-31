@@ -21,7 +21,10 @@
     <main>
         <section class="cabinet" aria-label="The machine">
             <div class="hood">
-                <h1 id="name">Tabletops</h1>
+                <div class="marquee">
+                    <span class="shell-badge" id="shell-badge" aria-hidden="true"></span>
+                    <h1 id="name">Tabletops</h1>
+                </div>
                 <div class="window"><canvas id="screen" role="img"></canvas></div>
             </div>
             <div class="deck">
@@ -39,6 +42,7 @@
                     <button type="button" class="big fire" id="fire">Fire</button>
                 </div>
             </div>
+            <div class="coin-apron" aria-hidden="true"><span class="coin-slot">25¢</span><span class="coin-slot">PLAYER 1</span></div>
         </section>
 
         <p id="status" role="status"></p>

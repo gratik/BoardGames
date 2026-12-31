@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES as HANDHELDS } from '../../src/BoardGames.App/wwwroot/handhelds/games.js';
+import { shellFor } from '../../src/BoardGames.App/wwwroot/handhelds/shells.js';
 import { GAMES as TABLETOPS } from '../../src/BoardGames.App/wwwroot/tabletops/games.js';
+import { tabletopShellFor } from '../../src/BoardGames.App/wwwroot/tabletops/shells.js';
 import { GAMES as VECTREX } from '../../src/BoardGames.App/wwwroot/vectrex/games.js';
 import { GAMES as ELECTROMECH } from '../../src/BoardGames.App/wwwroot/electromech/games.js';
 
@@ -75,6 +77,8 @@ test('handhelds satisfy metadata contracts and have valid SVG paths', () => {
         for (const [segId, markup] of Object.entries(art.segments)) {
             validateSvgMarkup(markup, `${g.id}:seg:${segId}`);
         }
+        const shell = shellFor(g);
+        assert.ok(shell.type && shell.label && shell.body && shell.plate && shell.accent && shell.btn, `${g.id}: invalid shell`);
     }
 });
 
@@ -95,6 +99,8 @@ test('tabletops satisfy metadata contracts and have valid SVG paths', () => {
         for (const [placeId, place] of Object.entries(places)) {
             validatePathData(place.d, `${g.id}:place:${placeId}`);
         }
+        const shell = tabletopShellFor(g);
+        assert.ok(shell.type && shell.label && shell.body && shell.bodyDark && shell.trim && shell.marqueeBg && shell.deck, `${g.id}: invalid tabletop shell`);
         if (g.games.duel) {
             const duel = g.create({ mode: 'duel', rng: () => 0.5 });
             assert.equal(typeof duel.control, 'function', `${g.id}: duel missing control()`);
