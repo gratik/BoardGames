@@ -301,6 +301,7 @@ export const GAME = {
     tagline: 'Two-tier British 2p falls: beat the cash target before your starting bag runs out.',
     games: { a: '£1.00 Target', b: '£2.00 High Stakes' },
     labels: { left: '◀ Slot', fire: 'Drop 2p', right: 'Slot ▶' },
+    is3D: true,
     how: [
         'Slide the overhead brass slot left and right across the pegboard drop chute.',
         'Drop coins as the upper shelf retracts so they pack forward past the acrylic backstop.',

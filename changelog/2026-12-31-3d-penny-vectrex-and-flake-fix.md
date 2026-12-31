@@ -1,0 +1,3 @@
+- New: Penny Pusher now renders in full 3D WebGL via Babylon.js (`penny3d.js`) with two elevated reciprocating tiers, extruded copper `2p`, gold `10p`, and ruby prize coins, an angled brass pegboard drop chute, bolted acrylic backstop, frosted side guide rails opening into glowing red house loss chutes, and 3 camera views (`Player View`, `Side Tier`, `Top View`).
+- Better: Upgraded the Vectrex console shell with the 1982 GCE badge plate, front-bezel red power LED, and domed 4-button recessed controller tray.
+- Fixed: Increased Playwright clock pause headroom in `Tabletop_PlaysOnAPhone` to eliminate random CI `Cannot fast-forward to the past` flakes.

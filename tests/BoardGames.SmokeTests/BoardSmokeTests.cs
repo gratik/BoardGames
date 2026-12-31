@@ -191,7 +191,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
             // Keep the 120 ms key repeat independent of the speed of the CI browser.
             var now = await page.EvaluateAsync<long>("Date.now()");
-            await page.Clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1000).UtcDateTime);
+            await page.Clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 60_000).UtcDateTime);
             // The joystick, leant to the right, moves the player; a key brings it back.
             await page.Locator("#game-a").TapAsync();
             await page.Clock.RunForAsync(32);

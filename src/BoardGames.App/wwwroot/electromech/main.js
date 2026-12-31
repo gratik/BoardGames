@@ -161,7 +161,13 @@ function frame(ts) {
         if (claw3d) {
             claw3d.render(game);
             const fl = $('#flash-3d');
-            if (game.flash > 0 && game.flashText) {
+            if (machine.id === 'penny-pusher') {
+                const targetStr = `£${(game.wonPence / 100).toFixed(2)} / £${(game.targetPence / 100).toFixed(2)}`;
+                fl.textContent = game.flash > 0 && game.flashText
+                    ? game.flashText
+                    : `BAG ${game.bag} · ${targetStr} · LOST ${game.lostCount}`;
+                fl.hidden = false;
+            } else if (game.flash > 0 && game.flashText) {
                 fl.textContent = game.flashText;
                 fl.hidden = false;
             } else {
@@ -242,9 +248,11 @@ function setup() {
         bindButton('#btn-drop-xy', 'fire');
     }
 
-    if (machine.is3D && machine.id === 'claw-crane') {
-        import('./claw3d.js')
-            .then((m) => m.mountClaw3D($('.em-bezel')))
+    if (machine.is3D && (machine.id === 'claw-crane' || machine.id === 'penny-pusher')) {
+        const loader = machine.id === 'penny-pusher'
+            ? import('./penny3d.js').then((m) => m.mountPenny3D($('.em-bezel')))
+            : import('./claw3d.js').then((m) => m.mountClaw3D($('.em-bezel')));
+        loader
             .then((renderer) => {
                 claw3d = renderer;
                 canvas.hidden = true;

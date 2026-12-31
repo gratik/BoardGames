@@ -347,16 +347,16 @@ html.is-embed .em-cabinet {
 
 .em-3d-flash {
     position: absolute;
-    top: 52px;
+    bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 4;
-    padding: 0.38rem 0.85rem;
+    padding: 0.34rem 0.85rem;
     border-radius: 999px;
     border: 2px solid #fde68a;
-    background: rgba(15, 23, 42, 0.86);
+    background: rgba(15, 23, 42, 0.88);
     color: #fef08a;
-    font: 800 0.88rem Georgia, serif;
+    font: 800 0.82rem ui-monospace, monospace;
     white-space: nowrap;
     pointer-events: none;
 }
