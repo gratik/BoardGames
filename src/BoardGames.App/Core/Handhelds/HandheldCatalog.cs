@@ -23,6 +23,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "parlour" => "Pub",
         "paper" => "Paper",
         "synth" => "Synth",
+        "classics" => "World",
         _ => "LCD",
     };
 
@@ -36,6 +37,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "parlour" => "Parlour dexterity",
         "paper" => "Pen & paper",
         "synth" => "Synth & rhythm",
+        "classics" => "World classic",
         _ => "Handheld",
     };
 
@@ -53,6 +55,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "parlour" => "parlour pub table dexterity flick slide toss",
             "paper" => "paper pen graph roll write sheet puzzle sketch",
             "synth" => "synth rhythm music drum morse memory chord metronome beat audio",
+            "classics" => "world classic classics abstract santorini tafl brandubh congkak mancala boule petanque slide ring",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -86,6 +89,11 @@ public static class HandheldCatalog
         "crokinole",
         "table-shuffleboard",
         "paper-soccer",
+        "whitewash-towers",
+        "brandubh",
+        "congkak",
+        "boule-alley",
+        "slide-ring",
     };
 
     public static IReadOnlyList<Handheld> All { get; } =
@@ -249,7 +257,17 @@ public static class HandheldCatalog
         new("beat-tap", "Beat Tap", "Lock onto the glowing pulse ring and tap in tight sync to rack up BPM streaks.", "synth"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, and pocket synth toys.</summary>
+    /// <summary>World classics &amp; abstracts (Whitewash Towers, Brandubh, Congkak, Boule Alley, Slide Ring).</summary>
+    public static IReadOnlyList<Handheld> Classics { get; } =
+    [
+        new("whitewash-towers", "Whitewash Towers", "Move your cliffside builders, stack whitewashed stories, and climb onto level 3 before your rival.", "classics"),
+        new("brandubh", "Brandubh", "Escort the Irish King from the central throne to any corner square past eight perimeter raiders.", "classics"),
+        new("congkak", "Congkak", "Sow cowrie shells along a carved teak boat with continuous relay laps into your store.", "classics"),
+        new("boule-alley", "Boule Alley", "Roll gleaming steel boules down sunlit Provençal gravel to finish closest to the wooden jack.", "classics"),
+        new("slide-ring", "Slide Ring", "Slide rows of marbles one step across the carved ring to shove your rival off the edge!", "classics"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, and world classics.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics];
 }

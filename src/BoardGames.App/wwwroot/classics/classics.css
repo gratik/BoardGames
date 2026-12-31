@@ -1,0 +1,105 @@
+/* Sunlit Aegean terracotta, carved teak, brass inlay & stone World Classics board shell. */
+:root {
+    --wc-wood: #4f331d;
+    --wc-dark: #1f140c;
+    --wc-gold: #e0b354;
+    --wc-ivory: #f6efe0;
+    --wc-blue: #1d4ed8;
+    --wc-terra: #c2410c;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #3d2a1b 0%, #17100b 75%);
+    color: var(--wc-ivory);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.wc-table {
+    width: min(100%, 600px);
+    margin: 0 auto;
+    padding: 0.95rem;
+    border-radius: 18px;
+    border: 3px solid var(--wc-gold);
+    background: linear-gradient(180deg, #54351e 0%, #2d1b0e 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 175, 0.3);
+}
+
+.wc-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem;
+}
+.wc-head h1 { margin: 0; font: 800 1.4rem Georgia, serif; color: #ffe9a8; }
+.wc-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.wc-pill {
+    padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid #9e7525; background: #1c1108;
+    color: #ffe9a8; font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.wc-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.wc-btn {
+    border: 1px solid var(--wc-gold); border-radius: 8px; padding: 0.36rem 0.85rem;
+    background: #3d2413; color: var(--wc-ivory); font: 700 0.76rem ui-monospace, monospace; cursor: pointer;
+}
+.wc-btn:hover { background: #52301a; }
+.wc-btn[aria-pressed="true"], .wc-btn.primary { background: linear-gradient(180deg, #ffe299, #cf9829); color: #261404; }
+
+.wc-stage {
+    padding: 0.55rem; border-radius: 12px; border: 2px solid var(--wc-gold); background: #1d140d;
+    display: grid; place-items: center; min-height: 280px; touch-action: manipulation;
+}
+.wc-stage canvas { display: block; width: 100%; height: auto; max-width: 520px; border-radius: 8px; }
+.wc-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, monospace; color: #ffe9a8;
+}
+
+/* Whitewash Towers */
+.wt-grid { display: grid; grid-template-columns: repeat(5, 58px); gap: 5px; }
+.wt-cell {
+    width: 58px; height: 58px; border-radius: 8px; border: 2px solid #93c5fd;
+    background: #eff6ff; color: #1e3a8a; font: 800 0.82rem ui-monospace, monospace;
+    display: grid; place-items: center; cursor: pointer; position: relative;
+}
+.wt-cell.h1 { background: #dbeafe; box-shadow: inset 0 -4px 0 #93c5fd; }
+.wt-cell.h2 { background: #bfdbfe; box-shadow: inset 0 -8px 0 #60a5fa; }
+.wt-cell.h3 { background: #fef3c7; border-color: #d97706; box-shadow: inset 0 -12px 0 #f59e0b; }
+.wt-cell.dome { background: #1d4ed8; color: #fff; border-color: #1e3a8a; }
+.wt-cell.is-sel { outline: 3px solid #facc15; }
+.wt-cell.is-opt { outline: 2.5px dashed #16a34a; }
+
+/* Brandubh */
+.br-grid { display: grid; grid-template-columns: repeat(7, 46px); gap: 3px; }
+.br-cell {
+    width: 46px; height: 46px; border-radius: 5px; border: 1.5px solid #5c3b1c;
+    background: #d8c096; font: 800 1.25rem Georgia, serif; display: grid; place-items: center; cursor: pointer;
+}
+.br-cell.is-throne { background: #b45309; color: #fef3c7; }
+.br-cell.is-corner { background: #166534; color: #dcfce7; }
+.br-cell.is-sel { outline: 3px solid #fde047; }
+.br-cell.is-opt { box-shadow: inset 0 0 0 3px rgba(22, 163, 74, 0.8); }
+
+/* Congkak */
+.ck-wrap { width: 100%; display: grid; grid-template-columns: 56px 1fr 56px; gap: 0.5rem; align-items: center; }
+.ck-store {
+    height: 120px; border-radius: 28px; border: 2px solid var(--wc-gold); background: #26160b;
+    display: grid; place-items: center; font: 800 1.2rem ui-monospace, monospace; color: #ffe9a8;
+}
+.ck-rows { display: grid; gap: 0.5rem; }
+.ck-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+.ck-pit {
+    aspect-ratio: 1 / 1; border-radius: 999px; border: 2px solid #9e7525; background: #3b2210;
+    color: #fff5d6; font: 800 0.92rem ui-monospace, monospace; cursor: pointer;
+}
+.ck-pit:hover:not(:disabled) { background: #5a3519; border-color: #ffe299; }
+.ck-pit:disabled { opacity: 0.55; cursor: default; }
+
+/* Slide Ring */
+.sr-grid { display: grid; grid-template-columns: repeat(5, 54px); gap: 4px; }
+.sr-cell {
+    width: 54px; height: 54px; border-radius: 999px; border: 2px solid #9e7525; background: #2b1a0e;
+    display: grid; place-items: center; font: 800 1.25rem Georgia, serif; cursor: pointer;
+}
+.sr-cell.is-p1 { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+.sr-cell.is-p2 { background: #fee2e2; border-color: #b42318; color: #7f1d1d; }
+.sr-cell.is-sel { outline: 3px solid #fde047; }

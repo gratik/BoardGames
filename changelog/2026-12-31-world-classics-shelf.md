@@ -1,0 +1,1 @@
+- New: Added the **World Classics & Abstracts** shelf (`/classics/`) with **Whitewash Towers**, **Brandubh**, **Congkak**, **Boule Alley**, and **Slide Ring**, complete with AI & 2P modes, history guides, and live previews — crossing **303 games** across the suite (#179–#183)!

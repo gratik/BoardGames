@@ -83,6 +83,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "classics" => ["Click pieces, pits, or drag-and-release boules to take your turn.", "Choose vs AI or 2P Local mode from the top buttons.", "Click New Match anytime for a fresh board."],
             "synth" => ["Turn Sound on to enjoy Web Audio chimes, drums, Morse tones, and synth chords.", "Tap pads, step toggles, telegraph keys, or piano keys directly.", "Switch Mode A / Mode B for presets, tempos, or waveforms."],
             "paper" => ["Click dots, island spans, grid lines, or squares to mark your graph-paper sheet.", "Use Hint when available to reveal a single correct ink mark.", "Switch Mode A / Mode B for AI vs 2P or alternate puzzle sizes."],
             "parlour" => ["Click & drag back on the table surface to aim and set flick/slide power.", "Release to launch your disc, coin, puck, baton, or wink.", "Choose Solo or 2P Local mode where available."],
@@ -170,6 +171,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 World Classics & Abstracts ─────────────────────────────────
+            Build("whitewash-towers", "Santorini", 2016, "World Classics & Abstracts", "Gordon Hamilton (Roxley, 2004/2016)",
+                "Designed by mathematician Gordon Hamilton in 2004 and beloved worldwide in its 2016 Aegean edition, this pure two-move abstract pairs effortless movement-and-building with razor-sharp vertical racing onto level-three towers.",
+                "Move one builder up to 1 story higher, then build on an adjacent square — reach level 3 first to win!",
+                ["Click your builder (● / ▲), click a green dashed square to move, then click to build.", "Building onto level 3 caps the tower with an impassable blue dome."]),
+            Build("brandubh", "Brandubh (Irish Tafl)", 1600, "World Classics & Abstracts", "Traditional Irish Board Game",
+                "Recorded in early Irish poetry and sagas, Brandubh ('black raven') is the nimble 7×7 cousin of Viking Hnefatafl, pitting a King and four defenders on the central throne against eight perimeter raiders.",
+                "Escort the Irish King to any green corner square while capturing raiders by sandwiching them.",
+                ["Click a piece, then click an orthogonal empty square to slide.", "Sandwich an enemy between two of your pieces (or a corner) to capture it."]),
+            Build("congkak", "Congkak", 1500, "World Classics & Abstracts", "Traditional Maritime Southeast Asia",
+                "Carved as sleek teak dragon boats across Malaysia, Indonesia, Singapore, and Brunei, Congkak elevates mancala into thrilling multi-lap relay sowing where picking up filled houses keeps your hand circling the board.",
+                "Sow cowrie shells clockwise along the boat pits and collect the most in your right-hand store.",
+                ["Click any non-empty pit on your bottom row to sow shells.", "Landing in your store earns a free turn; landing in an occupied pit keeps sowing!"]),
+            Build("boule-alley", "Pétanque / Bocce", 1907, "World Classics & Abstracts", "Jules Lenoir (La Ciotat, France, 1907)",
+                "Formalized in 1907 in the Provençal coastal town of La Ciotat and descended from ancient Mediterranean bowling games, pétanque challenges players to toss steel boules closest to a tiny wooden jack.",
+                "Roll steel boules down sunlit gravel and finish closer to the golden wooden jack than your rival.",
+                ["Drag back and release on the gravel alley to toss each steel boule.", "Bump rival boules away or nestle right beside the golden jack!"]),
+            Build("slide-ring", "Push-Line Abstract", 1987, "World Classics & Abstracts", "Modern Abstract Lineage",
+                "Inspired by late-1980s marble-pushing abstracts like Abalone, Slide Ring distills momentum and edge control into crisp orthogonal shoves where forcing four rival marbles off the rim claims victory.",
+                "Push rows of marbles along the carved 5×5 ring to eject four rival marbles off the edge.",
+                ["Click one of your blue marbles (●), then click an adjacent square to push that line.", "You may not shove your own marble off the rim!"]),
 
             // ── 5 Pocket Tech & Rhythm Toys ──────────────────────────────────
             Build("chime-memory", "Simon", 1978, "Pocket Tech & Rhythm", "Ralph H. Baer & Howard J. Morrison (Milton Bradley)",

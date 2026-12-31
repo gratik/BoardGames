@@ -91,9 +91,5 @@ All 10 electromechanical & coin-op cabinets (`#174`–`#178` and `#184`–`#188`
 ### Retro Pocket Tech & Rhythm Toybox *(new standalone shelf: `wwwroot/synth/`)*
 All 5 Retro Pocket Tech & Rhythm toys (`#200`–`#204`) are **complete** and recorded in [completed.md](completed.md).
 
-### World Classics & Abstracts *(broadening global traditions & modern strategy)*
-- [ ] [#179](https://github.com/gratik/BoardGames/issues/179) **Whitewash Towers** *(cliffside builder)* — Original 3D abstract inspired by Santorini with 3-tier plaster towers and optional builder powers.
-- [ ] [#180](https://github.com/gratik/BoardGames/issues/180) **Brandubh & Ard Rí** — Traditional Irish (7×7) and Scottish tafl variants complementing Hnefatafl.
-- [ ] [#181](https://github.com/gratik/BoardGames/issues/181) **Congkak** — Traditional Malaysia/Indonesia/Singapore boat-shaped mancala with continuous relay-lap sowing.
-- [ ] [#182](https://github.com/gratik/BoardGames/issues/182) **Boule Alley** *(mini Pétanque / Bocce)* — Closest-to-the-jack gravel courtyard table with 3D physics.
-- [ ] [#183](https://github.com/gratik/BoardGames/issues/183) **Slide Ring** *(hex marble-pushing abstract)* — Original hexagonal abstract pushing rows from the rim to eject opponents and clear runs of 4.
+### World Classics & Abstracts *(new standalone shelf: `wwwroot/classics/`)*
+All 5 World Classics & Abstracts (`#179`–`#183`) are **complete** and recorded in [completed.md](completed.md).
