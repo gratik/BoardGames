@@ -11,5 +11,8 @@ import highNoonLane from './games/high-noon-lane.js';
 import munchVault from './games/munch-vault.js';
 import redlineRun from './games/redline-run.js';
 import eggGuard from './games/egg-guard.js';
+import gridTrio from './games/grid-trio.js';
+import trebleTrouble from './games/treble-trouble.js';
+import quayBout from './games/quay-bout.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard, gridTrio, trebleTrouble, quayBout];

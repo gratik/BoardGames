@@ -2,6 +2,12 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-31
+
+- [x] **Quay Bout tabletop counterpart** (2026-12-31, [#52](https://github.com/gratik/BoardGames/issues/52)). Original glowing VFD harbour-quay boxing game (`wwwroot/tabletops/games/quay-bout.js`) with telegraphed haymakers, windup counters, KO rounds, and Flurry power shields.
+- [x] **Treble Trouble tabletop counterpart** (2026-12-31, [#51](https://github.com/gratik/BoardGames/issues/51)). Original glowing VFD musical stave game (`wwwroot/tabletops/games/treble-trouble.js`) with falling notes and sharps, wide bats, and Chord screen clears.
+- [x] **Grid Trio tabletop counterpart** (2026-12-31, [#61](https://github.com/gratik/BoardGames/issues/61)). Original glowing VFD three-contest tabletop game (`wwwroot/tabletops/games/grid-trio.js`) rotating between light-trail survival, roaming tanks, and a cycling-shield core breach, completing the electronic tabletop shelf backlog.
+
 ## 2026-12-30
 
 - [x] **Egg Guard tabletop counterpart** (2026-12-30, [#62](https://github.com/gratik/BoardGames/issues/62)). Original glowing VFD nest-guarding tabletop game (`wwwroot/tabletops/games/egg-guard.js`) with approaching dinosaurs and birds, club swings, three amber eggs, and screen-clearing flares. Verified with `tabletops.test.mjs`, `HandheldCatalogTests`, `Tabletop_PlaysOnAPhone`, and a distinct rendered preview card (`egg-guard.webp`).

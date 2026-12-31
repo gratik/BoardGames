@@ -52,10 +52,8 @@ Active handheld backlog:
 
 All listed one-screen, two-screen and colour-screen handheld counterparts in this section are complete and recorded in [completed.md](completed.md).
 
-Table tops, panoramas and two-player sets, none with a match yet:
+Table tops, panoramas and two-player sets, remaining backlog:
 
-- [ ] [#51](https://github.com/gratik/BoardGames/issues/51) **Snoopy** (1983): bat away the notes
-- [ ] [#52](https://github.com/gratik/BoardGames/issues/52) **Popeye** (1983): a boxing match on the quay
 - [ ] [#53](https://github.com/gratik/BoardGames/issues/53) **Mario's Bombs Away** (1983): carry the bombs past the flames
 - [ ] [#54](https://github.com/gratik/BoardGames/issues/54) **Mickey Mouse** (1984): juggle on a ball and dodge the torches
 - [ ] [#55](https://github.com/gratik/BoardGames/issues/55) **Donkey Kong Circus** (1984): juggle on a ball and dodge the torches
@@ -68,7 +66,7 @@ Table tops, panoramas and two-player sets, none with a match yet:
 
 Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep (a scrolling dive) and Frost Watch (a fixed shooter) are made, and Barry asked for more the same evening, wishing for accurate reproductions. We don't copy the old games; we make original ones for the same kinds of play. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
 
-- [ ] [#61](https://github.com/gratik/BoardGames/issues/61) **Tron** (1982): several short contests in one machine
+All listed electronic tabletop counterparts in this section are complete and recorded in [completed.md](completed.md).
 
 ## Vectrex
 

@@ -78,6 +78,9 @@ public static class HandheldCatalog
         new("munch-vault", "Munch Vault", "Sweep the glowing maze, gulp the pellets, and flip the chasers before they corner you.", "tabletops"),
         new("redline-run", "Redline Run", "Weave through the midnight traffic, scoop fuel cells, and pop your bumper shield.", "tabletops"),
         new("egg-guard", "Egg Guard", "Keep sneaky dinosaurs off the glowing nest and bonk them before they steal the last egg.", "tabletops"),
+        new("grid-trio", "Grid Trio", "Three glowing trials in one machine: light trails, roaming tanks, and the rotating core.", "tabletops"),
+        new("treble-trouble", "Treble Trouble", "Keep the sheet music calm by swatting runaway notes before they tumble off the staff.", "tabletops"),
+        new("quay-bout", "Quay Bout", "Trade punches on the glowing harbour pier, weave past haymakers, and land the knockout flurry.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>

@@ -374,3 +374,46 @@ test('Egg Guard bonks adjacent dinosaurs and clears the screen on flare', () => 
     assert.equal(game.dinos.length, 0);
     assert.equal(game.score, 200);
 });
+
+test('Grid Trio cycles through light trails, tanks, and rotating core', () => {
+    const game = GAMES.find(m => m.id === 'grid-trio').create({ mode: 'a', rng: seeded(2) });
+    assert.equal(game.stage, 0);
+    game.stageTicks = 11;
+    game.beat();
+    assert.equal(game.stage, 1);
+    game.kills = 3;
+    game.tanks = [{ x: 2, y: 1, dx: 1 }];
+    game.shots = [{ x: 2, y: 2 }];
+    game.moveShots();
+    assert.equal(game.stage, 2);
+    game.coreHp = 1;
+    game.shots = [{ x: 3, y: 1 }];
+    game.shieldGap = 3;
+    game.moveShots();
+    assert.equal(game.stage, 0);
+    assert.equal(game.round, 1);
+});
+
+test('Treble Trouble swats falling notes and sweeps the staff with Chord', () => {
+    const game = GAMES.find(m => m.id === 'treble-trouble').create({ mode: 'a', rng: seeded(4) });
+    game.notes = [{ x: 2, y: 3, kind: 'note' }, { x: 5, y: 2, kind: 'sharp' }];
+    game.press('fire');
+    assert.equal(game.score, 90);
+    assert.equal(game.notes.length, 1);
+    game.press('drop');
+    assert.equal(game.chords, 1);
+    assert.equal(game.notes.length, 0);
+    assert.equal(game.score, 170);
+});
+
+test('Quay Bout scores double on windup counters and knocks out the brute', () => {
+    const game = GAMES.find(m => m.id === 'quay-bout').create({ mode: 'a', rng: seeded(6) });
+    game.bruteX = 2;
+    game.bruteHp = 2;
+    game.wind = true;
+    game.press('fire');
+    assert.equal(game.round, 1);
+    assert.equal(game.score, 660); // 200 counter + 460 KO bonus
+    game.press('drop');
+    assert.ok(game.flurryTime > 0);
+});
