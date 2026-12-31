@@ -255,6 +255,11 @@ function setup() {
             'skee-roll': () => import('./skee3d.js').then((m) => m.mountSkee3D($('.em-bezel'))),
             'bumper-table': () => import('./bumper3d.js').then((m) => m.mountBumper3D($('.em-bezel'))),
             'air-track': () => import('./airtrack3d.js').then((m) => m.mountAirTrack3D($('.em-bezel'))),
+            'pachinko': () => import('./pachinko3d.js').then((m) => m.mountPachinko3D($('.em-bezel'))),
+            'mole-patrol': () => import('./mole3d.js').then((m) => m.mountMole3D($('.em-bezel'))),
+            'bagatelle-brass': () => import('./bagatelle3d.js').then((m) => m.mountBagatelle3D($('.em-bezel'))),
+            'fortune-wheel': () => import('./wheel3d.js').then((m) => m.mountWheel3D($('.em-bezel'))),
+            'gallery-shot': () => import('./gallery3d.js').then((m) => m.mountGallery3D($('.em-bezel'))),
         };
         const loader = loaders[machine.id]?.();
         if (loader) {

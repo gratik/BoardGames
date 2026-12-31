@@ -20,6 +20,7 @@ const WEDGES = [
 
 export const GAME = {
     id: 'fortune-wheel',
+    is3D: true,
     name: 'Fortune Wheel',
     like: { name: 'Big Six / Carnival Wheel', year: 1880 },
     tagline: 'Spin the weighted brass-peg wheel past the leather flapper and build your jackpot multiplier.',

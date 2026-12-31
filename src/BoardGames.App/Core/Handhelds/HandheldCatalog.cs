@@ -22,6 +22,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "logic" => "Logic",
         "parlour" => "Pub",
         "paper" => "Paper",
+        "synth" => "Synth",
         _ => "LCD",
     };
 
@@ -34,6 +35,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "logic" => "Word & logic",
         "parlour" => "Parlour dexterity",
         "paper" => "Pen & paper",
+        "synth" => "Synth & rhythm",
         _ => "Handheld",
     };
 
@@ -50,6 +52,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "logic" => "word logic solitaire puzzle desk",
             "parlour" => "parlour pub table dexterity flick slide toss",
             "paper" => "paper pen graph roll write sheet puzzle sketch",
+            "synth" => "synth rhythm music drum morse memory chord metronome beat audio",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -236,7 +239,17 @@ public static class HandheldCatalog
         new("creek-crossing", "Creek Crossing", "Roll wooden dice each round to sketch bridge planks and stepping stones across the creek.", "paper"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, and pen-and-paper sheets.</summary>
+    /// <summary>Retro pocket tech &amp; rhythm toys (Chime Memory, Pocket Drum, Morse Keyer, Chord Pad, Beat Tap).</summary>
+    public static IReadOnlyList<Handheld> Synth { get; } =
+    [
+        new("chime-memory", "Chime Memory", "Repeat growing four-pad colour and chime sequences as the tempo climbs.", "synth"),
+        new("pocket-drum", "Pocket Drum", "Program crisp 8-step kick, snare, hat, and clap loops on a glowing amber drum machine.", "synth"),
+        new("morse-keyer", "Morse Keyer", "Tap dots and dashes on a vintage brass key to transmit classic Morse letters and words.", "synth"),
+        new("chord-pad", "Chord Pad", "Play warm 1980s chords and melodies on an eight-key pocket synthesizer.", "synth"),
+        new("beat-tap", "Beat Tap", "Lock onto the glowing pulse ring and tap in tight sync to rack up BPM streaks.", "synth"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, and pocket synth toys.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth];
 }

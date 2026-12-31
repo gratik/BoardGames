@@ -1,0 +1,108 @@
+/* 1980s Braun/Casio/Roland-inspired brushed charcoal & phosphor amber pocket synth shell. */
+:root {
+    --sy-body: #25282e;
+    --sy-bezel: #121418;
+    --sy-amber: #fbbf24;
+    --sy-cyan: #22d3ee;
+    --sy-red: #ef4444;
+    --sy-green: #22c55e;
+    --sy-cream: #e5e7eb;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #373c46 0%, #14161a 75%);
+    color: var(--sy-cream);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.sy-deck {
+    width: min(100%, 600px);
+    margin: 0 auto;
+    padding: 1rem;
+    border-radius: 18px;
+    border: 2px solid #4b5563;
+    background: linear-gradient(180deg, #32363f 0%, #1e2127 100%);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.sy-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;
+}
+.sy-head h1 { margin: 0; font: 800 1.35rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--sy-amber); }
+.sy-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sy-pill {
+    padding: 0.22rem 0.55rem; border-radius: 6px; border: 1px solid #4b5563; background: #0f1115;
+    color: var(--sy-cyan); font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.sy-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.sy-btn {
+    border: 1px solid #6b7280; border-radius: 8px; padding: 0.38rem 0.8rem;
+    background: #2b3038; color: var(--sy-cream);
+    font: 700 0.76rem ui-monospace, SFMono-Regular, Consolas, monospace; cursor: pointer;
+}
+.sy-btn:hover { background: #3b424d; }
+.sy-btn[aria-pressed="true"], .sy-btn.primary { background: var(--sy-amber); color: #181204; border-color: #fde68a; }
+
+.sy-stage {
+    padding: 0.85rem; border-radius: 12px; border: 2px solid #0b0d10; background: var(--sy-bezel);
+    min-height: 250px; display: grid; place-items: center;
+}
+.sy-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--sy-amber);
+}
+
+/* Chime Memory 4-pad grid */
+.cm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; width: min(100%, 340px); }
+.cm-pad {
+    height: 118px; border-radius: 16px; border: 3px solid rgba(255,255,255,0.22); cursor: pointer;
+    font: 800 1rem ui-monospace, monospace; color: rgba(255,255,255,0.92); transition: filter 90ms, transform 90ms;
+}
+.cm-pad.is-lit { filter: brightness(1.65); transform: scale(1.03); box-shadow: 0 0 26px currentColor; }
+
+/* Pocket Drum 8-step sequencer */
+.dr-wrap { width: 100%; display: grid; gap: 0.45rem; }
+.dr-row { display: grid; grid-template-columns: 62px repeat(8, 1fr); gap: 0.28rem; align-items: center; }
+.dr-label { font: 700 0.72rem ui-monospace, monospace; color: #9ca3af; text-transform: uppercase; }
+.dr-step {
+    height: 38px; border-radius: 6px; border: 1px solid #374151; background: #1f242c; cursor: pointer;
+}
+.dr-step.is-on { background: var(--sy-amber); border-color: #fde68a; box-shadow: 0 0 10px rgba(251,191,36,0.5); }
+.dr-step.is-now { outline: 2px solid var(--sy-cyan); outline-offset: 1px; }
+
+/* Chord Pad keys */
+.cp-wrap { width: 100%; display: grid; gap: 0.75rem; }
+.cp-chords { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
+.cp-keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.28rem; }
+.cp-key {
+    height: 118px; border-radius: 0 0 8px 8px; border: 2px solid #374151; background: #f3f4f6; color: #111827;
+    font: 800 0.76rem ui-monospace, monospace; display: grid; align-items: end; padding-bottom: 0.45rem; cursor: pointer;
+}
+.cp-key:active, .cp-key.is-lit { background: #fde68a; transform: translateY(2px); }
+
+/* Morse Keyer */
+.mk-wrap { width: 100%; display: grid; gap: 0.75rem; text-align: center; }
+.mk-target { font: 800 1.9rem ui-monospace, monospace; letter-spacing: 0.22em; color: var(--sy-cyan); }
+.mk-code { font: 800 1.4rem ui-monospace, monospace; color: var(--sy-amber); min-height: 1.8rem; }
+.mk-btns { display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap; }
+.mk-key {
+    padding: 0.85rem 1.5rem; border-radius: 12px; border: 2px solid #d9ad4f;
+    background: linear-gradient(180deg, #f3cb60, #a6741e); color: #241405;
+    font: 800 1rem ui-monospace, monospace; cursor: pointer; box-shadow: 0 4px 0 #4a2f08;
+}
+
+/* Beat Tap */
+.bt-wrap { width: 100%; display: grid; place-items: center; gap: 0.9rem; }
+.bt-ring {
+    width: 156px; height: 156px; border-radius: 999px; border: 6px solid #374151;
+    display: grid; place-items: center; font: 800 1.5rem ui-monospace, monospace; color: var(--sy-cyan);
+    transition: transform 80ms, border-color 80ms, box-shadow 80ms;
+}
+.bt-ring.is-beat { border-color: var(--sy-amber); box-shadow: 0 0 36px rgba(251,191,36,0.65); transform: scale(1.06); }
+.bt-tap {
+    padding: 0.75rem 2.2rem; border-radius: 999px; border: 2px solid var(--sy-cyan);
+    background: #083344; color: #cffafe; font: 800 1.05rem ui-monospace, monospace; cursor: pointer;
+}

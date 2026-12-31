@@ -1,0 +1,1 @@
+- New: Added the **Retro Pocket Tech & Rhythm Toybox** shelf (`/synth/`) with **Chime Memory**, **Pocket Drum**, **Morse Keyer**, **Chord Pad**, and **Beat Tap**, complete with Web Audio synthesis, history guides, and live previews — bringing the suite to **298 games** (#200–#204).

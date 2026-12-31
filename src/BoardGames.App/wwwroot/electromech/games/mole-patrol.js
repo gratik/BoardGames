@@ -12,6 +12,7 @@ const HOLES = Array.from({ length: 9 }, (_, i) => ({
 
 export const GAME = {
     id: 'mole-patrol',
+    is3D: true,
     name: 'Mole Patrol',
     like: { name: 'Whac-A-Mole', year: 1975 },
     tagline: 'Whack brass-collar moles as the cam speeds up—bonk golden moles and dodge red bobbers!',

@@ -20,6 +20,7 @@ function makeTargets() {
 
 export const GAME = {
     id: 'gallery-shot',
+    is3D: true,
     name: 'Gallery Shot',
     like: { name: 'Mechanical Shooting Gallery', year: 1895 },
     tagline: 'Track moving tin ducks, spinning bullseyes, and the hinged brass bell across the 1950s gallery.',

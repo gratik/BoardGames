@@ -126,6 +126,10 @@
                                 @onclick='() => JumpArcade("paper")'>
                             <b>PEN</b><span>@HandheldCatalog.Paper.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-synth @(_arcadeFilter == "synth" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("synth")'>
+                            <b>SYN</b><span>@HandheldCatalog.Synth.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -310,6 +314,10 @@
                             @onclick='() => ToggleArcadeFilter("paper")'>
                         Pen &amp; paper <span class="lobby-chip-count">@HandheldCatalog.Paper.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "synth" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "synth" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("synth")'>
+                        Synth &amp; rhythm <span class="lobby-chip-count">@HandheldCatalog.Synth.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -400,7 +408,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

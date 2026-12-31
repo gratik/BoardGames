@@ -23,6 +23,7 @@ const CUPS = [
 
 export const GAME = {
     id: 'bagatelle-brass',
+    is3D: true,
     name: 'Bagatelle Brass',
     like: { name: 'Bagatelle', year: 1777 },
     tagline: 'Pull the spring plunger and bank glass marbles around the arch into numbered brass scoring cups.',

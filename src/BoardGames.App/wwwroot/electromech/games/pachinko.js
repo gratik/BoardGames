@@ -27,6 +27,7 @@ const POCKETS = [
 
 export const GAME = {
     id: 'pachinko',
+    is3D: true,
     name: 'Pachinko',
     like: { name: 'Pachinko', year: 1925 },
     tagline: 'Dial the spring tension and fire steel marbles through a forest of brass pins into the tulip jackpot.',

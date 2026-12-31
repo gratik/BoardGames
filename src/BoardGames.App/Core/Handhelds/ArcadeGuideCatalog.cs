@@ -83,6 +83,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "synth" => ["Turn Sound on to enjoy Web Audio chimes, drums, Morse tones, and synth chords.", "Tap pads, step toggles, telegraph keys, or piano keys directly.", "Switch Mode A / Mode B for presets, tempos, or waveforms."],
             "paper" => ["Click dots, island spans, grid lines, or squares to mark your graph-paper sheet.", "Use Hint when available to reveal a single correct ink mark.", "Switch Mode A / Mode B for AI vs 2P or alternate puzzle sizes."],
             "parlour" => ["Click & drag back on the table surface to aim and set flick/slide power.", "Release to launch your disc, coin, puck, baton, or wink.", "Choose Solo or 2P Local mode where available."],
             "electromech" => ["← / → (or click/touch canvas) to aim, slide, or trigger left/right flippers.", "Space / Launch button fires, rolls, drops, or serves.", "P pauses; 1 / 2 selects mode on the demo screen."],
@@ -169,6 +170,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Pocket Tech & Rhythm Toys ──────────────────────────────────
+            Build("chime-memory", "Simon", 1978, "Pocket Tech & Rhythm", "Ralph H. Baer & Howard J. Morrison (Milton Bradley)",
+                "Launched at Studio 54 in 1978 by Magnavox Odyssey pioneer Ralph Baer and Howard Morrison, Simon paired four lit lenses with a major-triad chime sequence—turning ear and memory training into an instant global sensation.",
+                "Repeat growing four-pad colour and chime sequences without missing a beat.",
+                ["Watch and listen to the sequence, then tap pads in the same order.", "Press Replay Sequence anytime to hear the current pattern again."]),
+            Build("pocket-drum", "Roland TR-808", 1980, "Pocket Tech & Rhythm", "Ikutaro Kakehashi, Roland (Japan, 1980)",
+                "Released in 1980 as one of the earliest programmable transistor drum machines, the TR-808’s tactile step grid and iconic kick, snare, clap, and hi-hat voices shaped decades of electronic music.",
+                "Toggle amber pads across an 8-step bar and run your custom beat loop.",
+                ["Click pads to toggle Kick, Snare, Hat, and Clap.", "Press ▶ Play Loop to hear your rhythm repeat at 120 BPM."]),
+            Build("morse-keyer", "Telegraph Straight Key", 1844, "Pocket Tech & Rhythm", "Samuel Morse & Alfred Vail (1844)",
+                "Introduced along the Baltimore–Washington telegraph line in 1844, the brass straight key translated short dots and long dashes into instantaneous long-distance language across continents and oceans.",
+                "Tap dots and dashes on the brass key to match each displayed Morse letter.",
+                ["Tap • DOT and — DASH to match the letter code.", "Use ▶ Hear to listen to the target dot-dash rhythm first."]),
+            Build("chord-pad", "Casio VL-Tone", 1983, "Pocket Tech & Rhythm", "Casio / Pocket Synth Era (1980s)",
+                "Early 1980s pocket synthesizers put playable keyboards, waveform switches, and instant chord accompaniment into coat-pocket plastic shells, introducing millions of curious tinkerers to synthesis.",
+                "Explore melodies across eight white keys and strum C, F, G, and Am chords.",
+                ["Tap any white key (C4–C5) or strum the four chord buttons.", "Switch between warm Triangle and bright 8-bit Square waves."]),
+            Build("beat-tap", "Quartz Metronome", 1979, "Pocket Tech & Rhythm", "Classic Pocket Timing Trainers",
+                "Replacing clockwork pendulums in the late 1970s, quartz pocket metronomes turned crisp LED flashes and audible clicks into portable rhythm-training games.",
+                "Tap in tight sync with the glowing amber BPM ring across 12 beats.",
+                ["Press ▶ START PULSE, then tap right as the ring flashes amber.", "Build a streak of Perfect hits at 90 or 120 BPM!"]),
 
             // ── 5 Pen-and-Paper & Roll-and-Write ─────────────────────────────
             Build("paper-soccer", "Paper Soccer", 1995, "Pen & Paper", "European School-Notebook Classic",

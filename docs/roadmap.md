@@ -88,6 +88,9 @@ All 5 Word & Logic Solitaires (`#169`–`#173`) are **complete** and recorded in
 ### Electromechanical & Coin-Op Arcade *(new standalone cabinet shelf: `wwwroot/electromech/`)*
 All 10 electromechanical & coin-op cabinets (`#174`–`#178` and `#184`–`#188`) are **complete** and recorded in [completed.md](completed.md).
 
+### Retro Pocket Tech & Rhythm Toybox *(new standalone shelf: `wwwroot/synth/`)*
+All 5 Retro Pocket Tech & Rhythm toys (`#200`–`#204`) are **complete** and recorded in [completed.md](completed.md).
+
 ### World Classics & Abstracts *(broadening global traditions & modern strategy)*
 - [ ] [#179](https://github.com/gratik/BoardGames/issues/179) **Whitewash Towers** *(cliffside builder)* — Original 3D abstract inspired by Santorini with 3-tier plaster towers and optional builder powers.
 - [ ] [#180](https://github.com/gratik/BoardGames/issues/180) **Brandubh & Ard Rí** — Traditional Irish (7×7) and Scottish tafl variants complementing Hnefatafl.
