@@ -1,379 +1,519 @@
 @using BoardGames.App.Components.Game.Rendering
 @using BoardGames.App.Core.Handhelds
 @using BoardGames.App.Core.Personalities
-@* The start screen: a card for every game in the catalog. The current game's card says
-   "Continue" when it has moves to come back to. *@
-<section class="lobby" aria-labelledby="lobby-title">
-    <header class="lobby-hero">
-        <h1 id="lobby-title" class="lobby-title">Pick a game</h1>
-        <p class="lobby-subtitle">@TotalCount games to play: @GameCatalog.All.Count board &amp; card games plus @HandheldCatalog.Every.Count handheld, tabletop &amp; vector games.</p>
-    </header>
-
-    @* One short row, so the games themselves show without scrolling. *@
-    <div class="lobby-extras">
-    @if (Daily is { } daily)
+@using BoardGames.App.Core.World
+@* Retro Tech OS Lobby: Hybrid of Grand Arcade rail & spotlight, Museum Atlas era ribbon, and Tactile Bento Deck. *@
+<div class="lobby-os">
+    @if (TourProgress is not null)
     {
-        var dailyGame = GameCatalog.Get(daily.Game);
-        <button class="lobby-daily @(DailySolved ? "is-solved" : null)" @onclick="OnDaily"
-                title="@($"{dailyGame.Name}, {daily.Title}. A new puzzle every day, the same for everyone.")"
-                aria-label="@($"Daily puzzle: {dailyGame.Name}, {daily.Title}{(DailySolved ? ", solved today" : "")}{StreakText(", ")}")">
-            <span class="lobby-daily-icon" aria-hidden="true">@(DailySolved ? "✅" : "🧩")</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">Daily puzzle</span>
-                <span class="lobby-daily-title">@(DailySolved ? "Solved today" : $"{dailyGame.Name} · {daily.Title}")</span>
-            </span>
-            @if (DailyStreak > 0)
+        <nav class="lobby-rail" aria-label="Primary navigation">
+            <button type="button" class="rail-btn @(!ShowingPanel ? "is-active" : null)"
+                    @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">
+                <span class="rail-icon" aria-hidden="true">▦</span>
+                <span class="rail-label">Deck</span>
+            </button>
+            <button type="button" class="rail-btn @(_showHandhelds ? "is-active" : null)"
+                    @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">
+                <span class="rail-icon" aria-hidden="true">🕹️</span>
+                <span class="rail-label">Arcade</span>
+            </button>
+            <button type="button" class="rail-btn @(ShowingTour ? "is-active" : null)"
+                    @onclick="() => ShowPanel(tour: true, map: false, timeline: false)">
+                <span class="rail-icon" aria-hidden="true">🌍</span>
+                <span class="rail-label">Tour</span>
+            </button>
+            <button type="button" class="rail-btn @(_showMap ? "is-active" : null)"
+                    @onclick="() => ShowPanel(tour: false, map: true, timeline: false)">
+                <span class="rail-icon" aria-hidden="true">🗺️</span>
+                <span class="rail-label">Map</span>
+            </button>
+            <button type="button" class="rail-btn @(_showTimeline ? "is-active" : null)"
+                    @onclick="() => ShowPanel(tour: false, map: false, timeline: true)">
+                <span class="rail-icon" aria-hidden="true">⏳</span>
+                <span class="rail-label">Time</span>
+            </button>
+        </nav>
+    }
+
+    <section class="lobby" aria-labelledby="lobby-title">
+        @* ─── Asymmetric Retro Bento Command Deck ─── *@
+        <div class="bento-deck">
+            <article class="bento-spotlight" aria-label="Featured pick">
+                @{ var spot = CurrentSpotlight; }
+                @if (spot.Arcade is { } spotArcade)
+                {
+                    <img class="spot-bg" src="@spotArcade.Picture" alt="" aria-hidden="true" />
+                    <div class="spot-scrim" aria-hidden="true"></div>
+                    <div class="spot-content">
+                        <span class="spot-kicker">@spotArcade.BadgeLabel · @spotArcade.KindLabel · 5 MIN</span>
+                        <h1 id="lobby-title" class="spot-title">@spotArcade.Name</h1>
+                        <p class="spot-tagline">@spotArcade.Tagline</p>
+                        <div class="spot-actions">
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => OpenArcadeAsync(spotArcade)">▶ Insert &amp; play</button>
+                            <button type="button" class="btn btn-outline btn-sm spot-next" @onclick="NextSpotlight">Next ↻</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    var spotBoard = spot.Board ?? GameCatalog.Get(GameType.Chess);
+                    @if (Shipped.Contains(spotBoard.Type))
+                    {
+                        <img class="spot-bg" src="@ShippedPath(spotBoard.Type)" alt="" aria-hidden="true" />
+                    }
+                    <div class="spot-scrim" aria-hidden="true"></div>
+                    <div class="spot-content">
+                        <span class="spot-kicker">@(spot.Board?.Type == Current && InProgress ? "RESUME · IN PROGRESS" : $"FEATURED · {GameCategories.Name(GameCategories.For(spotBoard.Type)).ToUpperInvariant()}")</span>
+                        <h1 id="lobby-title" class="spot-title">@spotBoard.Icon @spotBoard.Name</h1>
+                        <p class="spot-tagline">@spotBoard.Tagline</p>
+                        <div class="spot-actions">
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => PickAsync(spotBoard)">
+                                @(spot.Board?.Type == Current && InProgress ? "▶ Resume" : "▶ Play now")
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm spot-next" @onclick="NextSpotlight">Next ↻</button>
+                        </div>
+                    </div>
+                }
+            </article>
+
+            <div class="bento-side">
+                @if (Daily is { } daily)
+                {
+                    var dailyGame = GameCatalog.Get(daily.Game);
+                    <button class="bento-tile bento-daily lobby-daily @(DailySolved ? "is-solved" : null)" @onclick="OnDaily"
+                            aria-label="@($"Daily puzzle: {dailyGame.Name}, {daily.Title}{(DailySolved ? ", solved today" : "")}{(DailyStreak == 0 ? "" : DailyStreak == 1 ? ", 1 day in a row" : $", {DailyStreak} days in a row")}")">
+                        <span class="bento-kicker">
+                            @(DailySolved ? "Solved today" : "DAILY PUZZLE")
+                            @if (DailyStreak > 0) { <span class="lobby-daily-streak" aria-hidden="true"> · 🔥 @DailyStreak</span> }
+                        </span>
+                        <strong class="bento-tile-title">@dailyGame.Icon @(DailySolved ? "All clear today" : daily.Title)</strong>
+                        <span class="bento-tile-meta">@dailyGame.Name</span>
+                    </button>
+                }
+
+                <div class="bento-tile bento-counters" role="group" aria-label="Hardware library counts">
+                    <span class="bento-kicker">SYSTEM DECK · @TotalCount TITLES</span>
+                    <div class="counter-grid">
+                        <button type="button" class="counter-btn @(_category is null && _arcadeFilter is null && _era is null ? "is-active" : null)"
+                                @onclick="ResetToAll">
+                            <b>BRD</b><span>@GameCatalog.All.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-lcd @(_arcadeFilter == "handhelds" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("handhelds")'>
+                            <b>LCD</b><span>@HandheldCatalog.All.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-vfd @(_arcadeFilter == "tabletops" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("tabletops")'>
+                            <b>VFD</b><span>@HandheldCatalog.Tabletops.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-crt @(_arcadeFilter == "vectrex" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("vectrex")'>
+                            <b>CRT</b><span>@HandheldCatalog.Vectrex.Count</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bento-tile bento-modes">
+                    <span class="bento-kicker">MODES &amp; EVENTS</span>
+                    <div class="mode-pills">
+                        @if (Challenge is not null && OnChallenge.HasDelegate)
+                        {
+                            <button type="button" class="mode-pill" @onclick="OnChallenge">🎯 Challenge</button>
+                        }
+                        @if (OnNight.HasDelegate)
+                        {
+                            <button type="button" class="mode-pill" @onclick="OnNight">🎉 Night</button>
+                        }
+                        @if (OnGauntlet.HasDelegate)
+                        {
+                            <button type="button" class="mode-pill" @onclick="OnGauntlet">🏁 Gauntlet</button>
+                        }
+                        @if (OnRivals.HasDelegate)
+                        {
+                            <button type="button" class="mode-pill" @onclick="OnRivals">🪜 Rivals @(Climbed > 0 ? $"{Climbed}/{RivalLadder.Rungs.Count}" : "")</button>
+                        }
+                        @if (OnWatch.HasDelegate)
+                        {
+                            <button type="button" class="mode-pill lobby-tv" @onclick="OnWatch">📺 CvC TV</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Local is not null) { <TableShelf Vm="Local" /> }
+
+        @* Your own games first: starred and recently played. *@
+        @if (Favourites.Count > 0)
+        {
+            @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
+        }
+        @if (Recent.Count > 0)
+        {
+            @RenderShelf("lobby-recent", "Recently played", Recent)
+        }
+
+        @if (TourProgress is not null)
+        {
+            <div class="lobby-tabs" role="tablist" aria-label="Start screen">
+                <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowingPanel ? null : "is-active")" aria-selected="@(!ShowingPanel)"
+                        aria-controls="lobby-all" @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">All games</button>
+                <button role="tab" id="lobby-tab-handhelds" class="lobby-tab @(_showHandhelds ? "is-active" : null)" aria-selected="@_showHandhelds"
+                        aria-controls="lobby-handhelds" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">
+                    🕹️ Handhelds &amp; consoles
+                </button>
+                <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowingTour ? "is-active" : null)" aria-selected="@ShowingTour"
+                        aria-controls="lobby-tour" @onclick="() => ShowPanel(tour: true, map: false, timeline: false)">
+                    🌍 World tour <span class="lobby-tab-count">@BoardGames.App.Core.Tour.WorldTour.Cleared(TourProgress)/@GameCatalog.All.Count</span>
+                </button>
+                <button role="tab" id="lobby-tab-map" class="lobby-tab @(_showMap ? "is-active" : null)" aria-selected="@_showMap"
+                        aria-controls="lobby-map" @onclick="() => ShowPanel(tour: false, map: true, timeline: false)">
+                    🗺️ World map <span class="lobby-tab-count">@GameOrigins.CoveredCount()/@Countries.Sovereign.Count()</span>
+                </button>
+                <button role="tab" id="lobby-tab-timeline" class="lobby-tab @(_showTimeline ? "is-active" : null)" aria-selected="@_showTimeline"
+                        aria-controls="lobby-timeline" @onclick="() => ShowPanel(tour: false, map: false, timeline: true)">
+                    ⏳ Timeline
+                </button>
+            </div>
+            @if (_showHandhelds)
             {
-                <span class="lobby-daily-streak" aria-hidden="true">🔥 @DailyStreak</span>
+                <div id="lobby-handhelds" role="tabpanel" aria-labelledby="lobby-tab-handhelds">
+                    <HandheldShelf />
+                </div>
             }
-        </button>
-    }
-
-    @if (Challenge is { } challenge && OnChallenge.HasDelegate)
-    {
-        var challengeGame = GameCatalog.Get(challenge.Game);
-        <button class="lobby-daily lobby-challenge @(ChallengeResult is not null ? "is-solved" : null)" @onclick="OnChallenge"
-                title="The same deal for everyone. Your first go is your score, to send to friends.">
-            <span class="lobby-daily-icon" aria-hidden="true">🎯</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">Daily challenge</span>
-                <span class="lobby-daily-title">@challengeGame.Name@(ChallengeResult is { } score ? $" · {score.Done} of {score.Total}" : ChallengeFromFriend ? " · from a friend" : "")</span>
-            </span>
-        </button>
-    }
-
-    @if (OnNight.HasDelegate)
-    {
-        <button class="lobby-daily lobby-night" @onclick="OnNight" title="Play a series of short games with friends, here or online, for one running score.">
-            <span class="lobby-daily-icon" aria-hidden="true">🎉</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">Games night</span>
-                <span class="lobby-daily-title">@(Night is { IsOver: false } night ? $"Carry on: game {night.Winners.Count + 1} of {night.Games.Count}" : "Friends, one score")</span>
-            </span>
-        </button>
-    }
-
-    @if (OnWatch.HasDelegate)
-    {
-        <button class="lobby-daily lobby-tv" @onclick="OnWatch" title="Game after game, a different one each time. Stop whenever you like.">
-            <span class="lobby-daily-icon" aria-hidden="true">📺</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">CvC TV</span>
-                <span class="lobby-daily-title">Watch the computers play</span>
-            </span>
-        </button>
-    }
-
-    @if (OnGauntlet.HasDelegate)
-    {
-        bool going = Gauntlet is { IsOver: false };
-        <button class="lobby-daily lobby-gauntlet" @onclick="OnGauntlet"
-                title="A line game, a capture game, a race, a sowing game and one more, against the computer. 3 points a win, 1 a draw.">
-            <span class="lobby-daily-icon" aria-hidden="true">🏁</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">Gauntlet</span>
-                <span class="lobby-daily-title">@(going ? $"Carry on: game {Gauntlet!.Results.Count + 1} of {Gauntlet.Games.Count}" : "Five games, one score")</span>
-            </span>
-            @if (GauntletBest is int best)
+            @if (ShowingTour)
             {
-                <span class="lobby-daily-streak" aria-label="@($"Best score {best}")">🏆 @best</span>
+                <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
+                    <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" OnHistory="OnHistory" />
+                </div>
             }
-        </button>
-    }
-    @if (OnRivals.HasDelegate)
-    {
-        <button class="lobby-daily lobby-rivals" @onclick="OnRivals" title="Five computer rivals who remember your games. Beat each at two different games to climb.">
-            <span class="lobby-daily-icon" aria-hidden="true">🪜</span>
-            <span class="lobby-daily-body">
-                <span class="lobby-daily-label">Rivals</span>
-                <span class="lobby-daily-title">@(Climbed == 0 ? "Climb the ladder" : Climbed == RivalLadder.Rungs.Count ? "Top of the ladder" : $"Next: {RivalLadder.Rungs[Climbed].Name}")</span>
-            </span>
-            @if (Climbed > 0)
+            @if (_showMap)
             {
-                <span class="lobby-daily-streak" aria-label="@($"{Climbed} of {RivalLadder.Rungs.Count} beaten")">@Climbed/@RivalLadder.Rungs.Count</span>
+                <div id="lobby-map" role="tabpanel" aria-labelledby="lobby-tab-map">
+                    <WorldMapView OnPlay="OnTourPlay" />
+                </div>
             }
-        </button>
-    }
-    </div>
-    @if (Local is not null) { <TableShelf Vm="Local" /> }
+            @if (_showTimeline)
+            {
+                <div id="lobby-timeline" role="tabpanel" aria-labelledby="lobby-tab-timeline">
+                    <TimelineView OnPlay="OnTourPlay" OnHistory="OnHistory" />
+                </div>
+            }
+        }
 
-    @* Your own games first: the ones you starred and the ones you played last. *@
-    @if (Favourites.Count > 0)
-    {
-        @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
-    }
-    @if (Recent.Count > 0)
-    {
-        @RenderShelf("lobby-recent", "Recently played", Recent)
-    }
+        @if (!(TourProgress is not null && ShowingPanel))
+        {
+            <div class="lobby-filters" id="lobby-filters">
+                <div class="era-ribbon" role="group" aria-label="Filter by era">
+                    @foreach (var era in Eras)
+                    {
+                        var key = era.Key;
+                        <button type="button" class="era-pill @(_era == key ? "is-active" : null)"
+                                @onclick="() => _era = _era == key ? null : key">@era.Label</button>
+                    }
+                </div>
+
+                <div class="lobby-find">
+                    <label class="lobby-search">
+                        <Icon Name="search" Size="18" />
+                        <input type="search" placeholder="@($"Search {TotalCount} games")" aria-label="Search games"
+                               @bind="_query" @bind:event="oninput" />
+                    </label>
+                    @if (OnSurprise.HasDelegate)
+                    {
+                        <button class="lobby-surprise" disabled="@(ShownCount == 0)" @onclick="SurpriseAsync"
+                                title="Pick a game for me, from the ones showing">🎲 Surprise me</button>
+                    }
+                </div>
+
+                <div class="lobby-traits" role="group" aria-label="Help me choose">
+                    <select class="lobby-trait @(_seats == 0 ? null : "is-active")" aria-label="How many players" @bind="_seats">
+                        <option value="0">Any players</option>
+                        <option value="1">Just me (solo games)</option>
+                        @for (int n = 2; n <= 6; n++)
+                        {
+                            <option value="@n">@n players</option>
+                        }
+                    </select>
+                    <select class="lobby-trait @(_time == 0 ? null : "is-active")" aria-label="How long a game takes" @bind="_time">
+                        <option value="0">Any length</option>
+                        @foreach (int minutes in new[] { 5, 15, 30 })
+                        {
+                            <option value="@minutes">About @minutes min or less</option>
+                        }
+                    </select>
+                    <select class="lobby-trait @(_ease is null ? null : "is-active")" aria-label="How hard it is to learn" @bind="_ease">
+                        <option value="">Easy or hard</option>
+                        @foreach (var ease in Enum.GetValues<GameEase>())
+                        {
+                            <option value="@ease">@GameTraits.Name(ease)</option>
+                        }
+                    </select>
+                    @if (Filtered)
+                    {
+                        <button class="lobby-clear" @onclick="ClearFilters">Clear · @ShownCount @(ShownCount == 1 ? "game" : "games")</button>
+                    }
+                </div>
+
+                <div class="lobby-chips" role="group" aria-label="Kinds of game">
+                    <button class="lobby-chip @(_category is null && _arcadeFilter is null ? "is-active" : null)" aria-pressed="@(_category is null && _arcadeFilter is null ? "true" : "false")"
+                            @onclick="() => { _category = null; _arcadeFilter = null; _arcadePick = null; }">All <span class="lobby-chip-count">@TotalMatchingCount</span></button>
+                    @foreach (var category in GameCategories.All)
+                    {
+                        var kind = category;
+                        <button class="lobby-chip @(_category == kind ? "is-active" : null)" aria-pressed="@(_category == kind ? "true" : "false")"
+                                @onclick="() => { _arcadeFilter = null; _arcadePick = null; _category = _category == kind ? null : kind; }">
+                            @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind && Fits(g))</span>
+                        </button>
+                    }
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "handhelds" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "handhelds" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("handhelds")'>
+                        Handhelds <span class="lobby-chip-count">@HandheldCatalog.All.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "tabletops" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "tabletops" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("tabletops")'>
+                        Tabletops <span class="lobby-chip-count">@HandheldCatalog.Tabletops.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "vectrex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "vectrex" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("vectrex")'>
+                        Vector console <span class="lobby-chip-count">@HandheldCatalog.Vectrex.Count(FitsArcade)</span>
+                    </button>
+                </div>
+            </div>
+
+            @if (_arcadePick is { } arcadePick && ShownArcade(arcadePick))
+            {
+                <div class="pick" role="status">
+                    <strong>@arcadePick.Name · @(arcadePick.SupportsTwoPlayers ? "1–2 players" : "Solo") · about 5 min · @arcadePick.KindLabel</strong>
+                    <p>@arcadePick.Tagline</p>
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="() => OpenArcadeAsync(arcadePick)">▶ Play</button>
+                    <button class="btn btn-ghost btn-sm" @onclick="SurpriseArcade">Pick again</button>
+                </div>
+            }
+            else if (Local is not null && _pick is { } pick && Shown(pick))
+            {
+                var v = LobbyVariant(pick);
+                <div class="pick" role="status">
+                    <strong>@pick.Icon @pick.Name · @SeatsText(pick) · about @PlayOptions.Minutes(pick.Type, v) min</strong>
+                    <p>@pick.Tagline</p>
+                    @if (pick.Variants is { } rules) { <p><strong>@rules[v].Name</strong></p> }
+                    <button class="btn btn-primary btn-sm" @onclick="() => Local.PickTableAsync(pick.Type, _seats, v)">Play</button>
+                    <button class="btn btn-outline btn-sm" @onclick="() => Local.PickTableAsync(pick.Type, _seats, v, true)">Teach me</button>
+                    <button class="btn btn-ghost btn-sm" @onclick="Surprise">Pick again</button>
+                </div>
+            }
+            @if (ShownCount == 0)
+            {
+                <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
+                    <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
+            }
+        }
+
+        <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
+            @for (int i = 0; i < GameCatalog.All.Count; i++)
+            {
+                var game = GameCatalog.All[i];
+                bool current = game.Type == Current;
+                string spine = GameCategories.For(game.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
+                <div class="lobby-card-wrap" hidden="@(!Shown(game))">
+                    <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
+                            @onclick="() => PickAsync(game)" aria-label="@(current && InProgress && _seats == 0 && _time == 0 ? $"Continue {game.Name}" : $"Play {game.Name}")">
+                        <span class="lobby-card-art" aria-hidden="true">
+                            @if (Shipped.Contains(game.Type))
+                            {
+                                <img class="lobby-card-preview" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
+                            }
+                            else
+                            {
+                                <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
+                            }
+                            <span class="lobby-card-icon">@game.Icon</span>
+                            <span class="lobby-format-badge lobby-format-@spine.ToLowerInvariant()">@spine</span>
+                        </span>
+                        <span class="lobby-card-body">
+                            <span class="lobby-card-name">@game.Name</span>
+                            <span class="lobby-card-tagline">@game.Tagline</span>
+                            @if (Local is not null)
+                            {
+                                var choice = Math.Max(0, LobbyVariant(game));
+                                <small class="estimate">@SeatsText(game) · ~@PlayOptions.Minutes(game.Type, choice) min @(choice > 0 ? "· " + game.Variants![choice].Name : "")</small>
+                            }
+                        </span>
+                        @if (current && InProgress && _seats == 0 && _time == 0)
+                        {
+                            <span class="lobby-badge">Continue</span>
+                        }
+                    </button>
+                    @if (Local is not null)
+                    {
+                        <button class="learn" aria-label="Teach me @game.Name" @onclick="() => Local.PickTableAsync(game.Type, _seats, Math.Max(0, LobbyVariant(game)), true)">Teach</button>
+                    }
+                    @if (OnToggleFavourite.HasDelegate)
+                    {
+                        bool starred = Favourites.Contains(game.Type);
+                        <button class="lobby-card-star @(starred ? "is-starred" : null)" @onclick="() => OnToggleFavourite.InvokeAsync(game.Type)"
+                                aria-pressed="@(starred ? "true" : "false")" aria-label="@($"Favourite {game.Name}")">@(starred ? "★" : "☆")</button>
+                    }
+                    @if (OnHistory.HasDelegate)
+                    {
+                        <button class="lobby-card-history" @onclick="() => OnHistory.InvokeAsync(game.Type)"
+                                aria-label="@($"The history of {game.Name}")" title="@($"The history of {game.Name}")">📜</button>
+                    }
+                </div>
+            }
+            @foreach (var arcade in HandheldCatalog.Every)
+            {
+                bool shown = ShownArcade(arcade);
+                <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)">
+                    <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
+                       @onclick="() => OpenArcadeAsync(arcade)"
+                       @onclick:preventDefault="OnPickArcade.HasDelegate"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : 38)"
+                       aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
+                        <span class="lobby-card-art" aria-hidden="true">
+                            <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
+                            <span class="lobby-format-badge lobby-format-@arcade.Folder">@arcade.BadgeLabel</span>
+                        </span>
+                        <span class="lobby-card-body">
+                            <span class="lobby-card-name">@arcade.Name</span>
+                            <span class="lobby-card-tagline">@arcade.Tagline</span>
+                            <small class="estimate">@(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo") · ~5 min · @arcade.KindLabel</small>
+                        </span>
+                    </a>
+                </div>
+            }
+        </div>
+
+        @if (ShowTransfer)
+        {
+            <BoardGames.App.Components.Stats.ProgressTransfer />
+        }
+
+        @if (OnWhatsNew.HasDelegate)
+        {
+            <footer class="lobby-foot">
+                <span>Version @Changelog.Version</span>
+                <button class="lobby-whats-new" @onclick="OnWhatsNew">What's new</button>
+            </footer>
+        }
+    </section>
 
     @if (TourProgress is not null)
     {
-        <div class="lobby-tabs" role="tablist" aria-label="Start screen">
-            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowingPanel ? null : "is-active")" aria-selected="@(!ShowingPanel)"
-                    aria-controls="lobby-all" @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">All games</button>
-            <button role="tab" id="lobby-tab-handhelds" class="lobby-tab @(_showHandhelds ? "is-active" : null)" aria-selected="@_showHandhelds"
-                    aria-controls="lobby-handhelds" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">
-                🕹️ Handhelds &amp; consoles
-            </button>
-            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowingTour ? "is-active" : null)" aria-selected="@ShowingTour"
-                    aria-controls="lobby-tour" @onclick="() => ShowPanel(tour: true, map: false, timeline: false)">
-                🌍 World tour <span class="lobby-tab-count">@BoardGames.App.Core.Tour.WorldTour.Cleared(TourProgress)/@GameCatalog.All.Count</span>
-            </button>
-            <button role="tab" id="lobby-tab-map" class="lobby-tab @(_showMap ? "is-active" : null)" aria-selected="@_showMap"
-                    aria-controls="lobby-map" @onclick="() => ShowPanel(tour: false, map: true, timeline: false)">
-                🗺️ World map <span class="lobby-tab-count">@BoardGames.App.Core.World.GameOrigins.CoveredCount()/@BoardGames.App.Core.World.Countries.Sovereign.Count()</span>
-            </button>
-            <button role="tab" id="lobby-tab-timeline" class="lobby-tab @(_showTimeline ? "is-active" : null)" aria-selected="@_showTimeline"
-                    aria-controls="lobby-timeline" @onclick="() => ShowPanel(tour: false, map: false, timeline: true)">
-                ⏳ Timeline
-            </button>
-        </div>
-        @if (_showHandhelds)
-        {
-            <div id="lobby-handhelds" role="tabpanel" aria-labelledby="lobby-tab-handhelds">
-                <HandheldShelf />
-            </div>
-        }
-        @if (ShowingTour)
-        {
-            <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
-                <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" OnHistory="OnHistory" />
-            </div>
-        }
-        @if (_showMap)
-        {
-            <div id="lobby-map" role="tabpanel" aria-labelledby="lobby-tab-map">
-                <WorldMapView OnPlay="OnTourPlay" />
-            </div>
-        }
-        @if (_showTimeline)
-        {
-            <div id="lobby-timeline" role="tabpanel" aria-labelledby="lobby-tab-timeline">
-                <TimelineView OnPlay="OnTourPlay" OnHistory="OnHistory" />
-            </div>
-        }
+        <nav class="mobile-thumb-bar" aria-label="Quick navigation">
+            <button type="button" @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">▦<span>Deck</span></button>
+            <button type="button" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">🕹️<span>Arcade</span></button>
+            <button type="button" @onclick="() => ShowPanel(tour: false, map: true, timeline: false)">🗺️<span>Map</span></button>
+            <button type="button" @onclick="() => ShowPanel(tour: false, map: false, timeline: true)">⏳<span>Time</span></button>
+        </nav>
     }
-
-    @if (!(TourProgress is not null && ShowingPanel))
-    {
-        <div class="lobby-filters">
-            <div class="lobby-find">
-            <label class="lobby-search">
-                <Icon Name="search" Size="18" />
-                <input type="search" placeholder="@($"Search {TotalCount} games")" aria-label="Search games"
-                       @bind="_query" @bind:event="oninput" />
-            </label>
-            @if (OnSurprise.HasDelegate)
-            {
-                <button class="lobby-surprise" disabled="@(ShownCount == 0)" @onclick="SurpriseAsync"
-                        title="Pick a game for me, from the ones showing">🎲 Surprise me</button>
-            }
-            </div>
-            <div class="lobby-traits" role="group" aria-label="Help me choose">
-                <select class="lobby-trait @(_seats == 0 ? null : "is-active")" aria-label="How many players" @bind="_seats">
-                    <option value="0">Any players</option>
-                    <option value="1">Just me (solo games)</option>
-                    @for (int n = 2; n <= 6; n++)
-                    {
-                        <option value="@n">@n players</option>
-                    }
-                </select>
-                <select class="lobby-trait @(_time == 0 ? null : "is-active")" aria-label="How long a game takes" @bind="_time">
-                    <option value="0">Any length</option>
-                    @foreach (int minutes in new[] { 5, 15, 30 })
-                    {
-                        <option value="@minutes">About @minutes min or less</option>
-                    }
-                </select>
-                <select class="lobby-trait @(_ease is null ? null : "is-active")" aria-label="How hard it is to learn" @bind="_ease">
-                    <option value="">Easy or hard</option>
-                    @foreach (var ease in Enum.GetValues<GameEase>())
-                    {
-                        <option value="@ease">@GameTraits.Name(ease)</option>
-                    }
-                </select>
-                @if (Filtered)
-                {
-                    <button class="lobby-clear" @onclick="ClearFilters">Clear · @ShownCount @(ShownCount == 1 ? "game" : "games")</button>
-                }
-            </div>
-            <div class="lobby-chips" role="group" aria-label="Kinds of game">
-                <button class="lobby-chip @(_category is null && _arcadeFilter is null ? "is-active" : null)" aria-pressed="@(_category is null && _arcadeFilter is null ? "true" : "false")"
-                        @onclick="() => { _category = null; _arcadeFilter = null; _arcadePick = null; }">All <span class="lobby-chip-count">@TotalMatchingCount</span></button>
-                @foreach (var category in GameCategories.All)
-                {
-                    var kind = category;
-                    <button class="lobby-chip @(_category == kind ? "is-active" : null)" aria-pressed="@(_category == kind ? "true" : "false")"
-                            @onclick="() => { _arcadeFilter = null; _arcadePick = null; _category = _category == kind ? null : kind; }">
-                        @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind && Fits(g))</span>
-                    </button>
-                }
-                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "handhelds" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "handhelds" ? "true" : "false")"
-                        @onclick='() => ToggleArcadeFilter("handhelds")'>
-                    Handhelds <span class="lobby-chip-count">@HandheldCatalog.All.Count(FitsArcade)</span>
-                </button>
-                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "tabletops" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "tabletops" ? "true" : "false")"
-                        @onclick='() => ToggleArcadeFilter("tabletops")'>
-                    Tabletops <span class="lobby-chip-count">@HandheldCatalog.Tabletops.Count(FitsArcade)</span>
-                </button>
-                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "vectrex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "vectrex" ? "true" : "false")"
-                        @onclick='() => ToggleArcadeFilter("vectrex")'>
-                    Vector console <span class="lobby-chip-count">@HandheldCatalog.Vectrex.Count(FitsArcade)</span>
-                </button>
-            </div>
-        </div>
-        @if (_arcadePick is { } arcadePick && ShownArcade(arcadePick))
-        {
-            <div class="pick" role="status">
-                <strong>@arcadePick.Name · @(arcadePick.SupportsTwoPlayers ? "1–2 players" : "Solo") · about 5 min · @arcadePick.KindLabel</strong>
-                <p>@arcadePick.Tagline</p>
-                <a class="btn btn-primary btn-sm" href="@arcadePick.Url" target="_top">Play</a>
-                <button class="btn btn-ghost btn-sm" @onclick="SurpriseArcade">Pick again</button>
-            </div>
-        }
-        else if (Local is not null && _pick is { } pick && Shown(pick))
-        {
-            var v = LobbyVariant(pick);
-            <div class="pick" role="status">
-                <strong>@pick.Icon @pick.Name · @SeatsText(pick) · about @PlayOptions.Minutes(pick.Type,v) min</strong>
-                <p>@pick.Tagline</p>
-                @if (pick.Variants is { } rules) { <p><strong>@rules[v].Name</strong></p> }
-                @if (BoardGames.App.Core.Tutorials.TutorialCatalog.For(pick.Type)?.Steps.FirstOrDefault(s => !s.IsInfo) is { } example)
-                {
-                    <p><small>From the lesson · @example.Text</small></p>
-                }
-                <button class="btn btn-primary btn-sm" @onclick="() => Local.PickTableAsync(pick.Type,_seats,v)">Play</button>
-                <button class="btn btn-outline btn-sm" @onclick="() => Local.PickTableAsync(pick.Type,_seats,v,true)">Teach me</button>
-                <button class="btn btn-ghost btn-sm" @onclick="Surprise">Pick again</button>
-            </div>
-        }
-        @if (ShownCount == 0)
-        {
-            <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
-                <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
-        }
-    }
-
-    @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay.
-       Filtered-out cards are hidden rather than removed for the same reason. *@
-    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
-        @for (int i = 0; i < GameCatalog.All.Count; i++)
-        {
-            var game = GameCatalog.All[i];
-            bool current = game.Type == Current;
-            <div class="lobby-card-wrap" hidden="@(!Shown(game))">
-            <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
-                    @onclick="() => PickAsync(game)" aria-label="@(current && InProgress && _seats == 0 && _time == 0 ? $"Continue {game.Name}" : $"Play {game.Name}")">
-                <span class="lobby-card-art" aria-hidden="true">
-                    @if (Shipped.Contains(game.Type))
-                    {
-                        <img class="lobby-card-preview" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
-                    }
-                    else
-                    {
-                        <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
-                    }
-                    <span class="lobby-card-icon">@game.Icon</span>
-                </span>
-                <span class="lobby-card-body">
-                    <span class="lobby-card-name">@game.Name</span>
-                    <span class="lobby-card-tagline">@game.Tagline</span>
-                    @if (Local is not null)
-                    {
-                        var choice = Math.Max(0,LobbyVariant(game));
-                        <small class="estimate">@SeatsText(game) · ~@PlayOptions.Minutes(game.Type, choice) min @(choice > 0 ? "· " + game.Variants![choice].Name : "")</small>
-                    }
-                </span>
-                @if (current && InProgress && _seats == 0 && _time == 0)
-                {
-                    <span class="lobby-badge">Continue</span>
-                }
-            </button>
-            @if (Local is not null)
-            {
-                <button class="learn" aria-label="Teach me @game.Name" @onclick="() => Local.PickTableAsync(game.Type,_seats,Math.Max(0,LobbyVariant(game)),true)">Teach me</button>
-            }
-            @if (OnToggleFavourite.HasDelegate)
-            {
-                bool starred = Favourites.Contains(game.Type);
-                <button class="lobby-card-star @(starred ? "is-starred" : null)" @onclick="() => OnToggleFavourite.InvokeAsync(game.Type)"
-                        aria-pressed="@(starred ? "true" : "false")" aria-label="@($"Favourite {game.Name}")"
-                        title="@(starred ? $"Take {game.Name} out of your favourites" : $"Add {game.Name} to your favourites")">@(starred ? "★" : "☆")</button>
-            }
-            @if (OnHistory.HasDelegate)
-            {
-                @* Beside the card, not inside it: a button can't hold another button. *@
-                <button class="lobby-card-history" @onclick="() => OnHistory.InvokeAsync(game.Type)"
-                        aria-label="@($"The history of {game.Name}")" title="@($"The history of {game.Name}")">📜</button>
-            }
-            </div>
-        }
-        @foreach (var arcade in HandheldCatalog.Every)
-        {
-            bool shown = ShownArcade(arcade);
-            <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)">
-                <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="_top"
-                   style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : 38)"
-                   aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
-                    <span class="lobby-card-art" aria-hidden="true">
-                        <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
-                        <span class="lobby-format-badge lobby-format-@arcade.Folder">@arcade.BadgeLabel</span>
-                    </span>
-                    <span class="lobby-card-body">
-                        <span class="lobby-card-name">@arcade.Name</span>
-                        <span class="lobby-card-tagline">@arcade.Tagline</span>
-                        <small class="estimate">@(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo") · ~5 min · @arcade.KindLabel</small>
-                    </span>
-                </a>
-            </div>
-        }
-    </div>
-
-    @if (ShowTransfer)
-    {
-        <BoardGames.App.Components.Stats.ProgressTransfer />
-    }
-
-    @if (OnWhatsNew.HasDelegate)
-    {
-        <footer class="lobby-foot">
-            <span>Version @Changelog.Version</span>
-            <button class="lobby-whats-new" @onclick="OnWhatsNew">What's new</button>
-        </footer>
-    }
-</section>
+</div>
 
 @code {
-    /// <summary>The day's challenge, and the score in it if it has been played.</summary>
+    [Parameter] public EventCallback<Handheld> OnPickArcade { get; set; }
     [Parameter] public BoardGames.App.Core.Challenges.DailyChallenge? Challenge { get; set; }
     [Parameter] public BoardGames.App.Core.Challenges.ChallengeScore? ChallengeResult { get; set; }
-
-    /// <summary>The challenge is another day's, opened from a friend's link.</summary>
     [Parameter] public bool ChallengeFromFriend { get; set; }
     [Parameter] public EventCallback OnChallenge { get; set; }
-
-    /// <summary>The games night under way on this screen, if any.</summary>
     [Parameter] public BoardGames.App.Core.GamesNight.NightRun? Night { get; set; }
     [Parameter] public EventCallback OnNight { get; set; }
-
-    /// <summary>Rungs of the rivals' ladder climbed.</summary>
     [Parameter] public int Climbed { get; set; }
-
-    /// <summary>Opens the rivals' ladder; none hides the tile.</summary>
     [Parameter] public EventCallback OnRivals { get; set; }
+    [Parameter] public BoardGames.App.ViewModels.HomeViewModel? Local { get; set; }
+    [Parameter] public GameType Current { get; set; }
+    [Parameter] public bool InProgress { get; set; }
+    [Parameter] public EventCallback<GameType> OnPick { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<GameType>> OnSurprise { get; set; }
+    [Parameter] public BoardGames.App.Core.Puzzles.Puzzle? Daily { get; set; }
+    [Parameter] public bool DailySolved { get; set; }
+    [Parameter] public int DailyStreak { get; set; }
+    [Parameter] public EventCallback OnDaily { get; set; }
+    [Parameter] public BoardGames.App.Core.Progress.PlayerProgress? TourProgress { get; set; }
+    [Parameter] public bool ShowTour { get; set; }
+    [Parameter] public EventCallback<bool> OnShowTour { get; set; }
+    [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
+    [Parameter] public EventCallback<GameType> OnHistory { get; set; }
+    [Parameter] public BoardGames.App.Core.Gauntlet.GauntletRun? Gauntlet { get; set; }
+    [Parameter] public int? GauntletBest { get; set; }
+    [Parameter] public EventCallback OnGauntlet { get; set; }
+    [Parameter] public EventCallback OnWatch { get; set; }
+    [Parameter] public bool ShowTransfer { get; set; }
+    [Parameter] public EventCallback OnWhatsNew { get; set; }
+    [Parameter] public IReadOnlyList<GameType> Favourites { get; set; } = [];
+    [Parameter] public IReadOnlyList<GameType> Recent { get; set; } = [];
+    [Parameter] public EventCallback<GameType> OnToggleFavourite { get; set; }
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    private sealed record EraDef(string? Key, string Label);
+    private static readonly EraDef[] Eras =
+    [
+        new(null, "All eras"),
+        new("ancient", "Ancient (<500 CE)"),
+        new("medieval", "500–1700"),
+        new("classic", "1700–1979"),
+        new("arcade80s", "80s Arcade"),
+        new("modern", "1990+"),
+    ];
+
+    private sealed record SpotlightItem(GameDescriptor? Board = null, Handheld? Arcade = null);
+    private int _spotIndex;
+    private SpotlightItem CurrentSpotlight
+    {
+        get
+        {
+            var items = new List<SpotlightItem>();
+            if (InProgress) items.Add(new(Board: GameCatalog.Get(Current)));
+            if (HandheldCatalog.Vectrex.FirstOrDefault(g => g.Id == "apex-vector") is { } av) items.Add(new(Arcade: av));
+            items.Add(new(Board: GameCatalog.Get(GameType.Chess)));
+            if (HandheldCatalog.Tabletops.FirstOrDefault(g => g.Id == "high-noon-lane") is { } hn) items.Add(new(Arcade: hn));
+            if (HandheldCatalog.All.FirstOrDefault(g => g.Id == "pie-noon") is { } pn) items.Add(new(Arcade: pn));
+            return items[_spotIndex % items.Count];
+        }
+    }
+    private void NextSpotlight() => _spotIndex++;
+
+    private static readonly Dictionary<GameType, int> YearByGame = BuildYears();
+    private static Dictionary<GameType, int> BuildYears()
+    {
+        var map = new Dictionary<GameType, int>();
+        foreach (var o in GameOrigins.All)
+        {
+            if (o.Variant is null && o.Year is int y && !map.ContainsKey(o.Game)) map[o.Game] = y;
+        }
+        return map;
+    }
 
     private string _query = "";
     private GameCategory? _category;
     private string? _arcadeFilter;
-
+    private string? _era;
     private GameEase? _ease;
+    private int _seats, _time;
+    private GameDescriptor? _pick;
+    private Handheld? _arcadePick;
+    private bool _showMap, _showTimeline, _showHandhelds;
 
     private int TotalCount => GameCatalog.All.Count + HandheldCatalog.Every.Count;
     private int TotalMatchingCount => GameCatalog.All.Count(Fits) + HandheldCatalog.Every.Count(FitsArcade);
     private int ShownCount => GameCatalog.All.Count(Shown) + HandheldCatalog.Every.Count(ShownArcade);
+    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _arcadeFilter is not null || _era is not null || _ease is not null;
+
+    private bool MatchesEra(GameType type)
+    {
+        if (_era is null) return true;
+        if (!YearByGame.TryGetValue(type, out int y)) return false;
+        return _era switch
+        {
+            "ancient" => y < 500,
+            "medieval" => y is >= 500 and < 1700,
+            "classic" => y is >= 1700 and < 1980,
+            "arcade80s" => y is >= 1980 and <= 1989,
+            "modern" => y >= 1990,
+            _ => true,
+        };
+    }
 
     private bool Shown(GameDescriptor game) =>
         _arcadeFilter is null
@@ -381,7 +521,8 @@
         && Fits(game);
 
     private bool FitsArcade(Handheld h) =>
-        (_seats == 0 || _seats == 1 || (_seats == 2 && h.SupportsTwoPlayers))
+        (_era is null || _era == "arcade80s")
+        && (_seats == 0 || _seats == 1 || (_seats == 2 && h.SupportsTwoPlayers))
         && (_ease is null || _ease == GameEase.Easy)
         && h.Matches(_query);
 
@@ -390,17 +531,27 @@
         && (_arcadeFilter is null || h.Folder == _arcadeFilter)
         && FitsArcade(h);
 
-    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _arcadeFilter is not null || _ease is not null;
-
     private void ToggleArcadeFilter(string folder)
     {
-        _category = null;
-        _pick = null;
-        _arcadePick = null;
+        _category = null; _pick = null; _arcadePick = null;
         _arcadeFilter = _arcadeFilter == folder ? null : folder;
     }
 
-    /// <summary>With a group size or time chosen, the suggestion shows here, set up to fit them; otherwise the start dialog offers it.</summary>
+    private async Task JumpArcade(string folder)
+    {
+        _category = null; _era = null; _arcadeFilter = folder;
+        await ShowPanel(tour: false, map: false, timeline: false);
+    }
+
+    private async Task ResetToAll()
+    {
+        ClearFilters();
+        await ShowPanel(tour: false, map: false, timeline: false);
+    }
+
+    private Task OpenArcadeAsync(Handheld h) =>
+        OnPickArcade.HasDelegate ? OnPickArcade.InvokeAsync(h) : Task.CompletedTask;
+
     private Task SurpriseAsync()
     {
         var boardOptions = GameCatalog.All.Where(Shown).ToList();
@@ -417,23 +568,25 @@
         return Task.CompletedTask;
     }
 
-    [Parameter] public BoardGames.App.ViewModels.HomeViewModel? Local { get; set; }
-    private int _seats, _time;
-    private GameDescriptor? _pick;
-    private Handheld? _arcadePick;
     private int LobbyVariant(GameDescriptor g)
     {
-        int v = PlayOptions.VariantFor(g,_time);
+        int v = PlayOptions.VariantFor(g, _time);
         if (v == 0 && _seats is 3 or 5 && g.Type == GameType.Mus) return 12;
         return v == 0 && _seats == 2 && g.Type == GameType.OrchardEcho ? 1 : v;
     }
-    private string SeatsText(GameDescriptor g) => g.Solo ? "Solo" : (_seats > 1 ? _seats.ToString() : string.Join(", ",g.SupportedPlayerCounts)) + " players";
-    private bool Fits(GameDescriptor g) => PlayOptions.Fits(g,_seats)
+
+    private string SeatsText(GameDescriptor g) => g.Solo ? "Solo" : (_seats > 1 ? _seats.ToString() : string.Join(", ", g.SupportedPlayerCounts)) + " players";
+
+    private bool Fits(GameDescriptor g) =>
+        MatchesEra(g.Type)
+        && PlayOptions.Fits(g, _seats)
         && (_ease is null || GameTraits.Ease(g.Type) == _ease)
-        && LobbyVariant(g) >= 0 && GameCategories.Matches(g,_query);
+        && LobbyVariant(g) >= 0
+        && GameCategories.Matches(g, _query);
 
     private Task PickAsync(GameDescriptor g) => Local != null && (_seats != 0 || _time != 0)
-        ? Local.PickTableAsync(g.Type,_seats,LobbyVariant(g)) : OnPick.InvokeAsync(g.Type);
+        ? Local.PickTableAsync(g.Type, _seats, LobbyVariant(g)) : OnPick.InvokeAsync(g.Type);
+
     private void Surprise()
     {
         _arcadePick = null;
@@ -450,36 +603,31 @@
         if (options.Count > 0) _arcadePick = options[Random.Shared.Next(options.Count)];
     }
 
-
     private void ClearFilters()
     {
-        _query = "";
-        _category = null;
-        _arcadeFilter = null;
-        _ease = null;
-        _seats = _time = 0;
-        _pick = null;
-        _arcadePick = null;
+        _query = ""; _category = null; _arcadeFilter = null; _era = null; _ease = null;
+        _seats = _time = 0; _pick = null; _arcadePick = null;
     }
 
-    [Inject] private IServiceProvider Services { get; set; } = default!;
+    private bool ShowingTour => ShowTour && !_showMap && !_showTimeline && !_showHandhelds;
+    private bool ShowingPanel => ShowTour || _showMap || _showTimeline || _showHandhelds;
+
+    private async Task ShowPanel(bool tour, bool map, bool timeline, bool handhelds = false)
+    {
+        _showHandhelds = handhelds; _showMap = map; _showTimeline = timeline;
+        if (ShowTour != tour) await OnShowTour.InvokeAsync(tour);
+    }
 
     private static string ShippedPath(GameType type) => $"images/previews/{type}.webp";
-
     private static HashSet<GameType>? _shipped;
-
-    /// <summary>Games with a pre-rendered still in wwwroot (made by tools/render-previews).</summary>
     private HashSet<GameType> Shipped => _shipped ??=
         Services.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment)) is Microsoft.AspNetCore.Hosting.IWebHostEnvironment env
             ? GameCatalog.All.Select(g => g.Type).Where(t => env.WebRootFileProvider.GetFileInfo(ShippedPath(t)).Exists).ToHashSet()
-            : []; // no web root (component tests): render them all in the browser
+            : [];
 
-    /// <summary>Each game's opening position as renderer JSON, built once. The browser renders the
-    /// games without a shipped still; tools/render-previews renders them all.</summary>
     private object[] PreviewStates => _previewStates ??= GameCatalog.All
         .Select(g => (object)new { game = g.Type.ToString(), name = g.Name, json = BoardSceneState.Preview(g).ToJson(), shipped = Shipped.Contains(g.Type) })
         .ToArray();
-
     private static object[]? _previewStates;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -490,93 +638,9 @@
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/lobbyPreviews.js");
             await module.InvokeVoidAsync("fill", (object)PreviewStates);
         }
-        catch (Exception ex) when (SafeJs.IsUnavailable(ex))
-        {
-            // No previews (prerendering, no WebGL, circuit gone): the cards keep their icons.
-        }
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex)) { }
     }
 
-    /// <summary>The game currently loaded.</summary>
-    [Parameter] public GameType Current { get; set; }
-
-    /// <summary>Whether the current game has moves (its card offers to continue it).</summary>
-    [Parameter] public bool InProgress { get; set; }
-
-    [Parameter] public EventCallback<GameType> OnPick { get; set; }
-
-    /// <summary>"Surprise me", with the games the filters are showing; none hides the button (e.g. while online).</summary>
-    [Parameter] public EventCallback<IReadOnlyList<GameType>> OnSurprise { get; set; }
-
-    /// <summary>Today's puzzle, shown above the games (none hides the card, e.g. while online).</summary>
-    [Parameter] public BoardGames.App.Core.Puzzles.Puzzle? Daily { get; set; }
-
-    [Parameter] public bool DailySolved { get; set; }
-
-    /// <summary>Days in a row the daily puzzle has been solved.</summary>
-    [Parameter] public int DailyStreak { get; set; }
-
-    [Parameter] public EventCallback OnDaily { get; set; }
-
-    /// <summary>The player's progress for the world tour; null hides the tour (e.g. while online).</summary>
-    [Parameter] public BoardGames.App.Core.Progress.PlayerProgress? TourProgress { get; set; }
-
-    /// <summary>Whether the world tour is showing instead of the grid of games.</summary>
-    [Parameter] public bool ShowTour { get; set; }
-
-    private bool _showMap;
-    private bool _showTimeline;
-    private bool _showHandhelds;
-
-    private bool ShowingTour => ShowTour && !_showMap && !_showTimeline && !_showHandhelds;
-
-    /// <summary>Whether something other than the grid of games is showing.</summary>
-    private bool ShowingPanel => ShowTour || _showMap || _showTimeline || _showHandhelds;
-
-    /// <summary>Switches the start screen between all games, the electronic games, the world tour, the world map and the timeline.</summary>
-    private async Task ShowPanel(bool tour, bool map, bool timeline, bool handhelds = false)
-    {
-        _showHandhelds = handhelds;
-        _showMap = map;
-        _showTimeline = timeline;
-        if (ShowTour != tour) await OnShowTour.InvokeAsync(tour);
-    }
-
-    [Parameter] public EventCallback<bool> OnShowTour { get; set; }
-
-    /// <summary>Plays a tour stop's game against the computer.</summary>
-    [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
-
-    /// <summary>Opens a game's history page.</summary>
-    [Parameter] public EventCallback<GameType> OnHistory { get; set; }
-
-    /// <summary>The gauntlet under way, if any (its card offers to carry on).</summary>
-    [Parameter] public BoardGames.App.Core.Gauntlet.GauntletRun? Gauntlet { get; set; }
-
-    /// <summary>The best gauntlet score so far.</summary>
-    [Parameter] public int? GauntletBest { get; set; }
-
-    /// <summary>Starts or carries on a gauntlet; without a handler (e.g. online) there is no gauntlet card.</summary>
-    [Parameter] public EventCallback OnGauntlet { get; set; }
-
-    /// <summary>Starts CvC TV; without a handler (e.g. online) there is no TV card.</summary>
-    [Parameter] public EventCallback OnWatch { get; set; }
-
-    /// <summary>Whether to offer moving progress to another device (not while online).</summary>
-    [Parameter] public bool ShowTransfer { get; set; }
-
-    /// <summary>Opens the list of changes; without a handler there is no version line.</summary>
-    [Parameter] public EventCallback OnWhatsNew { get; set; }
-
-    /// <summary>The starred games, shown in a row above the rest.</summary>
-    [Parameter] public IReadOnlyList<GameType> Favourites { get; set; } = [];
-
-    /// <summary>The games played last, most recent first.</summary>
-    [Parameter] public IReadOnlyList<GameType> Recent { get; set; } = [];
-
-    /// <summary>Stars or unstars a game; without a handler the cards have no star.</summary>
-    [Parameter] public EventCallback<GameType> OnToggleFavourite { get; set; }
-
-    /// <summary>A labelled row of small cards for <paramref name="games"/>.</summary>
     private RenderFragment RenderShelf(string id, string title, IReadOnlyList<GameType> games) => __builder =>
     {
         <section class="lobby-shelf" aria-labelledby="@id">
@@ -589,30 +653,14 @@
                     <button class="lobby-mini" @onclick="() => OnPick.InvokeAsync(type)"
                             aria-label="@(current ? $"Continue {game.Name}" : $"Play {game.Name}")">
                         <span class="lobby-mini-art" aria-hidden="true">
-                            @if (Shipped.Contains(type))
-                            {
-                                <img src="@ShippedPath(type)" loading="lazy" decoding="async" alt="" />
-                            }
-                            else
-                            {
-                                <span>@game.Icon</span>
-                            }
+                            @if (Shipped.Contains(type)) { <img src="@ShippedPath(type)" loading="lazy" decoding="async" alt="" /> }
+                            else { <span>@game.Icon</span> }
                         </span>
                         <span class="lobby-mini-name">@game.Name</span>
-                        @if (current)
-                        {
-                            <span class="lobby-mini-note">Continue</span>
-                        }
+                        @if (current) { <span class="lobby-mini-note">Continue</span> }
                     </button>
                 }
             </div>
         </section>
-    };
-
-    private string StreakText(string prefix) => DailyStreak switch
-    {
-        0 => "",
-        1 => $"{prefix}1 day in a row",
-        var n => $"{prefix}{n} days in a row",
     };
 }

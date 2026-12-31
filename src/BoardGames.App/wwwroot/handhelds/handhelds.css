@@ -7,6 +7,8 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text-pr
     display: flex; justify-content: space-between; align-items: center; gap: 1rem;
     padding: 0.5rem 1rem; background: var(--header-bg); color: var(--header-text);
 }
+html.is-embed .top .back { display: none; }
+html.is-embed .top { justify-content: flex-end; background: transparent; padding: 0.4rem 0.9rem 0; }
 .back, .top-button {
     min-height: 40px; padding: 0 0.9rem; display: inline-flex; align-items: center;
     border: 1px solid var(--header-border); border-radius: 10px;

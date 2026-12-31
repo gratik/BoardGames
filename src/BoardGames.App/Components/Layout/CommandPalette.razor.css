@@ -1,0 +1,144 @@
+.cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: min(12vh, 88px) 1rem 1rem;
+    background: rgba(6, 9, 14, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.cmd-modal {
+    width: min(100%, 640px);
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+}
+
+.cmd-prompt {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.cmd-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+}
+
+.cmd-esc {
+    padding: 0.18rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.cmd-list {
+    max-height: min(56vh, 420px);
+    overflow-y: auto;
+    padding: 0.35rem;
+}
+
+.cmd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.7rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.cmd-item.is-active {
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface-alt));
+    outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cmd-badge {
+    flex: none;
+    min-width: 3.1rem;
+    text-align: center;
+    padding: 0.12rem 0.35rem;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: var(--surface-alt);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+.cmd-badge-vectrex { background: rgba(12, 54, 42, 0.9); color: #7dffcb; border-color: rgba(112, 255, 198, 0.4); }
+.cmd-badge-tabletops { background: rgba(15, 32, 64, 0.9); color: #8ad8ff; border-color: rgba(118, 210, 255, 0.4); }
+.cmd-badge-handhelds { background: rgba(66, 46, 14, 0.9); color: #ffe094; border-color: rgba(255, 218, 128, 0.4); }
+.cmd-badge-act { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+.cmd-title {
+    font-weight: 700;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cmd-meta {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.cmd-empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.cmd-foot {
+    display: flex;
+    gap: 1rem;
+    padding: 0.45rem 0.9rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+}
+.cmd-foot kbd {
+    padding: 0.06rem 0.32rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text-primary);
+}

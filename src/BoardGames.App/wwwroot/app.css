@@ -1,27 +1,31 @@
-/* ─── CSS Custom Properties ─────────────────────────────────────── */
+/* ─── CSS Custom Properties (80s/90s Retro Tech OS) ───────────────── */
 :root {
-    --bg: #f0f4f8;
-    --surface: #ffffff;
-    --surface-alt: #e8edf2;
-    --border: #d0d8e0;
-    --accent: #4f46e5;
-    --accent-hover: #4338ca;
+    --bg: #ebe6da;
+    --surface: #f7f4ec;
+    --surface-alt: #dfd9c9;
+    --border: #b8b09c;
+    --accent: #d94e1f;
+    --accent-hover: #bd3e14;
     --accent-text: #ffffff;
-    --text-primary: #1a202c;
-    --text-secondary: #4a5568;
-    --text-muted: #64748b; /* 4.7:1 on white; it was #a0aec0, too faint to read */
-    --cell-hover: #eef0ff;
-    --cell-x: #4f46e5;
-    --cell-o: #e53e3e;
-    --win-glow: rgba(79, 70, 229, 0.3);
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
-    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.06);
+    --phosphor: #0c7d61;
+    --crt-cyan: #0b7496;
+    --crt-amber: #a86400;
+    --text-primary: #1a1d24;
+    --text-secondary: #434a57;
+    --text-muted: #586070; /* >5:1 on --surface */
+    --cell-hover: #f2e2d4;
+    --cell-x: #d94e1f;
+    --cell-o: #0b7496;
+    --win-glow: rgba(217, 78, 31, 0.3);
+    --shadow-sm: 0 2px 0 rgba(26, 29, 36, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 10px rgba(26, 29, 36, 0.10);
+    --shadow-lg: 0 14px 32px rgba(26, 29, 36, 0.16);
     --radius: 12px;
     --radius-sm: 8px;
     --transition: 150ms ease;
     --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
     --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    --font-mono: 'Cascadia Mono', 'SFMono-Regular', ui-monospace, 'Consolas', monospace;
     /* Type scale */
     --fs-xs: 0.72rem;
     --fs-sm: 0.82rem;
@@ -29,34 +33,37 @@
     --fs-lg: 1.15rem;
     --fs-xl: 1.5rem;
     --fs-2xl: 2rem;
-    /* The header is a dark translucent bar in both themes, so the 3D scenes read as the focus. */
-    --header-bg: rgba(16, 19, 30, 0.86);
-    --header-text: #eef1f8;
-    --header-muted: #9aa3b8;
-    --header-border: rgba(255, 255, 255, 0.12);
-    --header-control: rgba(255, 255, 255, 0.07);
-    --header-control-hover: rgba(255, 255, 255, 0.14);
+    /* Matte hardware top bar in both themes */
+    --header-bg: rgba(20, 23, 30, 0.92);
+    --header-text: #f0eee7;
+    --header-muted: #a6adb9;
+    --header-border: rgba(255, 255, 255, 0.13);
+    --header-control: rgba(255, 255, 255, 0.08);
+    --header-control-hover: rgba(255, 255, 255, 0.16);
     color-scheme: light;
 }
 
 [data-theme="dark"] {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface-alt: #252836;
-    --border: #2d3148;
-    --accent: #6366f1;
-    --accent-hover: #818cf8;
-    --accent-text: #ffffff;
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
-    --text-muted: #7f899e; /* 4.7:1 on --surface; it was #4a5568, nearly invisible on dark */
-    --cell-hover: #252d4a;
-    --cell-x: #818cf8;
-    --cell-o: #fc8181;
-    --win-glow: rgba(99, 102, 241, 0.4);
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
-    --shadow-lg: 0 10px 25px rgba(0,0,0,0.4);
+    --bg: #0e1116;
+    --surface: #161b24;
+    --surface-alt: #1f2633;
+    --border: #2c3649;
+    --accent: #4ef0b5;
+    --accent-hover: #7cf7c9;
+    --accent-text: #061811;
+    --phosphor: #4ef0b5;
+    --crt-cyan: #48d8ff;
+    --crt-amber: #ffc14d;
+    --text-primary: #eaeef5;
+    --text-secondary: #a2aec2;
+    --text-muted: #8492a8; /* >4.8:1 on --surface */
+    --cell-hover: #1f303a;
+    --cell-x: #4ef0b5;
+    --cell-o: #ff7c5c;
+    --win-glow: rgba(78, 240, 181, 0.35);
+    --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 14px rgba(0, 0, 0, 0.38);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.52);
     color-scheme: dark;
 }
 
@@ -71,6 +78,8 @@ html {
 body {
     font-family: var(--font);
     background: var(--bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
     color: var(--text-primary);
     min-height: 100vh;
     transition: background var(--transition), color var(--transition);

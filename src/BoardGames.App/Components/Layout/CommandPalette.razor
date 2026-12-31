@@ -1,0 +1,145 @@
+@using BoardGames.App.Core.Handhelds
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (IsOpen)
+{
+    <div class="cmd-backdrop" @onclick="Close">
+        <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick launcher" @onclick:stopPropagation="true">
+            <div class="cmd-head">
+                <span class="cmd-prompt" aria-hidden="true">&gt;_</span>
+                <input id="cmd-palette-input" class="cmd-input" type="search" autocomplete="off"
+                       placeholder="Jump to any of @(GameCatalog.All.Count + HandheldCatalog.Every.Count) games or actions…"
+                       @bind="_query" @bind:event="oninput" @onkeydown="OnKeyDown" />
+                <button type="button" class="cmd-esc" @onclick="Close">ESC</button>
+            </div>
+            <div class="cmd-list" role="listbox" aria-label="Search results">
+                @{
+                    var items = Filtered();
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        var item = items[i];
+                        bool active = i == _activeIndex;
+                        int idx = i;
+                        <button type="button" role="option" aria-selected="@(active ? "true" : "false")"
+                                class="cmd-item @(active ? "is-active" : null)"
+                                @onmouseenter="() => _activeIndex = idx"
+                                @onclick="() => RunAsync(item)">
+                            <span class="cmd-badge cmd-badge-@item.Kind">@item.Badge</span>
+                            <span class="cmd-title">@item.Title</span>
+                            <span class="cmd-meta">@item.Meta</span>
+                        </button>
+                    }
+                    if (items.Count == 0)
+                    {
+                        <div class="cmd-empty">No matching games or commands for “@_query”.</div>
+                    }
+                }
+            </div>
+            <div class="cmd-foot">
+                <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+                <span><kbd>Enter</kbd> Launch</span>
+                <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> Anytime</span>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public EventCallback<GameType> OnPickBoard { get; set; }
+    [Parameter] public EventCallback<Handheld> OnPickArcade { get; set; }
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private DotNetObjectReference<CommandPalette>? _ref;
+    private string _query = "";
+    private int _activeIndex;
+
+    private sealed record CmdItem(string Kind, string Badge, string Title, string Meta, GameType? Board = null, Handheld? Arcade = null, string? Action = null);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ref = DotNetObjectReference.Create(this);
+            try { await JS.InvokeVoidAsync("bgPalette.attach", _ref); } catch { }
+        }
+        if (IsOpen)
+        {
+            try { await JS.InvokeVoidAsync("bgPalette.focusInput", "cmd-palette-input"); } catch { }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OpenFromShortcut()
+    {
+        _query = "";
+        _activeIndex = 0;
+        await IsOpenChanged.InvokeAsync(true);
+    }
+
+    private Task Close() => IsOpenChanged.InvokeAsync(false);
+
+    private List<CmdItem> Filtered()
+    {
+        var q = _query.Trim();
+        var results = new List<CmdItem>();
+
+        if (string.IsNullOrEmpty(q) || "daily puzzle".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "Daily Puzzle", "Today's challenge", Action: "daily"));
+        if (string.IsNullOrEmpty(q) || "random surprise".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "Surprise Me (Random Game)", "Board or arcade", Action: "random"));
+        if (string.IsNullOrEmpty(q) || "world map atlas".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "World Map", "196 countries", Action: "map"));
+        if (string.IsNullOrEmpty(q) || "timeline history era".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "Historical Timeline", "3000 BCE → Today", Action: "timeline"));
+        if (string.IsNullOrEmpty(q) || "cvc tv watch".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "CvC TV", "Watch computers play", Action: "tv"));
+        if (string.IsNullOrEmpty(q) || "mute sound audio".Contains(q, StringComparison.OrdinalIgnoreCase))
+            results.Add(new("act", "CMD", "Toggle Sound Mute", "Audio setting", Action: "mute"));
+
+        foreach (var g in GameCatalog.All)
+        {
+            if (GameCategories.Matches(g, q))
+            {
+                string badge = GameCategories.For(g.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
+                results.Add(new(badge.ToLowerInvariant(), badge, g.Name, $"{GameCategories.Name(GameCategories.For(g.Type))}", Board: g.Type));
+            }
+        }
+        foreach (var h in HandheldCatalog.Every)
+        {
+            if (h.Matches(q))
+            {
+                results.Add(new(h.Folder, h.BadgeLabel, h.Name, $"{h.KindLabel} · {(h.SupportsTwoPlayers ? "1–2P" : "Solo")}", Arcade: h));
+            }
+        }
+
+        if (_activeIndex >= results.Count) _activeIndex = Math.Max(0, results.Count - 1);
+        return results.Take(32).ToList();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        var items = Filtered();
+        if (e.Key == "Escape") { await Close(); return; }
+        if (e.Key == "ArrowDown" && items.Count > 0) _activeIndex = (_activeIndex + 1) % items.Count;
+        else if (e.Key == "ArrowUp" && items.Count > 0) _activeIndex = (_activeIndex - 1 + items.Count) % items.Count;
+        else if (e.Key == "Enter" && items.Count > 0 && _activeIndex < items.Count) await RunAsync(items[_activeIndex]);
+    }
+
+    private async Task RunAsync(CmdItem item)
+    {
+        await Close();
+        _query = "";
+        if (item.Board is { } b) await OnPickBoard.InvokeAsync(b);
+        else if (item.Arcade is { } a) await OnPickArcade.InvokeAsync(a);
+        else if (item.Action is { } act) await OnAction.InvokeAsync(act);
+    }
+
+    public void Dispose()
+    {
+        _ = JS.TryInvokeVoidAsync("bgPalette.detach");
+        _ref?.Dispose();
+    }
+}

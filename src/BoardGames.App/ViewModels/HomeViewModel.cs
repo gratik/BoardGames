@@ -164,9 +164,29 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>True while the start screen (a card for every game) replaces the board.</summary>
     public bool ShowLobby { get; private set; }
 
+    /// <summary>Currently open standalone LCD/VFD/Vectrex cartridge inside the unified cabinet wrapper.</summary>
+    public BoardGames.App.Core.Handhelds.Handheld? ActiveArcade { get; private set; }
+
+    /// <summary>Opens a handheld, tabletop, or Vectrex cartridge inside the app shell's iframe cabinet.</summary>
+    public void OpenArcade(BoardGames.App.Core.Handhelds.Handheld game)
+    {
+        ActiveArcade = game;
+        ShowLobby = false;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Closes the arcade cabinet wrapper and returns to the unified lobby deck.</summary>
+    public void CloseArcade()
+    {
+        ActiveArcade = null;
+        ShowLobby = true;
+        NotifyStateChanged();
+    }
+
     /// <summary>Shows the start screen.</summary>
     public async Task OpenLobbyAsync()
     {
+        ActiveArcade = null;
         if (Practice)
         {
             await LeavePracticeAsync();
@@ -192,6 +212,7 @@ public sealed partial class HomeViewModel : IDisposable
     /// </summary>
     public async Task PlayFromLobbyAsync(GameType type)
     {
+        ActiveArcade = null;
         if (IsWatchingTv) await StopTvAsync(); // back to your own settings first
         await NoteRecentAsync(type);
         ShowLobby = false;

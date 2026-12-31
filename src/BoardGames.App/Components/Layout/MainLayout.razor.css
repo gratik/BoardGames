@@ -1,10 +1,138 @@
+.brand-os {
+    margin-left: 0.25rem;
+    padding: 0.08rem 0.34rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    vertical-align: middle;
+}
+
+.cmd-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--header-border);
+    border-radius: 8px;
+    background: var(--header-control);
+    color: var(--header-muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+.cmd-trigger:hover,
+.cmd-trigger:focus-visible {
+    background: var(--header-control-hover);
+    color: var(--header-text);
+    border-color: var(--accent);
+}
+.cmd-trigger-kbd {
+    padding: 0.05rem 0.28rem;
+    border-radius: 4px;
+    border: 1px solid var(--header-border);
+    font-size: 0.64rem;
+    opacity: 0.85;
+}
+
+.settings-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(6, 9, 14, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.settings-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 410;
+    width: min(340px, 92vw);
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.35);
+}
+
+.settings-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.settings-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.drawer-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.drawer-field select {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.drawer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.drawer-toggle input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+
+.drawer-accent { flex-direction: row; align-items: center; justify-content: space-between; }
+
 /* Micro-interaction: mute button bounce */
 .mute-bounce {
-	animation: mute-bounce 0.35s cubic-bezier(0.4,0,0.2,1);
+    animation: mute-bounce 0.35s cubic-bezier(0.4,0,0.2,1);
 }
 @keyframes mute-bounce {
-	0%   { transform: scale(1.2) rotate(-10deg); }
-	60%  { transform: scale(0.85) rotate(8deg); }
-	100% { transform: scale(1) rotate(0deg); }
+    0%   { transform: scale(1.2) rotate(-10deg); }
+    60%  { transform: scale(0.85) rotate(8deg); }
+    100% { transform: scale(1) rotate(0deg); }
 }
-/* MainLayout scoped styles are minimal — app.css drives layout */
+
+@media (max-width: 640px) {
+    .cmd-trigger-text, .cmd-trigger-kbd { display: none; }
+    .brand-os { display: none; }
+}

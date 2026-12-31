@@ -1,5 +1,6 @@
 // A tabletop machine: joystick, two buttons, best scores and the loop that runs a game. Like the handhelds,
 // everything happens in the browser, so a dropped connection to the server can't interrupt a game.
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');
 import { GAMES } from './games.js';
 import { Glow } from './glow.js';
 import { beep, muted, setMuted } from '../handhelds/beeps.js';

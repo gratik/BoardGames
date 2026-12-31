@@ -1,108 +1,178 @@
 @inherits LayoutComponentBase
+@using BoardGames.App.Core.Handhelds
 @inject IJSRuntime js
 @inject IBrowserStorage Storage
 @inject BoardGames.App.ViewModels.HomeViewModel ViewModel
 @implements IDisposable
 
 <div class="app-shell">
-    <header class="app-header @(ViewModel.ShowLobby ? "on-lobby" : "in-game") @(_settingsOpen ? "settings-open" : null)">
+    <header class="app-header @(ViewModel.ShowLobby ? "on-lobby" : "in-game")">
         <div class="header-left">
             <a class="app-brand" href="/" aria-label="All games" title="All games" @onclick="ViewModel.OpenLobbyAsync" @onclick:preventDefault="true">
                 <svg class="app-logo" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)" />
+                    <rect x="2" y="2" width="28" height="28" rx="6" fill="var(--accent)" />
                     <rect x="7" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
                     <rect x="16" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
                     <rect x="16" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
                     <rect x="7" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
                     <circle cx="20.5" cy="11.5" r="2.6" fill="#fff" />
                 </svg>
-                <span class="app-title">Board Games</span>
+                <span class="app-title">Board Games <span class="brand-os">OS</span></span>
             </a>
-            @if (!ViewModel.ShowLobby)
+            @if (!ViewModel.ShowLobby && ViewModel.ActiveArcade is null)
             {
-            @* The start screen is the game list, so the game's settings only show once a game is open. *@
-            <div class="header-game-controls">
                 <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.OpenGameAsync" OnBrowseAll="ViewModel.OpenLobbyAsync" />
-                <div class="header-separator"></div>
-                <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
-                    @if (ViewModel.IsSolo)
-                    {
-                        @* Patience is played alone: you play, or watch the computer play. *@
-                        <option value="@GameMode.PvC">Play</option>
-                        <option value="@GameMode.CvC">Watch</option>
-                    }
-                    else
-                    {
-                        <option value="@GameMode.PvP">Pass and play</option>
-                        <option value="@GameMode.PvC">Vs computer</option>
-                        <option value="@GameMode.CvC">Watch computers</option>
-                    }
-                    @if (ViewModel.OnlineAvailable && ViewModel.IsOnlinePlayable)
-                    {
-                        <option value="@GameMode.Online">Online</option>
-                    }
-                </select>
+            }
+        </div>
+
+        <div class="header-actions">
+            <button type="button" class="cmd-trigger" @onclick="() => _paletteOpen = true"
+                    title="Quick launcher (Ctrl+K or /)" aria-label="Search all games">
+                <Icon Name="search" Size="15" />
+                <span class="cmd-trigger-text">Search @(GameCatalog.All.Count + HandheldCatalog.Every.Count)</span>
+                <kbd class="cmd-trigger-kbd">^K</kbd>
+            </button>
+
+            @if (!ViewModel.ShowLobby && ViewModel.ActiveArcade is null)
+            {
+                <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">
+                    <Icon Name="plus" Size="15" /><span class="btn-label">New</span>
+                </button>
+                <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync"
+                        disabled="@(ViewModel.HandOff || !ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)"
+                        title="Undo move" aria-label="Undo move">
+                    <Icon Name="undo" Size="15" /><span class="btn-label">Undo</span>
+                </button>
+                <button class="btn btn-icon header-settings-toggle" @onclick="() => _settingsOpen = !_settingsOpen"
+                        aria-expanded="@(_settingsOpen ? "true" : "false")" aria-controls="settings-drawer"
+                        title="Game settings" aria-label="Game settings">
+                    <Icon Name="@(_settingsOpen ? "close" : "sliders")" />
+                </button>
+            }
+
+            <ThemeToggle />
+            <button class="btn btn-icon header-mute" @onclick="ViewModel.ToggleMuteAsync"
+                    title="@(ViewModel.Muted ? "Unmute" : "Mute")" aria-label="@(ViewModel.Muted ? "Unmute" : "Mute")">
+                <Icon Name="@(ViewModel.Muted ? "volume-off" : "volume")" />
+            </button>
+            <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help" aria-label="Help">
+                <Icon Name="help" />
+            </button>
+        </div>
+    </header>
+
+    @if (_settingsOpen && !ViewModel.ShowLobby && ViewModel.ActiveArcade is null)
+    {
+        <div class="settings-backdrop" @onclick="() => _settingsOpen = false"></div>
+        <aside id="settings-drawer" class="settings-drawer" role="dialog" aria-modal="true" aria-label="Game settings">
+            <div class="settings-drawer-head">
+                <strong>Game Settings</strong>
+                <button type="button" class="btn btn-icon" @onclick="() => _settingsOpen = false" aria-label="Close settings">
+                    <Icon Name="close" />
+                </button>
+            </div>
+            <div class="settings-drawer-body">
+                <label class="drawer-field">
+                    <span>Mode</span>
+                    <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
+                        @if (ViewModel.IsSolo)
+                        {
+                            <option value="@GameMode.PvC">Play</option>
+                            <option value="@GameMode.CvC">Watch</option>
+                        }
+                        else
+                        {
+                            <option value="@GameMode.PvP">Pass and play</option>
+                            <option value="@GameMode.PvC">Vs computer</option>
+                            <option value="@GameMode.CvC">Watch computers</option>
+                        }
+                        @if (ViewModel.OnlineAvailable && ViewModel.IsOnlinePlayable)
+                        {
+                            <option value="@GameMode.Online">Online</option>
+                        }
+                    </select>
+                </label>
+
                 @if (ViewModel.IsPlayerCountSupported)
                 {
-                    <select class="select-sm player-count-select" value="@ViewModel.PlayerCount" @onchange="HandlePlayerCountChange" title="Number of players">
-                        @foreach (var n in ViewModel.PlayerCounts)
-                        {
-                            <option value="@n">@n players</option>
-                        }
-                    </select>
+                    <label class="drawer-field">
+                        <span>Players</span>
+                        <select class="select-sm player-count-select" value="@ViewModel.PlayerCount" @onchange="HandlePlayerCountChange" title="Number of players">
+                            @foreach (var n in ViewModel.PlayerCounts)
+                            {
+                                <option value="@n">@n players</option>
+                            }
+                        </select>
+                    </label>
                 }
+
                 @if (ViewModel.IsVariantSupported)
                 {
-                    <select class="select-sm variant-select" value="@ViewModel.Variant" @onchange="HandleVariantChange" title="Rules">
-                        @for (int i = 0; i < ViewModel.Variants.Count; i++)
-                        {
-                            <option value="@i">@ViewModel.Variants[i].Name</option>
-                        }
-                    </select>
+                    <label class="drawer-field">
+                        <span>Rules</span>
+                        <select class="select-sm variant-select" value="@ViewModel.Variant" @onchange="HandleVariantChange" title="Rules">
+                            @for (int i = 0; i < ViewModel.Variants.Count; i++)
+                            {
+                                <option value="@i">@ViewModel.Variants[i].Name</option>
+                            }
+                        </select>
+                    </label>
                 }
+
                 @if (ViewModel.IsClockSupported)
                 {
-                    <select class="select-sm clock-select" value="@(ViewModel.Clock?.Name ?? "")" @onchange="HandleClockChange"
-                            title="Clock (minutes + seconds a move)" disabled="@(ViewModel.Room is not null)">
-                        <option value="">No clock</option>
-                        @foreach (var tc in TimeControl.Presets)
-                        {
-                            <option value="@tc.Name">⏱ @tc.Name</option>
-                        }
-                    </select>
+                    <label class="drawer-field">
+                        <span>Clock</span>
+                        <select class="select-sm clock-select" value="@(ViewModel.Clock?.Name ?? "")" @onchange="HandleClockChange"
+                                title="Clock (minutes + seconds a move)" disabled="@(ViewModel.Room is not null)">
+                            <option value="">No clock</option>
+                            @foreach (var tc in TimeControl.Presets)
+                            {
+                                <option value="@tc.Name">⏱ @tc.Name</option>
+                            }
+                        </select>
+                    </label>
                 }
+
                 @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo)
                 {
-                    <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
-                        @foreach (var side in ViewModel.Seats)
-                        {
-                            <option value="@side">@ViewModel.SideLabel(side)</option>
-                        }
-                    </select>
+                    <label class="drawer-field">
+                        <span>Your side</span>
+                        <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
+                            @foreach (var side in ViewModel.Seats)
+                            {
+                                <option value="@side">@ViewModel.SideLabel(side)</option>
+                            }
+                        </select>
+                    </label>
                 }
+
                 @if (ViewModel.Mode is not (GameMode.PvP or GameMode.Online))
                 {
-                <select class="select-sm" value="@OpponentValue" @onchange="HandleDifficultyChange" title="Difficulty or computer personality">
-                    <option value="@Difficulty.Easy">Easy</option>
-                    <option value="@Difficulty.Medium">Medium</option>
-                    <option value="@Difficulty.Hard">Hard</option>
-                    @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo && !GameCatalog.Cooperative(ViewModel.SelectedGame, ViewModel.Variant))
-                    {
-                        <option value="match" title="Eases off while it's ahead and pushes while it's behind, so games stay close">⚖️ Match me</option>
-                        <optgroup label="Personalities">
-                            @foreach (var p in BoardGames.App.Core.Personalities.PersonalityCatalog.All)
+                    <label class="drawer-field">
+                        <span>Opponent</span>
+                        <select class="select-sm" value="@OpponentValue" @onchange="HandleDifficultyChange" title="Difficulty or computer personality">
+                            <option value="@Difficulty.Easy">Easy</option>
+                            <option value="@Difficulty.Medium">Medium</option>
+                            <option value="@Difficulty.Hard">Hard</option>
+                            @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo && !GameCatalog.Cooperative(ViewModel.SelectedGame, ViewModel.Variant))
                             {
-                                <option value="@($"p:{p.Id}")" title="@p.Blurb">@p.Icon @p.Name</option>
+                                <option value="match">⚖️ Match me</option>
+                                <optgroup label="Personalities">
+                                    @foreach (var p in BoardGames.App.Core.Personalities.PersonalityCatalog.All)
+                                    {
+                                        <option value="@($"p:{p.Id}")">@p.Icon @p.Name</option>
+                                    }
+                                </optgroup>
                             }
-                        </optgroup>
-                    }
-                </select>
+                        </select>
+                    </label>
                 }
-                @if (ViewModel.IsBoardSizeSupported || ViewModel.Is3DSupported)
+
+                @if (ViewModel.IsBoardSizeSupported)
                 {
-                    <div class="header-separator"></div>
-                    @if (ViewModel.IsBoardSizeSupported)
-                    {
+                    <label class="drawer-field">
+                        <span>Board size</span>
                         <select class="select-sm" value="@ViewModel.BoardSize" @onchange="HandleBoardSizeChange" title="Board Size">
                             <option value="3">3×3</option>
                             <option value="4">4×4</option>
@@ -111,81 +181,94 @@
                             <option value="7">7×7</option>
                             <option value="8">8×8</option>
                         </select>
-                    }
-                    @if (ViewModel.Is3DSupported)
-                    {
-                        <label class="header-label" title="Toggle 3D Mode">
-                            <input type="checkbox" checked="@ViewModel.Is3D" @onchange="Handle3DToggled" />
-                            <span>3D</span>
-                        </label>
-                    }
-                }
-                @if (ViewModel.Is3D)
-                {
-                    <label class="header-label" title="Toggle Perspective View">
-                        <input type="checkbox" checked="@ViewModel.IsPerspective" @onchange="HandlePerspectiveToggled" />
-                        <span>Persp</span>
                     </label>
                 }
+
+                @if (ViewModel.Is3DSupported)
+                {
+                    <label class="drawer-toggle">
+                        <input type="checkbox" checked="@ViewModel.Is3D" @onchange="Handle3DToggled" />
+                        <span>3D board view</span>
+                    </label>
+                }
+
+                @if (ViewModel.Is3D)
+                {
+                    <label class="drawer-toggle">
+                        <input type="checkbox" checked="@ViewModel.IsPerspective" @onchange="HandlePerspectiveToggled" />
+                        <span>Perspective camera</span>
+                    </label>
+                }
+
+                <div class="drawer-field drawer-accent">
+                    <span>Accent colour</span>
+                    <label class="accent-picker" title="Accent color" style="--swatch:@_accent">
+                        <Icon Name="palette" />
+                        <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
+                    </label>
+                </div>
             </div>
-            }
-        </div>
-        <div class="header-actions">
-            @if (!ViewModel.ShowLobby)
-            {
-                <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync"><Icon Name="plus" Size="16" /><span class="btn-label">New Game</span></button>
-                <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(ViewModel.HandOff || !ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move" aria-label="Undo move"><Icon Name="undo" Size="16" /><span class="btn-label">Undo</span></button>
-                @* Phones only: the game's settings and the theme, accent and sound buttons fold behind this. *@
-                <button class="btn btn-icon header-settings-toggle" @onclick="() => _settingsOpen = !_settingsOpen"
-                        aria-expanded="@(_settingsOpen ? "true" : "false")" title="Game settings" aria-label="Game settings">
-                    <Icon Name="@(_settingsOpen ? "close" : "sliders")" />
-                </button>
-                <div class="header-separator"></div>
-            }
-            <div class="header-break" aria-hidden="true"></div>
-            <ThemeToggle />
-            <label class="accent-picker" title="Accent color" style="--swatch:@_accent">
-                <Icon Name="palette" />
-                <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
-            </label>
-            <button class="btn btn-icon header-mute" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")" aria-label="@(ViewModel.Muted ? "Unmute" : "Mute")">
-                <Icon Name="@(ViewModel.Muted ? "volume-off" : "volume")" />
-            </button>
-            <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help" aria-label="Help">
-                <Icon Name="help" />
-            </button>
-        </div>
-    </header>
+        </aside>
+    }
+
     <main class="app-main">
         @Body
     </main>
 </div>
 
+<CommandPalette @bind-IsOpen="_paletteOpen"
+                OnPickBoard="ViewModel.OpenGameAsync"
+                OnPickArcade="ViewModel.OpenArcade"
+                OnAction="HandlePaletteActionAsync" />
+
 @code {
-
-    private string _accent = "#1976d2";
-
-    /// <summary>Whether the folded-away settings row shows (phones only; wider screens always show it).</summary>
+    private string _accent = "#d94e1f";
     private bool _settingsOpen;
+    private bool _paletteOpen;
 
     protected override async Task OnInitializedAsync()
     {
         ViewModel.StateChanged += HandleStateChanged;
-
-        _accent = await Storage.GetAsync("ttt_accent") ?? "#1976d2";
+        _accent = await Storage.GetAsync("ttt_accent") ?? "#d94e1f";
     }
 
     private void HandleStateChanged() => InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // The page is connected now: take away the loading card that covered it (App.razor, boot.js).
         if (firstRender) await js.TryInvokeVoidAsync("tttBoot.ready");
     }
 
     public void Dispose()
     {
         ViewModel.StateChanged -= HandleStateChanged;
+    }
+
+    private async Task HandlePaletteActionAsync(string action)
+    {
+        switch (action)
+        {
+            case "daily":
+                await ViewModel.StartDailyPuzzleAsync();
+                break;
+            case "tv":
+                await ViewModel.StartTvAsync();
+                break;
+            case "mute":
+                await ViewModel.ToggleMuteAsync();
+                break;
+            case "random":
+                var pool = HandheldCatalog.Every;
+                if (System.Random.Shared.Next(3) == 0 && pool.Count > 0)
+                    ViewModel.OpenArcade(pool[System.Random.Shared.Next(pool.Count)]);
+                else
+                    await ViewModel.OpenGameAsync(GameCatalog.All[System.Random.Shared.Next(GameCatalog.All.Count)].Type);
+                break;
+            case "map":
+            case "timeline":
+                await ViewModel.OpenLobbyAsync();
+                break;
+        }
     }
 
     private async Task HandleModeChange(ChangeEventArgs e)
@@ -214,7 +297,6 @@
 
     private Task HandleClockChange(ChangeEventArgs e) => ViewModel.HandleClockChangedAsync(e.Value?.ToString());
 
-    /// <summary>The picker shows the personality when one is playing, else the level.</summary>
     private string OpponentValue => ViewModel.ActivePersonality is { } p ? $"p:{p.Id}"
         : ViewModel.IsMatchingLevel ? "match"
         : ViewModel.Difficulty.ToString();

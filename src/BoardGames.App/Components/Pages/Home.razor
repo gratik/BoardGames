@@ -9,9 +9,13 @@
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
 
-@if (ViewModel.ShowLobby)
+@if (ViewModel.ActiveArcade is { } arcade)
 {
-    <GameLobby Local="@(ViewModel.IsOnline ? null : ViewModel)" Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.Result == GameResult.InProgress && ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.OpenGameAsync"
+    <ArcadeCabinet Game="arcade" OnClose="ViewModel.CloseArcade" OnSwitch="ViewModel.OpenArcade" />
+}
+else if (ViewModel.ShowLobby)
+{
+    <GameLobby Local="@(ViewModel.IsOnline ? null : ViewModel)" Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.Result == GameResult.InProgress && ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.OpenGameAsync" OnPickArcade="ViewModel.OpenArcade"
                OnSurprise="@(ViewModel.IsOnline ? default(EventCallback<IReadOnlyList<GameType>>) : EventCallback.Factory.Create<IReadOnlyList<GameType>>(this, ViewModel.Surprise))"
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
                OnDaily="ViewModel.StartDailyPuzzleAsync"

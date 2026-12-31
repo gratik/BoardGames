@@ -1,0 +1,59 @@
+@using BoardGames.App.Core.Handhelds
+@* Unified 80s/90s console cabinet wrapper keeping standalone LCD, VFD, and Vectrex games inside the app shell. *@
+<section class="cabinet-shell" aria-label="@($"{Game.Name} console cabinet")">
+    <div class="cabinet-bar">
+        <button type="button" class="cab-btn cab-back" @onclick="OnClose" title="Back to deck">
+            ← Deck
+        </button>
+        <div class="cabinet-meta">
+            <span class="cab-chip cab-chip-@Game.Folder">@Game.BadgeLabel</span>
+            <strong class="cabinet-name">@Game.Name</strong>
+            <span class="cabinet-sub">@Game.KindLabel · @(Game.SupportsTwoPlayers ? "1–2 players" : "Solo")</span>
+        </div>
+        <div class="cabinet-actions">
+            <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge" aria-label="Previous game">◀</button>
+            <button type="button" class="cab-btn" @onclick="Random" title="Random cartridge" aria-label="Random game">🎲</button>
+            <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge" aria-label="Next game">▶</button>
+            <a class="cab-btn" href="@Game.Url" target="_top" title="Open standalone page" aria-label="Open fullscreen">↗</a>
+        </div>
+    </div>
+    <div class="cabinet-stage">
+        <iframe @key="Game.Id" class="cabinet-frame" src="@EmbedUrl" title="@Game.Name"
+                allow="autoplay; fullscreen"></iframe>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Handheld Game { get; set; } = default!;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<Handheld> OnSwitch { get; set; }
+
+    private string EmbedUrl => $"{Game.Url}&embed=1";
+
+    private IReadOnlyList<Handheld> Shelf => Game.Folder switch
+    {
+        "tabletops" => HandheldCatalog.Tabletops,
+        "vectrex" => HandheldCatalog.Vectrex,
+        _ => HandheldCatalog.All,
+    };
+
+    private Task Prev() => Step(-1);
+    private Task Next() => Step(1);
+
+    private Task Step(int delta)
+    {
+        var list = Shelf;
+        int idx = 0;
+        for (int i = 0; i < list.Count; i++) if (list[i].Id == Game.Id) { idx = i; break; }
+        int next = (idx + delta + list.Count) % list.Count;
+        return OnSwitch.InvokeAsync(list[next]);
+    }
+
+    private Task Random()
+    {
+        var all = HandheldCatalog.Every;
+        var pick = all[System.Random.Shared.Next(all.Count)];
+        if (pick.Id == Game.Id && all.Count > 1) pick = all[(Array.IndexOf(all.ToArray(), pick) + 1) % all.Count];
+        return OnSwitch.InvokeAsync(pick);
+    }
+}

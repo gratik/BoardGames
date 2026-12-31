@@ -392,12 +392,20 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await OpenGamePickerAsync(page);
         var item = page.Locator(".game-picker-menu [role=menuitemradio]").Filter(new() { HasText = "Homeworlds" }).First;
         await PickNewGameAsync(page, item, "Homeworlds");
-        await page.Locator(".start-choice[data-choice=Friend]").ClickAsync();
+        for (var attempt = 0; attempt < 10 && await page.Locator(".start-backdrop").CountAsync() > 0; attempt++)
+        {
+            var friend = page.Locator(".start-choice[data-choice=Friend]");
+            if (await friend.IsVisibleAsync()) await friend.ClickAsync();
+            try { await page.Locator(".start-backdrop").WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 1500 }); }
+            catch (TimeoutException) { }
+        }
+        await page.Locator(".start-backdrop").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await page.Locator(".header-settings-toggle").ClickAsync();
         await page.Locator(".variant-select").SelectOptionAsync("2");
-        await page.GetByText("Deal roles", new() { Exact = true }).WaitForAsync();
+        await page.GetByText("Deal roles", new() { Exact = true }).WaitForAsync(new() { State = WaitForSelectorState.Attached });
         await page.Locator(".player-count-select").SelectOptionAsync("4");
-        await page.Locator(".status-roles .player-plate").Nth(3).WaitForAsync();
+        await page.Locator(".status-roles .player-plate").Nth(3).WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.Locator(".settings-drawer-head button").ClickAsync();
         await page.GetByText("Deal roles", new() { Exact = true }).ClickAsync();
         await page.GetByText("Show my role", new() { Exact = true }).ClickAsync();
         var peek = page.Locator(".status-roles button");
@@ -486,7 +494,9 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 {
                     var cells = page.Locator("[role=grid] .cell");
                     Assert.Equal(49, await cells.CountAsync());
+                    await page.Locator(".header-settings-toggle").ClickAsync();
                     await page.Locator(".variant-select").SelectOptionAsync("1");
+                    await page.Locator(".settings-drawer-head button").ClickAsync();
                     await page.WaitForFunctionAsync("() => document.querySelectorAll('[role=grid] .cell').length === 42");
                     await cells.Last.FocusAsync();
                     await page.Keyboard.PressAsync("Control+Home");
