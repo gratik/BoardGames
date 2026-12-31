@@ -1,0 +1,279 @@
+/* 1950s–1970s electromechanical wood, brushed brass, tungsten marquee and mechanical reel cabinet. */
+
+:root {
+    --em-walnut: #3b2314;
+    --em-walnut-dark: #21130b;
+    --em-brass: #d4a64a;
+    --em-brass-light: #f3d280;
+    --em-brass-dark: #87631e;
+    --em-cream: #f4ebd2;
+    --em-crimson: #b42a22;
+    --em-emerald: #1c6b4e;
+    --em-ink: #1a120b;
+}
+
+body {
+    background: radial-gradient(circle at 50% 0%, #2a1d14 0%, #140e0a 72%);
+    color: var(--em-cream);
+}
+
+.em-cabinet {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: 1rem;
+    border-radius: 20px;
+    border: 3px solid var(--em-brass);
+    background:
+        repeating-linear-gradient(90deg, rgba(255,220,160,0.03) 0 2px, transparent 2px 11px),
+        linear-gradient(180deg, #4b2d19 0%, var(--em-walnut) 38%, var(--em-walnut-dark) 100%);
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.65),
+        inset 0 2px 0 rgba(255, 232, 175, 0.35),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Marquee + incandescent tungsten bulbs */
+.em-marquee {
+    position: relative;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    border: 2px solid var(--em-brass-dark);
+    background: linear-gradient(180deg, #2a1710 0%, #160c07 100%);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7);
+    text-align: center;
+}
+
+.em-bulbs {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.2rem;
+    margin-bottom: 0.3rem;
+}
+
+.em-bulbs i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #5b4322;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
+    transition: background 140ms, box-shadow 140ms;
+}
+
+.em-bulbs i.lit {
+    background: #ffe9a8;
+    box-shadow: 0 0 8px #ffcf64, 0 0 16px rgba(255, 190, 60, 0.6);
+}
+
+.em-marquee h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 4vw, 1.7rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--em-brass-light);
+    text-shadow: 0 2px 0 #4d2f0a, 0 0 16px rgba(255, 196, 86, 0.45);
+}
+
+/* Mechanical score reel bar */
+.em-reels {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 0.7rem 0;
+    padding: 0.48rem 0.7rem;
+    border-radius: 10px;
+    border: 2px solid var(--em-brass-dark);
+    background: #140e0a;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.em-reel-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.em-reel-label {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--em-brass);
+}
+
+.em-drum-row {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.em-drum {
+    width: 1.35rem;
+    height: 1.9rem;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    border: 1px solid #4a3a26;
+    background: linear-gradient(180deg, #b8ab8d 0%, #f5edd6 35%, #f5edd6 65%, #9f9276 100%);
+    color: var(--em-ink);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 900;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 3px rgba(0,0,0,0.6);
+}
+
+.em-stat-pill {
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--em-brass-dark);
+    background: linear-gradient(180deg, #2d1e14, #170f0a);
+    color: #ffe299;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.9rem;
+    font-weight: 800;
+    min-width: 4.5rem;
+    text-align: center;
+}
+
+/* Playfield glass bezel */
+.em-bezel {
+    position: relative;
+    border-radius: 14px;
+    border: 3px solid var(--em-brass);
+    overflow: hidden;
+    background: #1a120a;
+    box-shadow:
+        inset 0 0 22px rgba(0, 0, 0, 0.75),
+        0 6px 18px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+}
+
+.em-bezel canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    cursor: crosshair;
+}
+
+.em-glass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg, rgba(255, 248, 224, 0.11) 0%, transparent 28%, transparent 72%, rgba(255, 248, 224, 0.04) 100%);
+}
+
+/* Bakelite & brass controls deck */
+.em-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+}
+
+.em-mode-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.em-btn {
+    border: 2px solid var(--em-brass);
+    border-radius: 8px;
+    padding: 0.42rem 0.9rem;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--em-cream);
+    background: linear-gradient(180deg, #5d381e 0%, #3a2010 100%);
+    box-shadow: 0 3px 0 #1c0f06, inset 0 1px 0 rgba(255,232,175,0.28);
+    transition: transform 80ms, box-shadow 80ms, filter 120ms;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.em-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.em-btn:active:not(:disabled),
+.em-btn.is-down { transform: translateY(2px); box-shadow: 0 1px 0 #1c0f06; }
+.em-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.em-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #d84b36 0%, #992519 100%);
+    color: #fff6dc;
+}
+
+.em-action-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.em-action {
+    min-height: 3.1rem;
+    border-radius: 999px;
+    border: 3px solid var(--em-brass-light);
+    background: radial-gradient(circle at 35% 30%, #e15740 0%, var(--em-crimson) 62%, #6c120d 100%);
+    color: #fff6e0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #4d0d08, 0 8px 14px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255,255,255,0.35);
+    touch-action: manipulation;
+    user-select: none;
+}
+.em-action.em-action-gold {
+    background: radial-gradient(circle at 35% 30%, #ffe699 0%, #cf9829 65%, #7d580d 100%);
+    color: #241604;
+}
+.em-action:active,
+.em-action.is-down {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #4d0d08, 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+#status {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86rem;
+    color: var(--em-brass-light);
+    margin: 0.8rem auto 0;
+    max-width: 560px;
+}
+
+.notes {
+    color: var(--em-cream);
+}
+.notes .tagline,
+.notes .controls,
+.notes .about {
+    color: #dfd2b5;
+}
+.notes h2 {
+    color: var(--em-brass-light);
+}
+.notes .bests div {
+    background: rgba(255, 232, 180, 0.08);
+    border: 1px solid rgba(212, 166, 74, 0.35);
+}
+
+html.is-embed body {
+    padding: 0;
+}
+html.is-embed .top .back {
+    display: none;
+}
+html.is-embed .em-cabinet {
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+    .em-cabinet { padding: 0.65rem; border-radius: 14px; }
+    .em-drum { width: 1.12rem; height: 1.65rem; font-size: 1rem; }
+    .em-action { min-height: 2.8rem; font-size: 0.74rem; }
+}

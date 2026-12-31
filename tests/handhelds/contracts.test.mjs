@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { GAMES as HANDHELDS } from '../../src/BoardGames.App/wwwroot/handhelds/games.js';
 import { GAMES as TABLETOPS } from '../../src/BoardGames.App/wwwroot/tabletops/games.js';
 import { GAMES as VECTREX } from '../../src/BoardGames.App/wwwroot/vectrex/games.js';
+import { GAMES as ELECTROMECH } from '../../src/BoardGames.App/wwwroot/electromech/games.js';
 
 const CMD_ARITY = {
     M: 2, L: 2, T: 2,
@@ -120,5 +121,21 @@ test('vectrex cartridges satisfy metadata contracts', () => {
         if (g.overlay !== undefined) {
             assert.ok(typeof g.overlay === 'string' && g.overlay.length > 0, `${g.id}: overlay must be non-empty string`);
         }
+    }
+});
+
+test('electromech cabinets satisfy metadata contracts', () => {
+    assert.ok(ELECTROMECH.length > 0);
+    assertUniqueIds(ELECTROMECH, 'electromech');
+    for (const g of ELECTROMECH) {
+        assert.ok(g.name && g.tagline && g.scores && g.controls && g.about, g.id);
+        assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
+        assert.ok(Array.isArray(g.how) && g.how.length > 0, `${g.id}: missing how[]`);
+        assert.equal(typeof g.create, 'function', `${g.id}: missing create()`);
+        const inst = g.create({ mode: 'a', rng: () => 0.42 });
+        assert.equal(typeof inst.tick, 'function', `${g.id}: missing tick()`);
+        assert.equal(typeof inst.draw, 'function', `${g.id}: missing draw()`);
+        assert.equal(typeof inst.hold, 'function', `${g.id}: missing hold()`);
+        assert.equal(typeof inst.press, 'function', `${g.id}: missing press()`);
     }
 });

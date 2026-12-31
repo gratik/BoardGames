@@ -18,6 +18,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     {
         "tabletops" => "VFD",
         "vectrex" => "Vector",
+        "electromech" => "EM",
         _ => "LCD",
     };
 
@@ -26,6 +27,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     {
         "tabletops" => "Tabletop",
         "vectrex" => "Vector console",
+        "electromech" => "Electromechanical",
         _ => "Handheld",
     };
 
@@ -38,6 +40,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         {
             "tabletops" => "tabletop vfd arcade",
             "vectrex" => "vectrex vector console arcade",
+            "electromech" => "electromechanical coin-op cabinet pinball brass arcade",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -175,7 +178,17 @@ public static class HandheldCatalog
         new("trench-escape", "Trench Escape", "Thread a spinning hexagonal shaft and shatter closing bulkhead gates.", "vectrex"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, and Vectrex-style vector consoles.</summary>
+    /// <summary>Electromechanical &amp; coin-op cabinets (1950s–1970s walnut, brass, chimes and mechanical reels).</summary>
+    public static IReadOnlyList<Handheld> Electromech { get; } =
+    [
+        new("skee-roll", "Skee-Roll", "Roll wooden balls up the curved alley into concentric brass rings and corner 100 cups.", "electromech"),
+        new("pachinko", "Pachinko", "Dial the spring tension and fire steel marbles through a forest of brass pins into the tulip jackpot.", "electromech"),
+        new("bumper-table", "Bumper Table", "Work twin electromechanical flippers, light pop bumpers, drop targets, and ring the brass chime reels.", "electromech"),
+        new("claw-crane", "Claw Crane", "Line up the overhead brass gantry, drop the swinging claw, and carry prizes to the drop chute.", "electromech"),
+        new("mole-patrol", "Mole Patrol", "Whack brass-collar moles as the cam speeds up—bonk golden moles and dodge red bobbers!", "electromech"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, and electromechanical cabinets.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech];
 }

@@ -19,7 +19,7 @@ public class HandheldCatalogTests
     [Fact]
     public void EveryHandheld_HasItsScriptAndPicture()
     {
-        foreach (var game in HandheldCatalog.All.Concat(HandheldCatalog.Tabletops).Concat(HandheldCatalog.Vectrex))
+        foreach (var game in HandheldCatalog.All.Concat(HandheldCatalog.Tabletops).Concat(HandheldCatalog.Vectrex).Concat(HandheldCatalog.Electromech))
         {
             string script = File.ReadAllText(Path.Combine(WebRoot(), game.Folder, "games", $"{game.Id}.js"));
             Assert.Contains($"id: '{game.Id}'", script);
@@ -36,6 +36,7 @@ public class HandheldCatalogTests
         Assert.Equal(HandheldCatalog.All.Select(g => g.Id), Listed("handhelds"));
         Assert.Equal(HandheldCatalog.Tabletops.Select(g => g.Id), Listed("tabletops"));
         Assert.Equal(HandheldCatalog.Vectrex.Select(g => g.Id), Listed("vectrex"));
+        Assert.Equal(HandheldCatalog.Electromech.Select(g => g.Id), Listed("electromech"));
     }
 
     [Fact]
@@ -50,6 +51,7 @@ public class HandheldCatalogTests
         var previews = HandheldCatalog.All
             .Concat(HandheldCatalog.Tabletops)
             .Concat(HandheldCatalog.Vectrex)
+            .Concat(HandheldCatalog.Electromech)
             .Select(g => ($"{g.Folder}/{g.Id}", Path: Path.Combine(WebRoot(), g.Picture)))
             .ToList();
         var byHash = previews.GroupBy(x => Hash(x.Path)).ToList();
@@ -60,7 +62,9 @@ public class HandheldCatalogTests
     [Fact]
     public void UnifiedCatalogSearch_AndDuelMetadata_AreAccurate()
     {
-        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count, HandheldCatalog.Every.Count);
+        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count + HandheldCatalog.Electromech.Count, HandheldCatalog.Every.Count);
+        Assert.Contains(HandheldCatalog.Every, g => g.Id == "bumper-table" && g.Matches("pinball"));
+        Assert.Contains(HandheldCatalog.Every, g => g.Id == "skee-roll" && g.Matches("electromech"));
         var duels = HandheldCatalog.Every.Where(g => g.SupportsTwoPlayers).Select(g => g.Id).OrderBy(x => x).ToArray();
         Assert.Equal(["corner-clash", "high-noon-lane", "mist-match", "pie-noon", "rink-rivals"], duels);
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "apex-vector" && g.Matches("vectrex race"));

@@ -810,3 +810,11 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 
 - Completed and verified all 54 recorded improvements across Security & Server (`#105`–`#112`), SEO & PWA (`#113`–`#118`), Accessibility (`#119`), Command Palette (`#120`–`#127`), Arcade Cabinet (`#128`–`#134`), UI & Accessibility (`#135`–`#142`), 3D & PBR (`#143`–`#148`), Testing (`#149`–`#152`), and Documentation (`#153`–`#158`).
 - Key highlights: Brotli/Gzip response compression, security headers middleware, `/health`, `/sitemap.xml`, `robots.txt`, `manifest.webmanifest` Retro Tech OS shortcuts, `sw.js` `bg-waking-v2`, dynamic arcade `<PageTitle>`, `<noscript>` fallback, `.skip-link`, multi-token ranked `CommandPalette` with Theme/Settings/Quality/New/Undo/Print/Shelf actions, hardened `ArcadeCabinet` with `/?arcade=<id>` deep links, Copy Link feedback, shelf counters, `Alt` shortcuts, CRT loading shimmer, `#settings-drawer` Escape close + mobile Theme/Mute + Reset-to-Automatic, stale CSS removal, `HighContrast` vignette suppression, PBR `metallicF0Factor` tuning, `STUDIO_PRESETS`, `formatCapabilitySummary`, early-disposal guard, Node & bUnit test suites, and complete architectural/developer doc updates.
+
+
+## 2026-12-31 — Electromechanical & Coin-Op Arcade Batch 1 (`#174`–`#178`)
+
+- Added the new `wwwroot/electromech/` standalone cabinet shelf (walnut wood, brushed brass bezel, incandescent marquee bulbs, rotating drum score reels, Web Audio synthesized chimes/bells/solenoids/mallets, `?embed=1` integration, and 5 crisp WebP previews).
+- Implemented Batch 1 (`273` total games across the app): **Skee-Roll** (`#174`), **Pachinko** (`#175`), **Bumper Table** (`#176`), **Claw Crane** (`#177`), and **Mole Patrol** (`#178`).
+- Integrated `HandheldCatalog.Electromech` into `GameLobby` (`EM` counter tile + filter chip + card badge), `ArcadeCabinet`, `CommandPalette`, `MainLayout`, `/sitemap.xml`, `manifest.webmanifest`, `contracts.test.mjs`, `electromech.test.mjs`, and `HandheldCatalogTests` (97 unique arcade previews verified).
+- Expanded the backlog with 5 more Electromechanical titles (`#184`–`#188`: **Penny Pusher**, **Bagatelle Brass**, **Fortune Wheel**, **Gallery Shot**, **Air Track**).

@@ -84,4 +84,31 @@ for (const id of vectors.filter(wanted)) {
     await writeFile(`${OUT}${id}.webp`, Buffer.from(webp, 'base64'));
     console.log(id);
 }
+
+// Electromechanical cabinets: crisp 480x600 brass & walnut playfield framed cleanly in 640x400.
+await page.goto(`${site}/electromech/index.html`);
+const electrome = await page.evaluate(async () => (await import('/electromech/games.js')).GAMES.map((g) => g.id));
+for (const id of electrome.filter(wanted)) {
+    await page.goto(`${site}/electromech/index.html?game=${id}`);
+    await page.waitForFunction(() => document.body.dataset.state === 'demo');
+    await page.waitForTimeout(id === 'mole-patrol' ? 2200 : 300);
+    const png = (await page.locator('.em-cabinet').screenshot()).toString('base64');
+    const webp = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 400 });
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#1b110b';
+        pen.fillRect(0, 0, 640, 400);
+        pen.imageSmoothingQuality = 'high';
+        const scale = Math.min(640 / image.width, 400 / image.height);
+        const w = image.width * scale;
+        const h = image.height * scale;
+        pen.drawImage(image, (640 - w) / 2, (400 - h) / 2, w, h);
+        return canvas.toDataURL('image/webp', 0.86).split(',')[1];
+    }, png);
+    await writeFile(`${OUT}${id}.webp`, Buffer.from(webp, 'base64'));
+    console.log(id);
+}
 await browser.close();

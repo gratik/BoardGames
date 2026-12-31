@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skee-Roll</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#3b2314">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="../handhelds/handhelds.css">
+    <link rel="stylesheet" href="electromech.css">
+    <script src="/js/localStorage.js"></script>
+    <script type="module" src="main.js"></script>
+</head>
+<body data-state="demo">
+    <header class="top">
+        <a class="back" href="/">← All games</a>
+        <button type="button" class="top-button" id="sound">Sound</button>
+    </header>
+
+    <main>
+        <section class="em-cabinet" aria-label="Electromechanical arcade cabinet">
+            <div class="em-marquee">
+                <div class="em-bulbs" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <h1 id="name">Skee-Roll</h1>
+            </div>
+
+            <div class="em-reels" aria-label="Mechanical score reels">
+                <div class="em-reel-group">
+                    <span class="em-reel-label">Score</span>
+                    <div class="em-drum-row" id="score-drums">
+                        <span class="em-drum">0</span><span class="em-drum">0</span><span class="em-drum">0</span><span class="em-drum">0</span><span class="em-drum">0</span>
+                    </div>
+                </div>
+                <div class="em-reel-group">
+                    <span class="em-reel-label" id="counter-label">Balls</span>
+                    <div class="em-stat-pill" id="counter-value">9</div>
+                </div>
+                <div class="em-reel-group">
+                    <span class="em-reel-label">Best</span>
+                    <div class="em-stat-pill" id="best-live">0</div>
+                </div>
+            </div>
+
+            <div class="em-bezel">
+                <canvas id="screen" width="480" height="600" role="img"></canvas>
+                <div class="em-glass" aria-hidden="true"></div>
+            </div>
+
+            <div class="em-controls">
+                <div class="em-mode-row">
+                    <button type="button" class="em-btn" id="game-a">Classic</button>
+                    <button type="button" class="em-btn" id="game-b">Bonus</button>
+                    <button type="button" class="em-btn" id="pause" disabled>Pause</button>
+                </div>
+                <div class="em-action-row">
+                    <button type="button" class="em-action" id="btn-left">◀ Left</button>
+                    <button type="button" class="em-action em-action-gold" id="btn-fire">Launch</button>
+                    <button type="button" class="em-action" id="btn-right">Right ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <p id="status" role="status"></p>
+
+        <section class="notes">
+            <p id="tagline" class="tagline"></p>
+            <dl class="bests">
+                <div><dt id="label-a">Classic</dt><dd>Best <strong id="best-a">0</strong></dd></div>
+                <div><dt id="label-b">Bonus</dt><dd>Best <strong id="best-b">0</strong></dd></div>
+            </dl>
+            <h2>How to play</h2>
+            <ul id="how"></ul>
+            <p id="scores"></p>
+            <p id="controls" class="controls"></p>
+            <p id="about" class="about"></p>
+        </section>
+    </main>
+    <noscript>This electromechanical arcade game needs JavaScript.</noscript>
+</body>
+</html>

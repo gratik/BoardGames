@@ -185,8 +185,8 @@
 
 .counter-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
 }
 .counter-btn {
     display: flex;
@@ -454,6 +454,7 @@
 .lobby-format-vectrex { background: rgba(12, 54, 42, 0.9); border-color: rgba(112, 255, 198, 0.5); color: #7dffcb; }
 .lobby-format-tabletops { background: rgba(15, 32, 64, 0.9); border-color: rgba(118, 210, 255, 0.5); color: #8ad8ff; }
 .lobby-format-handhelds { background: rgba(66, 46, 14, 0.9); border-color: rgba(255, 218, 128, 0.5); color: #ffe094; }
+.lobby-format-electromech { background: rgba(69, 39, 17, 0.94); border-color: rgba(212, 166, 74, 0.7); color: #f7d98e; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

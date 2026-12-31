@@ -1,0 +1,221 @@
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');
+import { GAMES } from './games.js';
+import { playChime } from './chimes.js';
+import { muted, setMuted } from '../handhelds/beeps.js';
+import { best, keep } from '../handhelds/scores.js';
+
+const $ = (s) => document.querySelector(s);
+const wanted = new URLSearchParams(location.search).get('game');
+const machine = GAMES.find((g) => g.id === wanted) ?? GAMES[0];
+
+const canvas = $('#screen');
+const ctx = canvas.getContext('2d');
+const bulbs = [...document.querySelectorAll('.em-bulbs i')];
+const drums = [...document.querySelectorAll('#score-drums .em-drum')];
+
+let game;
+let state = 'demo';
+let mode = 'a';
+let lastFrame = 0;
+let bulbClock = 0;
+let lastScore = -1;
+
+function say(text) { $('#status').textContent = text; }
+
+function updateDrums(score) {
+    const val = Math.max(0, Math.min(99999, Math.floor(score)));
+    if (val === lastScore) return;
+    lastScore = val;
+    const text = String(val).padStart(5, '0');
+    for (let i = 0; i < drums.length; i++) drums[i].textContent = text[i];
+}
+
+function refresh() {
+    document.body.dataset.state = state;
+    updateDrums(game?.score ?? 0);
+    $('#counter-label').textContent = game?.counterLabel ?? 'Balls';
+    $('#counter-value').textContent = String(game?.counter ?? 0);
+    $('#best-live').textContent = String(best(machine.id, mode));
+    for (const lvl of ['a', 'b']) {
+        $(`#best-${lvl}`).textContent = String(best(machine.id, lvl));
+        $(`#game-${lvl}`).setAttribute('aria-pressed', String(state !== 'demo' && mode === lvl));
+    }
+    $('#pause').disabled = state !== 'playing' && state !== 'paused';
+    $('#pause').textContent = state === 'paused' ? 'Resume' : 'Pause';
+    $('#sound').textContent = muted() ? '🔇 Sound off' : '🔊 Sound on';
+    $('#sound').setAttribute('aria-pressed', String(!muted()));
+}
+
+function start(next) {
+    mode = next;
+    game = machine.create({ mode });
+    lastScore = -1;
+    state = 'playing';
+    playChime('start');
+    say(`${machine.games[mode]} — good luck!`);
+    refresh();
+}
+
+function demo() {
+    game = machine.create({ mode: 'a' });
+    state = 'demo';
+    lastScore = -1;
+    say(`Press ${machine.games.a} or ${machine.games.b} to insert a coin.`);
+    refresh();
+}
+
+function togglePause() {
+    if (state !== 'playing' && state !== 'paused') return;
+    state = state === 'playing' ? 'paused' : 'playing';
+    say(state === 'paused' ? 'Paused.' : 'Back in play.');
+    refresh();
+}
+
+function finish() {
+    state = 'over';
+    const record = keep(machine.id, mode, game.score);
+    say(`Game over: ${game.score} points${record ? ' — NEW HIGH SCORE!' : '.'} Press ${machine.games[mode]} to play again.`);
+    refresh();
+}
+
+function flushSounds() {
+    if (!game?.sounds?.length) return;
+    const batch = game.sounds.splice(0, game.sounds.length);
+    if (state !== 'playing' && state !== 'over') return;
+    for (const s of batch) playChime(s);
+}
+
+function tickBulbs(dt) {
+    bulbClock += dt;
+    const step = Math.floor(bulbClock * (state === 'playing' ? 5 : 2.5));
+    for (let i = 0; i < bulbs.length; i++) {
+        bulbs[i].classList.toggle('lit', (i + step) % 2 === 0);
+    }
+}
+
+function frame(ts) {
+    if (!lastFrame) lastFrame = ts;
+    const dt = Math.min(0.05, (ts - lastFrame) / 1000);
+    lastFrame = ts;
+    tickBulbs(dt);
+    if (game) {
+        if (state === 'playing') {
+            game.tick(dt);
+            flushSounds();
+            if (game.over) finish();
+            else refresh();
+        } else if (state === 'demo') {
+            game.tick(dt * 0.45);
+            game.sounds.length = 0;
+        }
+        game.draw(ctx, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(frame);
+}
+
+function bindButton(id, btn) {
+    const el = $(id);
+    const down = (e) => {
+        e.preventDefault();
+        if (state === 'demo' && btn === 'fire') { start('a'); return; }
+        if (state === 'over' && btn === 'fire') { start(mode); return; }
+        el.classList.add('is-down');
+        game?.hold(btn, true);
+    };
+    const up = () => {
+        el.classList.remove('is-down');
+        game?.hold(btn, false);
+    };
+    el.addEventListener('pointerdown', down);
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, up);
+}
+
+function setup() {
+    document.title = machine.name;
+    $('#name').textContent = machine.name;
+    $('#tagline').textContent = machine.tagline;
+    $('#game-a').textContent = machine.games.a;
+    $('#game-b').textContent = machine.games.b;
+    $('#label-a').textContent = machine.games.a;
+    $('#label-b').textContent = machine.games.b;
+    $('#btn-left').textContent = machine.labels?.left ?? '◀ Left';
+    $('#btn-fire').textContent = machine.labels?.fire ?? 'Launch';
+    $('#btn-right').textContent = machine.labels?.right ?? 'Right ▶';
+    $('#scores').textContent = machine.scores;
+    $('#controls').textContent = machine.controls;
+    $('#about').textContent = machine.about;
+    $('#screen').setAttribute('aria-label', `${machine.name} electromechanical playfield`);
+    const how = $('#how');
+    how.innerHTML = '';
+    for (const line of machine.how) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        how.appendChild(li);
+    }
+
+    $('#game-a').addEventListener('click', () => start('a'));
+    $('#game-b').addEventListener('click', () => start('b'));
+    $('#pause').addEventListener('click', togglePause);
+    $('#sound').addEventListener('click', () => { setMuted(!muted()); refresh(); });
+
+    bindButton('#btn-left', 'left');
+    bindButton('#btn-fire', 'fire');
+    bindButton('#btn-right', 'right');
+
+    const pointCoords = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return [
+            Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+            Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)),
+        ];
+    };
+    canvas.addEventListener('pointermove', (e) => {
+        if (state !== 'playing') return;
+        const [nx, ny] = pointCoords(e);
+        game?.pointer?.(nx, ny, e.buttons > 0, 'move');
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (state === 'demo') { start('a'); return; }
+        if (state === 'over') { start(mode); return; }
+        if (state !== 'playing') return;
+        const [nx, ny] = pointCoords(e);
+        game?.pointer?.(nx, ny, true, 'down');
+    });
+    canvas.addEventListener('pointerup', (e) => {
+        if (state !== 'playing') return;
+        const [nx, ny] = pointCoords(e);
+        game?.pointer?.(nx, ny, false, 'up');
+    });
+
+    window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'p') { togglePause(); return; }
+        if (k === '1' && state === 'demo') { start('a'); return; }
+        if (k === '2' && state === 'demo') { start('b'); return; }
+        if (state === 'playing' && machine.id === 'mole-patrol' && /^[1-9]$/.test(k)) {
+            game.whack(Number(k) - 1);
+            return;
+        }
+        if (k === 'arrowleft' || k === 'a' || k === 'z') { e.preventDefault(); game?.hold('left', true); $('#btn-left').classList.add('is-down'); }
+        if (k === 'arrowright' || k === 'd' || k === '/') { e.preventDefault(); game?.hold('right', true); $('#btn-right').classList.add('is-down'); }
+        if (k === ' ' || k === 'arrowup' || k === 'w') {
+            e.preventDefault();
+            if (state === 'demo') { start('a'); return; }
+            if (state === 'over') { start(mode); return; }
+            game?.hold('fire', true);
+            $('#btn-fire').classList.add('is-down');
+        }
+    });
+    window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a' || k === 'z') { game?.hold('left', false); $('#btn-left').classList.remove('is-down'); }
+        if (k === 'arrowright' || k === 'd' || k === '/') { game?.hold('right', false); $('#btn-right').classList.remove('is-down'); }
+        if (k === ' ' || k === 'arrowup' || k === 'w') { game?.hold('fire', false); $('#btn-fire').classList.remove('is-down'); }
+    });
+
+    demo();
+    requestAnimationFrame(frame);
+}
+
+setup();

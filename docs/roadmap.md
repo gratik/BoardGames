@@ -97,12 +97,13 @@ Added on 2026-12-31 for consideration; **nothing here is to be built until appro
 - [ ] [#172](https://github.com/gratik/BoardGames/issues/172) **Kakuro** — Cross-sum logic grid combining crossword clues with unique digits.
 - [ ] [#173](https://github.com/gratik/BoardGames/issues/173) **Pipe Circuit** *(original rotating-tile logic)* — Rotate copper/phosphor segments until every node lights up.
 
-### Electromechanical & Coin-Op Arcade *(new standalone cabinet shelf)*
-- [ ] [#174](https://github.com/gratik/BoardGames/issues/174) **Skee-Roll** — 1909 curved-ramp alley roller with concentric scoring rings.
-- [ ] [#175](https://github.com/gratik/BoardGames/issues/175) **Pachinko** — Vertical glass-front brass-pin cabinet with tulip catchers and jackpot chute.
-- [ ] [#176](https://github.com/gratik/BoardGames/issues/176) **Bumper Table** *(1960s chime-reel pinball)* — Original dual-flipper electromechanical cabinet with bumpers, drop targets, and chime reels.
-- [ ] [#177](https://github.com/gratik/BoardGames/issues/177) **Claw Crane** — Original two-axis timing crane with swaying prizes and skill-based grip window.
-- [ ] [#178](https://github.com/gratik/BoardGames/issues/178) **Mole Patrol** — Original escalating pop-up target cabinet with golden bonus targets.
+### Electromechanical & Coin-Op Arcade *(new standalone cabinet shelf: `wwwroot/electromech/`)*
+Batch 1 (`#174`–`#178`) is **complete** and recorded in [completed.md](completed.md). Remaining Batch 2 titles:
+- [ ] [#184](https://github.com/gratik/BoardGames/issues/184) **Penny Pusher** — Moving upper shelf pushing brass tokens over a tilted ledge into prize trays.
+- [ ] [#185](https://github.com/gratik/BoardGames/issues/185) **Bagatelle Brass** — Tabletop spring-plunger marble board with brass arches, nail forest, and scoring pockets.
+- [ ] [#186](https://github.com/gratik/BoardGames/issues/186) **Fortune Wheel** — Weighted brass-peg carnival spinner with leather flapper clicker and jackpot ladder.
+- [ ] [#187](https://github.com/gratik/BoardGames/issues/187) **Gallery Shot** — 1950s carnival shooting gallery with moving ducks, spinning bullseyes, and bonus bell.
+- [ ] [#188](https://github.com/gratik/BoardGames/issues/188) **Air Track** — Tabletop air-hockey striker duel (1P vs AI and 2P local Duel) with mechanical score clock.
 
 ### World Classics & Abstracts *(broadening global traditions & modern strategy)*
 - [ ] [#179](https://github.com/gratik/BoardGames/issues/179) **Whitewash Towers** *(cliffside builder)* — Original 3D abstract inspired by Santorini with 3-tier plaster towers and optional builder powers.

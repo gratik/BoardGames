@@ -1,0 +1,3 @@
+- New: Electromechanical & Coin-Op Arcade shelf (`electromech/`) styled with walnut wood, brushed brass, incandescent marquee bulbs, mechanical drum score reels, and synthesized chime/solenoid audio.
+- New: Five playable electromechanical cabinets: Skee-Roll, Pachinko, Bumper Table (chime-reel pinball), Claw Crane, and Mole Patrol.
+- Better: Integrated the `EM` category into the unified 273-game lobby, Bento hardware counters, Command Palette, Arcade Cabinet wrapper, sitemap, and PWA shortcuts.
