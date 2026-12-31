@@ -68,12 +68,13 @@ public class MainLayoutTests : BunitContext
         var viewModel = Services.GetRequiredService<HomeViewModel>();
         var cut = Render<MainLayout>();
 
-        // Default is PvP
+        // Default is PvP; open the Settings drawer to inspect game options.
+        cut.Find(".header-settings-toggle").Click();
         // Found by its title: the selects shown depend on the game and mode (clock, players, rules…).
-        Assert.Empty(cut.FindAll(".header-game-controls select[title^=Difficulty]"));
+        Assert.Empty(cut.FindAll("#settings-drawer select[title^=Difficulty]"));
 
         await cut.InvokeAsync(() => viewModel.HandleModeChangedAsync(GameMode.PvC));
-        Assert.Single(cut.FindAll(".header-game-controls select[title^=Difficulty]"));
+        Assert.Single(cut.FindAll("#settings-drawer select[title^=Difficulty]"));
     }
 
     [Fact]
@@ -82,11 +83,12 @@ public class MainLayoutTests : BunitContext
         SetupServices();
         var viewModel = Services.GetRequiredService<HomeViewModel>();
         var cut = Render<MainLayout>();
-        Assert.Empty(cut.FindAll(".header-game-controls select[title^=Difficulty] optgroup")); // PvP
+        cut.Find(".header-settings-toggle").Click();
+        Assert.Empty(cut.FindAll("#settings-drawer select[title^=Difficulty] optgroup")); // PvP
 
         await cut.InvokeAsync(() => viewModel.HandleModeChangedAsync(GameMode.PvC));
 
-        var names = cut.FindAll(".header-game-controls select[title^=Difficulty] optgroup option").Select(o => o.TextContent).ToList();
+        var names = cut.FindAll("#settings-drawer select[title^=Difficulty] optgroup option").Select(o => o.TextContent).ToList();
         Assert.Equal(BoardGames.App.Core.Personalities.PersonalityCatalog.All.Select(p => $"{p.Icon} {p.Name}"), names);
     }
 
@@ -96,7 +98,8 @@ public class MainLayoutTests : BunitContext
         SetupServices();
         var cut = Render<MainLayout>();
 
-        var boardSizeSelect = cut.Find(".header-game-controls select[title='Board Size']");
+        cut.Find(".header-settings-toggle").Click();
+        var boardSizeSelect = cut.Find("#settings-drawer select[title='Board Size']");
         var options = boardSizeSelect.QuerySelectorAll("option");
 
         Assert.Equal(6, options.Count);
@@ -109,8 +112,8 @@ public class MainLayoutTests : BunitContext
         var engineMock = Mock.Get(Services.GetRequiredService<IGameEngine>());
         var cut = Render<MainLayout>();
 
-        var newGameBtn = cut.FindAll(".header-actions button")[0];
-        Assert.Equal("New Game", newGameBtn.TextContent.Trim());
+        var newGameBtn = cut.Find(".header-actions .btn-primary");
+        Assert.Equal("New", newGameBtn.TextContent.Trim());
         newGameBtn.Click();
 
         cut.WaitForAssertion(() => engineMock.Verify(e => e.StartGame(It.IsAny<GameType>(), It.IsAny<GameMode>(), It.IsAny<Difficulty>(), It.IsAny<BoardConfiguration>()), Times.AtLeastOnce()), TimeSpan.FromSeconds(2));
@@ -146,14 +149,16 @@ public class MainLayoutTests : BunitContext
         cut.InvokeAsync(viewModel.OpenLobbyAsync);
         Assert.True(viewModel.ShowLobby);
 
-        // The start screen is the list of games: no picker, mode, clock, New Game or Undo.
-        Assert.Empty(cut.FindAll(".header-game-controls"));
+        // The start screen is the list of games: no picker, settings toggle, New or Undo.
+        Assert.Empty(cut.FindAll(".game-picker-button"));
+        Assert.Empty(cut.FindAll(".header-settings-toggle"));
         Assert.Empty(cut.FindAll(".header-actions .btn-primary"));
         Assert.NotEmpty(cut.FindAll(".header-actions .btn-icon")); // sound and help stay
 
         cut.InvokeAsync(() => viewModel.PlayFromLobbyAsync(viewModel.SelectedGame));
         Assert.False(viewModel.ShowLobby);
-        Assert.NotNull(cut.Find(".header-game-controls .game-picker-button"));
+        Assert.NotNull(cut.Find(".header-left .game-picker-button"));
+        Assert.NotNull(cut.Find(".header-settings-toggle"));
     }
 
     [Fact]
