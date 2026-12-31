@@ -83,6 +83,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "micro" => ["Use arrow keys, WASD, or the beige keyboard pad below the CRT.", "Press Space / ACT to rotate or trigger action; Reset / Run restarts instantly."],
             "puzzles" => ["Click tiles, pegs, or towers directly to solve each classic spatial puzzle.", "Use Hint when available to reveal one correct next move.", "Switch Mode A / Mode B for Quick vs Classic boards."],
             "sports" => ["Drag back and release to putt, bowl, or toss rings — or click/Space directly for darts and derby sprints.", "Switch Mode A / Mode B for alternate rounds, lengths, or tracks."],
             "classics" => ["Click pieces, pits, or drag-and-release boules to take your turn.", "Choose vs AI or 2P Local mode from the top buttons.", "Click New Match anytime for a fresh board."],
@@ -173,6 +174,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 8-Bit Micro Classics ───────────────────────────────────────
+            Build("brick-wall", "Breakout", 1976, "8-Bit Micro Classics", "Atari / Classic Brick-Breaker Lineage",
+                "Born in 1976 from arcade cabinet engineering, brick-breaking games turned a single rebounding phosphor pixel and coloured top rows into an unforgettable test of angle control.",
+                "Deflect the ball off your paddle to clear all 40 coloured bricks stage by stage.",
+                ["← / → (or pad buttons) moves the green paddle."]),
+            Build("serpent-grid", "Blockade / Snake", 1976, "8-Bit Micro Classics", "Gremlin (1976) & Home Micro Era",
+                "Tracing its roots to Gremlin’s 1976 *Blockade* and immortalized on 1980s home computers and 1990s mobile handsets, Snake turns tight grid navigation into pure escalating tension.",
+                "Steer your glowing green serpent to eat amber apples without hitting walls or your tail.",
+                ["← / ↑ / ↓ / → (or WASD / pad buttons) steers."]),
+            Build("block-drop", "Falling Tetromino Stacker", 1984, "8-Bit Micro Classics", "Soviet Academy / Classic 1984 Lineage",
+                "Invented in 1984 on an Electronika 60 terminal, falling four-square block stackers became the quintessential marriage of spatial rotation, speed, and instant row-clearing euphoria.",
+                "Rotate and slot falling phosphor blocks to clear full horizontal rows.",
+                ["← / → shifts, ↑ / ACT rotates, ↓ drops faster."]),
+            Build("merge-tiles", "2048", 2014, "8-Bit Micro Classics", "Gabriele Cirulli (2014)",
+                "Created over a single weekend in 2014 by Italian developer Gabriele Cirulli, 2048 captivated millions worldwide with effortless four-way sliding math toward the gleaming 2048 tile.",
+                "Slide matching numbers together to double up toward 2048.",
+                ["← / ↑ / ↓ / → (or pad buttons) slides every tile at once."]),
+            Build("paddle-pong", "Pong", 1972, "8-Bit Micro Classics", "Allan Alcorn, Atari (1972)",
+                "Launched in 1972 as the coin-op spark of the modern video game industry, Pong’s minimalist white blip and twin paddles remain the purest two-player reflex duel ever conceived.",
+                "Out-rally your rival paddle to reach 7 points first.",
+                ["↑ / ↓ moves paddle vs AI · W/S & ↑/↓ in 2P Local mode."]),
 
             // ── 5 Brainteasers & Spatial Puzzles ─────────────────────────────
             Build("lights-out", "Lights Out", 1995, "Brainteasers & Spatial Puzzles", "Tiger Electronics (1995)",

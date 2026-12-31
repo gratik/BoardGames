@@ -1,0 +1,1 @@
+- New: Added the **8-Bit Micro Classics** shelf (`/micro/`) with **Brick Wall**, **Serpent Grid**, **Block Drop**, **Doubles 2048**, and **Twin Paddle** (2P Local `W`/`S` vs `↑`/`↓`), reaching **318 games** across **12** standalone shelves (#220–#224)!

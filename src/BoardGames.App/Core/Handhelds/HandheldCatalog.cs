@@ -26,6 +26,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "classics" => "World",
         "sports" => "Sport",
         "puzzles" => "Brain",
+        "micro" => "8-Bit",
         _ => "LCD",
     };
 
@@ -42,6 +43,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "classics" => "World classic",
         "sports" => "Mini-sport",
         "puzzles" => "Brainteaser",
+        "micro" => "8-bit micro",
         _ => "Handheld",
     };
 
@@ -62,6 +64,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "classics" => "world classic classics abstract santorini tafl brandubh congkak mancala boule petanque slide ring",
             "sports" => "sport sports mini golf darts bowling skittles ring toss derby horse race",
             "puzzles" => "brain brainteaser puzzle lights out slide 15 peg solitaire hanoi tower nonogram picross",
+            "micro" => "8-bit micro computer crt breakout brick wall snake serpent tetris block drop 2048 pong paddle",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -100,6 +103,7 @@ public static class HandheldCatalog
         "congkak",
         "boule-alley",
         "slide-ring",
+        "paddle-pong",
     };
 
     public static IReadOnlyList<Handheld> All { get; } =
@@ -293,7 +297,17 @@ public static class HandheldCatalog
         new("nonogram", "Picross (Nonogram)", "Fill grid squares from numeric row and column clues to reveal hidden retro pixel icons.", "puzzles"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, world classics, mini-sports, and brainteasers.</summary>
+    /// <summary>8-bit micro computer classics (Brick Wall, Serpent Grid, Block Drop, Doubles 2048, Twin Paddle).</summary>
+    public static IReadOnlyList<Handheld> Micro { get; } =
+    [
+        new("brick-wall", "Brick Wall", "Deflect the glowing phosphor ball off your paddle to shatter every coloured brick row.", "micro"),
+        new("serpent-grid", "Serpent Grid", "Guide the glowing green serpent to apples without striking the walls or your own tail.", "micro"),
+        new("block-drop", "Block Drop", "Rotate and slot falling phosphor blocks to clear solid horizontal rows.", "micro"),
+        new("merge-tiles", "Doubles 2048", "Slide matching numbered tiles together to double up toward the gleaming 2048 block.", "micro"),
+        new("paddle-pong", "Twin Paddle", "Deflect the glowing blip past your rival paddle in a pure 1972 CRT tennis showdown.", "micro"),
+    ];
+
+    /// <summary>All electronic games across all 12 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro];
 }

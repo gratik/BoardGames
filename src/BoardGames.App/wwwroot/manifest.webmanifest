@@ -1,7 +1,7 @@
 {
   "name": "Board Games OS",
   "short_name": "Board Games",
-  "description": "313 classic board, card, dice, handheld, tabletop, vector, 3D electromechanical, 3D parlour, logic, paper, synth, world classic, mini-sport, and brainteaser games.",
+  "description": "318 classic board, card, dice, handheld, tabletop, vector, 3D EM, 3D parlour, logic, paper, synth, world classic, mini-sport, brainteaser, and 8-bit micro games.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -21,7 +21,8 @@
     { "name": "Synth & Rhythm", "short_name": "Synth", "url": "/synth/" },
     { "name": "World Classics", "short_name": "Classics", "url": "/classics/" },
     { "name": "Mini-Sports", "short_name": "Sports", "url": "/sports/" },
-    { "name": "Brainteasers", "short_name": "Puzzles", "url": "/puzzles/" }
+    { "name": "Brainteasers", "short_name": "Puzzles", "url": "/puzzles/" },
+    { "name": "8-Bit Micro", "short_name": "Micro", "url": "/micro/" }
   ],
   "icons": [
     { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **313 classic board, card, dice, LCD handheld, VFD tabletop, Vectrex-style vector, electromechanical 3D arcade, word & logic, parlour dexterity 3D, pen-and-paper, pocket synth, world classic, mini-sport, and brainteaser games** built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
+A collection of **318 classic board, card, dice, LCD handheld, VFD tabletop, Vectrex-style vector, electromechanical 3D arcade, word & logic, parlour dexterity 3D, pen-and-paper, pocket synth, world classic, mini-sport, brainteaser, and 8-bit micro games** built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **313 integrated games in one unified lobby:**
+- **318 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)
@@ -25,6 +25,7 @@ Then open the URL printed in the terminal.
   - **5** World classics & abstracts (`HandheldCatalog.Classics`)
   - **5** Pub & boardwalk mini-sports (`HandheldCatalog.Sports`)
   - **5** Brainteasers & spatial puzzles (`HandheldCatalog.Puzzles`)
+  - **5** 8-bit micro classics (`HandheldCatalog.Micro`)
 - **80s/90s Retro Tech OS shell:** Putty-beige light & graphite-phosphor dark themes, Bento Command Deck, Era Ribbon (`Ancient` → `1990+`), global Command Palette (`Ctrl+K` / `Cmd+K` / `/`), unified `ArcadeCabinet` wrapper (`/?arcade=<id>`), slide-over `#settings-drawer`, and sticky mobile thumb bar.
 - **Photorealistic 3D PBR with automatic fallback:** Zero-download procedural studio HDR environment, tangent-space wood/marble/slate/shell normal & roughness maps, clearcoat, velvet felt sheen, ACES Filmic tone mapping, vignette, FXAA/sharpen, and automatic capability-based fallback (`Automatic`, `Photorealistic 3D`, `Standard 3D`, `Simple 3D (fast)`).
 - **Online multiplayer & sharing:** Rooms with PINs, invite links (`/?room=`), quick match, spectator support, games nights, clocks, PGN/SGF import/export, and printable boards (`/print/{game}`).

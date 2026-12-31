@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>8-Bit Micro Classics</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#0f120d">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="../handhelds/handhelds.css">
+    <link rel="stylesheet" href="micro.css">
+    <script src="/js/localStorage.js"></script>
+    <script type="module" src="main.js"></script>
+</head>
+<body>
+    <header class="top">
+        <a class="back" href="/">← All games</a>
+        <button type="button" class="top-button" id="sound">Sound</button>
+    </header>
+
+    <main>
+        <section class="mc-crt" aria-label="8-bit phosphor monitor">
+            <div class="mc-head">
+                <h1 id="name">Brick Wall</h1>
+                <div class="mc-stats">
+                    <span class="mc-pill" id="stat-score">Score 0</span>
+                    <span class="mc-pill" id="stat-round">Stage 1</span>
+                    <span class="mc-pill" id="stat-best">Best 0</span>
+                </div>
+            </div>
+
+            <div class="mc-modes">
+                <button type="button" class="mc-btn" id="mode-a">Mode A</button>
+                <button type="button" class="mc-btn" id="mode-b">Mode B</button>
+                <button type="button" class="mc-btn primary" id="new-game">Reset / Run</button>
+            </div>
+
+            <div class="mc-screen-wrap" id="stage"></div>
+            <div class="mc-pad" id="pad">
+                <button type="button" class="mc-key" id="k-left">◀</button>
+                <button type="button" class="mc-key" id="k-up">▲</button>
+                <button type="button" class="mc-key" id="k-down">▼</button>
+                <button type="button" class="mc-key" id="k-right">▶</button>
+                <button type="button" class="mc-key primary" id="k-act">ACT</button>
+            </div>
+            <p class="mc-status" id="status" role="status"></p>
+        </section>
+
+        <section class="notes">
+            <p id="tagline" class="tagline"></p>
+            <h2>How to play</h2>
+            <ul id="how"></ul>
+            <p id="controls" class="controls"></p>
+            <p id="about" class="about"></p>
+        </section>
+    </main>
+</body>
+</html>

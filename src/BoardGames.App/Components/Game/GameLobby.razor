@@ -142,6 +142,10 @@
                                 @onclick='() => JumpArcade("puzzles")'>
                             <b>BRN</b><span>@HandheldCatalog.Puzzles.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-micro @(_arcadeFilter == "micro" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("micro")'>
+                            <b>8BT</b><span>@HandheldCatalog.Micro.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -342,6 +346,10 @@
                             @onclick='() => ToggleArcadeFilter("puzzles")'>
                         Brainteasers <span class="lobby-chip-count">@HandheldCatalog.Puzzles.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "micro" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "micro" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("micro")'>
+                        8-bit micro <span class="lobby-chip-count">@HandheldCatalog.Micro.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -432,7 +440,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
