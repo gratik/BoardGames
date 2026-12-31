@@ -78,15 +78,17 @@ export const qualityMethods = {
         }
 
         // ACES Filmic tone mapping + gentle warm vignette in Photorealistic 3D mode.
+        // High-contrast accessibility palette disables vignette so every edge stays uniformly lit.
+        const highContrast = this.gfx?.palette === 'highContrast';
         const ipc = scene.imageProcessingConfiguration;
         if (ipc) {
             ipc.isEnabled = isPhoto;
             if (isPhoto) {
                 ipc.toneMappingEnabled = true;
                 ipc.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES;
-                ipc.exposure = 1.02;
-                ipc.contrast = 1.08;
-                ipc.vignetteEnabled = true;
+                ipc.exposure = highContrast ? 1.08 : 1.02;
+                ipc.contrast = highContrast ? 1.12 : 1.08;
+                ipc.vignetteEnabled = !highContrast;
                 ipc.vignetteWeight = 1.05;
                 ipc.vignetteCameraFov = 0.65;
                 ipc.vignetteColor = new B.Color4(0.04, 0.03, 0.025, 0);

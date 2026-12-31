@@ -291,3 +291,17 @@ See the [Kalik tie-break trials](kalik-trials.md) for round ties, draws by lot, 
 ## Tika
 
 Tika supports 2, 4 or 6 players in First to 10, First to 20, Tikopia (Solomon Islands) and String and foot. The fourth rule set uses cells 41 and 42 for the strung reed in each party. Run `node tests/BoardGames.Tests/Core/tikaHash.mjs` alongside `TikaTests.PhysicsHash` after changing flight calculations.
+
+
+## Additional Test Suites (2026-12-31)
+
+- **JavaScript / Node (`node --test tests/handhelds/*.test.mjs`, runs automatically in CI):**
+  - `tests/handhelds/contracts.test.mjs` — validates metadata and SVG path arity across handheld, tabletop, and Vectrex games.
+  - `tests/handhelds/board3d-capabilities.test.mjs` — tests `detectCapabilities`, `resolveQualityTier`, `qualityTierLabel`, `formatCapabilitySummary`, and `STUDIO_PRESETS` / `isStudioPreset`.
+- **bUnit Layout & Component Tests:**
+  - `tests/BoardGames.Tests/Layout/CommandPaletteTests.cs` — multi-token search ranking, live result count, empty state, in-game actions, board launch callback, and Escape handling.
+  - `tests/BoardGames.Tests/Layout/ArcadeCabinetTests.cs` — `BuildEmbedUrl`, `sandbox`/`referrerpolicy` iframe attributes, shelf index counter, Prev/Next wrapping, Random alternative selection, and `OnClose`.
+  - `tests/BoardGames.Tests/Layout/MainLayoutTests.cs` — updated for `#settings-drawer` toggle and `New` button.
+  - `tests/BoardGames.Tests/Components/GameControlsTests.cs` — covers `.quality-tier-select` reporting the chosen `GraphicsQuality`.
+  - `tests/BoardGames.Tests/ViewModels/HomeViewModelTests.cs` — covers `GraphicsSettings` legacy JSON defaults, `LowerGraphicsAsync("quality:standard" / "quality:simple")`, and `OpenArcadeById`.
+- **Preview Uniqueness:** `HandheldCatalogTests.AllArcadePreviews_AreDistinctAcrossAllShelves` verifies all 92 arcade WebP previews are byte-distinct across Handhelds, Tabletops, and Vectrex together.

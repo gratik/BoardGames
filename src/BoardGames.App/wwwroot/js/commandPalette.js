@@ -1,4 +1,4 @@
-// Global Ctrl+K / Cmd+K / '/' shortcut hook for the BoardGames Command Palette.
+// Global Ctrl+K / Cmd+K / '/' shortcut hook and keyboard/focus helpers for CommandPalette and ArcadeCabinet.
 window.bgPalette = (() => {
     let handler = null;
     return {
@@ -24,6 +24,21 @@ window.bgPalette = (() => {
         },
         focusInput(id) {
             requestAnimationFrame(() => document.getElementById(id)?.focus());
+        },
+        scrollActiveIntoView(containerId) {
+            requestAnimationFrame(() => {
+                const active = document.querySelector(`#${containerId} .is-active`);
+                active?.scrollIntoView({ block: 'nearest' });
+            });
+        },
+        copyText(text) {
+            if (navigator.clipboard?.writeText) {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+            }
+            return Promise.resolve(false);
+        },
+        openNewTab(url) {
+            window.open(url, '_blank', 'noopener,noreferrer');
         },
     };
 })();

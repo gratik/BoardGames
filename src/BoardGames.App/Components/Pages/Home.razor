@@ -7,7 +7,7 @@
 @inject IJSRuntime JS
 @implements IDisposable
 
-<PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
+<PageTitle>@(ViewModel.ActiveArcade is { } a ? $"{a.Name} · Arcade · Board Games" : GameCatalog.PageTitle(ViewModel.SelectedGame))</PageTitle>
 
 @if (ViewModel.ActiveArcade is { } arcade)
 {
@@ -781,6 +781,8 @@ else
 
     /// <summary>The game a share link opens (<c>/?game=…</c>).</summary>
     [SupplyParameterFromQuery(Name = "game")] public string? GameFromLink { get; set; }
+    [SupplyParameterFromQuery(Name = "arcade")] public string? ArcadeFromLink { get; set; }
+    [SupplyParameterFromQuery(Name = "cmd")] public string? CommandFromLink { get; set; }
 
     private async Task OpenGameFileAsync(InputFileChangeEventArgs e)
     {
@@ -859,6 +861,8 @@ else
                 await ViewModel.JoinFromLinkAsync(_joinCode);
             }
             else if (!string.IsNullOrWhiteSpace(GameFromLink)) await ViewModel.OpenGameLinkAsync(GameFromLink);
+            else if (!string.IsNullOrWhiteSpace(ArcadeFromLink)) ViewModel.OpenArcadeById(ArcadeFromLink);
+            else if (string.Equals(CommandFromLink, "daily", StringComparison.OrdinalIgnoreCase)) await ViewModel.StartDailyPuzzleAsync();
             else if (!string.IsNullOrWhiteSpace(ChallengeFromLink)) await ViewModel.OpenChallengeLinkAsync(ChallengeFromLink);
             else if (!string.IsNullOrWhiteSpace(DealFromLink)) await ViewModel.AcceptChallengeAsync(DealFromLink);
             StateHasChanged();

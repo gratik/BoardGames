@@ -122,6 +122,44 @@
 
 .drawer-accent { flex-direction: row; align-items: center; justify-content: space-between; }
 
+.drawer-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.drawer-reset-btn {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface-alt);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    cursor: pointer;
+}
+.drawer-reset-btn:hover,
+.drawer-reset-btn:focus-visible {
+    border-color: var(--accent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.drawer-field select:focus-visible {
+    border-color: var(--accent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 1px;
+}
+
+.drawer-quick-row {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--border);
+}
+.drawer-quick-row button { flex: 1; }
+
 .drawer-hint {
     font-family: var(--font);
     font-size: 0.74rem;

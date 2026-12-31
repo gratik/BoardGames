@@ -2,10 +2,12 @@
 @using BoardGames.App.Core.Handhelds
 @inject IJSRuntime js
 @inject IBrowserStorage Storage
+@inject NavigationManager Nav
 @inject BoardGames.App.ViewModels.HomeViewModel ViewModel
 @implements IDisposable
 
-<div class="app-shell">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="app-shell @(ViewModel.ActiveArcade is not null ? "is-arcade-open" : null)">
     <header class="app-header @(ViewModel.ShowLobby ? "on-lobby" : "in-game")">
         <div class="header-left">
             <a class="app-brand" href="/" aria-label="All games" title="All games" @onclick="ViewModel.OpenLobbyAsync" @onclick:preventDefault="true">
@@ -64,7 +66,7 @@
     @if (_settingsOpen && !ViewModel.ShowLobby && ViewModel.ActiveArcade is null)
     {
         <div class="settings-backdrop" @onclick="() => _settingsOpen = false"></div>
-        <aside id="settings-drawer" class="settings-drawer" role="dialog" aria-modal="true" aria-label="Game settings">
+        <aside id="settings-drawer" class="settings-drawer" role="dialog" aria-modal="true" aria-label="Game settings" tabindex="-1" @onkeydown="OnDrawerKeyDown">
             <div class="settings-drawer-head">
                 <strong>Game Settings</strong>
                 <button type="button" class="btn btn-icon" @onclick="() => _settingsOpen = false" aria-label="Close settings">
@@ -184,8 +186,14 @@
                     </label>
                 }
 
-                <label class="drawer-field">
-                    <span>3D graphics</span>
+                <div class="drawer-field">
+                    <div class="drawer-label-row">
+                        <span>3D graphics</span>
+                        @if (ViewModel.Graphics.Quality != GraphicsQuality.Auto)
+                        {
+                            <button type="button" class="drawer-reset-btn" @onclick="() => ResetQualityToAutoAsync()">Reset</button>
+                        }
+                    </div>
                     <select class="select-sm quality-tier-select" value="@ViewModel.Graphics.Quality" @onchange="HandleQualityChange" title="3D graphics quality">
                         @foreach (var (id, label) in GraphicsQuality.All)
                         {
@@ -196,7 +204,7 @@
                     {
                         <small class="drawer-hint">Active: @GraphicsQuality.Label(ViewModel.ActiveQualityTier)@(string.IsNullOrEmpty(ViewModel.ActiveQualityReason) ? "" : $" ({ViewModel.ActiveQualityReason})")</small>
                     }
-                </label>
+                </div>
 
                 @if (ViewModel.Is3DSupported)
                 {
@@ -221,16 +229,23 @@
                         <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
                     </label>
                 </div>
+
+                <div class="drawer-quick-row">
+                    <button type="button" class="btn btn-sm btn-outline" onclick="tttStorage.toggleTheme()">Theme</button>
+                    <button type="button" class="btn btn-sm btn-outline" @onclick="ViewModel.ToggleMuteAsync">@(ViewModel.Muted ? "Unmute" : "Mute")</button>
+                </div>
             </div>
         </aside>
     }
 
-    <main class="app-main">
+    <main id="main-content" class="app-main" tabindex="-1">
         @Body
     </main>
 </div>
 
 <CommandPalette @bind-IsOpen="_paletteOpen"
+                InGame="@(!ViewModel.ShowLobby && ViewModel.ActiveArcade is null)"
+                CanUndo="@(!ViewModel.HandOff && ViewModel.Engine.CanUndo && !ViewModel.IsOnline && ViewModel.Tutorial is null && ViewModel.Puzzle is null && !ViewModel.GauntletPlaying)"
                 OnPickBoard="ViewModel.OpenGameAsync"
                 OnPickArcade="ViewModel.OpenArcade"
                 OnAction="HandlePaletteActionAsync" />
@@ -258,6 +273,14 @@
         ViewModel.StateChanged -= HandleStateChanged;
     }
 
+    private void OnDrawerKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _settingsOpen = false;
+    }
+
+    private Task ResetQualityToAutoAsync() =>
+        ViewModel.SetGraphicsAsync(ViewModel.Graphics with { Quality = GraphicsQuality.Auto });
+
     private async Task HandlePaletteActionAsync(string action)
     {
         switch (action)
@@ -270,6 +293,39 @@
                 break;
             case "mute":
                 await ViewModel.ToggleMuteAsync();
+                break;
+            case "theme":
+                await js.TryInvokeVoidAsync("tttStorage.toggleTheme");
+                break;
+            case "new":
+                await ViewModel.StartNewGameAsync();
+                break;
+            case "undo":
+                await ViewModel.HandleUndoMoveAsync();
+                break;
+            case "settings":
+                if (!ViewModel.ShowLobby && ViewModel.ActiveArcade is null) _settingsOpen = true;
+                break;
+            case "print":
+                await js.TryInvokeVoidAsync("bgPalette.openNewTab", $"/print/{ViewModel.SelectedGame}");
+                break;
+            case "lobby":
+                await ViewModel.OpenLobbyAsync();
+                break;
+            case "shelf:handhelds":
+                Nav.NavigateTo("/handhelds/", forceLoad: true);
+                break;
+            case "shelf:tabletops":
+                Nav.NavigateTo("/tabletops/", forceLoad: true);
+                break;
+            case "shelf:vectrex":
+                Nav.NavigateTo("/vectrex/", forceLoad: true);
+                break;
+            case "quality:auto":
+            case "quality:photo":
+            case "quality:standard":
+            case "quality:simple":
+                await ViewModel.SetGraphicsAsync(ViewModel.Graphics with { Quality = action["quality:".Length..] });
                 break;
             case "random":
                 var pool = HandheldCatalog.Every;

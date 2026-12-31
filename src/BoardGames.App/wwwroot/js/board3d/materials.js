@@ -267,6 +267,7 @@ export class MaterialLibrary {
                 const isFelt = gloss <= 0.14;
                 m.roughness = isFelt ? 0.90 : clamp(0.68 - gloss * 0.54, 0.14, 0.72);
                 m.environmentIntensity = isFelt ? 0.55 : 0.95;
+                if (typeof m.metallicF0Factor === 'number') m.metallicF0Factor = isFelt ? 0.18 : 0.95;
                 if (isFelt && m.sheen) {
                     // Velvety wool/baize sheen on felt table inlays and trays.
                     m.sheen.isEnabled = true;
@@ -309,6 +310,7 @@ export class MaterialLibrary {
                 m.metallic = 1.0;
                 m.roughness = 0.20;
                 m.environmentIntensity = 1.25;
+                if (typeof m.metallicF0Factor === 'number') m.metallicF0Factor = 1.0;
                 m.bumpTexture = this.getMicroNormal();
                 m.bumpTexture.level = 0.08;
                 return m;
@@ -450,6 +452,7 @@ export class MaterialLibrary {
                 m.alpha = 0.80;
                 m.transparencyMode = B.PBRMaterial.PBRMATERIAL_ALPHABLEND;
                 m.environmentIntensity = 1.35;
+                if (typeof m.metallicF0Factor === 'number') m.metallicF0Factor = 1.0;
                 m.emissiveColor = col.scale(0.08);
                 if (m.clearCoat) {
                     m.clearCoat.isEnabled = true;

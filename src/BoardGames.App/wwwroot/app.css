@@ -119,13 +119,40 @@ body {
     min-width: 0;
 }
 
-/* Wraps on narrow windows: a variant picker and long side names ("Red (throws first)") don't fit on one line. */
-.header-game-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
+/* Skip link & noscript banner for keyboard and non-JS visitors */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 0.75rem;
+    z-index: 4000;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.skip-link:focus {
+    top: 0.75rem;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.noscript-banner {
+    padding: 1rem 1.25rem;
+    background: #d94e1f;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+}
+
+.is-arcade-open .app-main {
+    padding-top: 0.35rem;
+    padding-bottom: 0.5rem;
+    overflow-x: hidden;
 }
 
 .header-separator {
@@ -595,7 +622,6 @@ html[data-reconnecting] #blazor-error-ui { display: none !important; }
         padding: 0.5rem 0.75rem;
     }
     .header-left,
-    .header-game-controls,
     .header-actions { display: contents; }
     .app-title { display: none; }
     .app-brand { order: 1; }
@@ -613,20 +639,12 @@ html[data-reconnecting] #blazor-error-ui { display: none !important; }
     .in-game .header-actions .btn-label { display: none; }
     .in-game .header-settings-toggle { display: inline-flex; }
 
-    /* The folded row: hidden until the settings button opens it. */
-    .in-game .header-game-controls > :not(.game-picker),
+    /* Keep theme and sound accessible inside #settings-drawer on narrow phones. */
     .in-game .header-actions > .theme-toggle,
     .in-game .header-actions > .accent-picker,
     .in-game .header-actions > .header-mute {
-        order: 4;
         display: none;
     }
-    .in-game.settings-open .header-game-controls > :not(.game-picker):not(.header-separator) { display: flex; }
-    .in-game.settings-open .header-game-controls > select { display: block; flex: 1 1 8rem; }
-    .in-game.settings-open .header-actions > .theme-toggle,
-    .in-game.settings-open .header-actions > .accent-picker,
-    .in-game.settings-open .header-actions > .header-mute { display: inline-flex; }
-    .in-game.settings-open .header-break { display: block; order: 3; flex-basis: 100%; height: 0; }
 }
 
 /* ─── Loading card (App.razor #boot-screen, boot.js) ───────────────

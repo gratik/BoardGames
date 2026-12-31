@@ -47,6 +47,13 @@
     outline: none;
 }
 
+.cmd-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
 .cmd-esc {
     padding: 0.18rem 0.45rem;
     border: 1px solid var(--border);

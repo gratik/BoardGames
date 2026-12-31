@@ -210,3 +210,40 @@ Game state is restored on first render (`Home.razor` → `InitializeAsync`). JS 
 | Custom board/piece rendering | `wwwroot/js/board3d/` (3D) and `GameCell.razor` (DOM fallback) |
 
 See [Adding a game](adding-a-game.md) for the full extension workflow.
+
+
+## Unified 268-Game Catalog & Retro Tech OS Shell (2026-12-31)
+
+The application now presents **268 games** inside a single unified lobby (`GameLobby.razor`) and **80s/90s Retro Tech OS** chrome:
+
+- **Board, card, and dice games (`176`):** `GameCatalog.All`, rendered by Babylon.js 9 (`GameBoard.razor`) with an accessible DOM grid fallback.
+- **Electronic arcade shelves (`92`):** `HandheldCatalog.Every` aggregates three standalone HTML/Canvas/SVG game hubs (`wwwroot/handhelds/`, `wwwroot/tabletops/`, `wwwroot/vectrex/`):
+  - **LCD Handhelds (`43`):** `HandheldCatalog.All`
+  - **VFD Tabletops (`21`):** `HandheldCatalog.Tabletops`
+  - **Vectrex CRT Vector (`28`):** `HandheldCatalog.Vectrex`
+  - Five electronic games support local 2-player Duel mode (`HandheldCatalog.DuelIds`).
+- **Cabinet wrapper (`ArcadeCabinet.razor`):** Opens standalone arcade games inside the main Blazor shell via a sandboxed iframe (`?embed=1` hides duplicate inner back links while keeping audio controls). Supports `Alt+B`/`[`/`]`/`R` shortcuts, shelf index display (`X / N`), zero-copy random switching, focus-on-open, CRT scanline shimmer placeholder, and shareable `/?arcade=<id>` links (`HomeViewModel.OpenArcadeById`).
+- **Command Palette (`CommandPalette.razor` + `js/commandPalette.js`):** Global `Ctrl+K` / `Cmd+K` / `/` launcher using multi-token ranking across all 268 games and app commands (`New Game`, `Undo Move`, `Open Game Settings`, `Print and Play`, `Daily Puzzle`, `World Map`, `Timeline`, `CvC TV`, `Theme`, `Mute`, arcade shelf jumps, and `GraphicsQuality` switches).
+- **Slide-over Settings drawer (`MainLayout.razor`):** Keeps the top bar slim while consolidating Mode, Players, Rules, Clock, Side, Opponent/Personalities, Board Size, `3D graphics` quality selector (with live `Active:` badge and `Reset` to Automatic), 3D/Perspective options, Accent colour, and mobile `Theme`/`Mute` quick buttons. Supports `Escape`-to-close.
+
+## Photorealistic 3D PBR & Capability Fallback Pipeline
+
+`wwwroot/js/board3d/` now implements three rendering quality tiers managed by `GraphicsSettings.Quality` (`GraphicsQuality.Auto` default):
+
+1. **`capabilities.js` (`detectCapabilities`, `resolveQualityTier`, `formatCapabilitySummary`):** Detects WebGL2, software renderers (SwiftShader, llvmpipe, Basic Render Driver), max texture size, anisotropy, memory, CPU cores, and data-saver mode. Exposes diagnostics via `window.bgBoard3dCaps`.
+2. **`environment.js` (`createStudioEnvironment`, `STUDIO_PRESETS`):** Zero-download procedural `RawCubeTexture` studio environment (warm key softbox, cool sky fill, rim strip, walnut bounce) with float RGBA when supported and smooth tone-compressed RGBA8 fallback, plus analytic spherical harmonics irradiance.
+3. **`materials.js` (`MaterialLibrary`):** In `photo` mode builds `PBRMaterial` instances with procedural tangent-space normal maps, pore-depth roughness maps, clearcoat, velvet felt sheen, metallic reflections, glass IOR 1.52, veined marble, speckled slate, and clam-shell stones; flips cleanly back to `StandardMaterial` in `standard`/`simple` mode with full GPU texture disposal.
+4. **`quality.js` & `autoQuality.js`:** Applies ACES Filmic tone mapping, subtle warm vignette (disabled for `HighContrast` palette), FXAA + sharpen `DefaultRenderingPipeline` on WebGL2, `PBRMaterial`-aware mirror reflections, brighter shadow-free `simple` lighting, and runtime FPS step-down (`highQuality` → `quality:standard` → `effects` → `shadows` → `quality:simple` → render scaling).
+
+## HTTP Pipeline, Security Headers & Deep Links
+
+`Program.cs` configures:
+
+- **Brotli & Gzip response compression** (including JS, CSS, SVG, JSON, WASM, HTML, and webmanifest).
+- **Security headers middleware:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)`.
+- **Operational endpoints:**
+  - `GET /ping` — plain-text `ok` (`Cache-Control: no-store`) used by `sw.js` (`bg-waking-v2`) during cold starts.
+  - `GET /health` — JSON status (`status`, `uptimeSeconds`, `boardGames`, `arcadeGames`, `totalGames`, `waitingRooms`) with `Cache-Control: no-store`.
+  - `GET /sitemap.xml` — dynamically lists `/`, `/handhelds/`, `/tabletops/`, `/vectrex/`, and every `/print/{game}`.
+  - `wwwroot/robots.txt` — allows public pages and disallows `/ping` and `/health`.
+- **Deep-link query parameters on `/` (`Home.razor`):** `/?room=CODE`, `/?game=...`, `/?arcade=<id>`, `/?cmd=daily`, `/?challenge=...`, and `/?dealChallenge=...`.

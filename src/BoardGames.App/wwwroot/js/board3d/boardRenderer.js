@@ -21,7 +21,7 @@ import { landingMethods } from './landing.js';
 import { markerMethods } from './markers.js';
 import { cameraMethods } from './camera.js';
 import { autoQualityMethods } from './autoQuality.js';
-import { detectCapabilities, QUALITY_TIERS } from './capabilities.js';
+import { detectCapabilities, formatCapabilitySummary, QUALITY_TIERS } from './capabilities.js';
 
 // How syncCross reads each cross-shaped race board.
 const LUDO_SYNC = {
@@ -223,6 +223,12 @@ class BoardRenderer {
         const B = this.B;
         const engine = (this.engine = new B.Engine(this.canvas, true, { stencil: true, antialias: true, preserveDrawingBuffer: !!this.keepPixels }, true));
         this.caps = detectCapabilities(engine);
+        if (typeof window !== 'undefined') window.bgBoard3dCaps = formatCapabilitySummary(this.caps);
+        if (this.disposed) {
+            engine.dispose();
+            this.engine = null;
+            return;
+        }
         const scene = (this.scene = new B.Scene(engine));
         scene.clearColor = new B.Color4(0, 0, 0, 0); // let the page/card background show through
         scene.ambientColor = new B.Color3(0.25, 0.25, 0.28);

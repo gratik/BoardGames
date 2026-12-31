@@ -73,3 +73,14 @@ export function qualityTierLabel(tier) {
         default: return 'Standard 3D';
     }
 }
+
+/** Formats a compact diagnostic string explaining GPU/WebGL capability detection. */
+export function formatCapabilitySummary(caps) {
+    if (!caps) return 'unknown capabilities';
+    const gl = caps.webgl2 ? 'WebGL2' : 'WebGL1';
+    const kind = caps.software ? 'software' : 'hardware';
+    const tex = caps.maxTextureSize ? `${caps.maxTextureSize}px` : 'n/a';
+    const mem = caps.memory != null ? `${caps.memory}GB` : 'n/a';
+    const cores = caps.cores != null ? `${caps.cores}c` : 'n/a';
+    return `${gl} (${kind}) · maxTex=${tex} · mem=${mem} · cpu=${cores} → ${caps.autoTier} (${caps.reason})`;
+}

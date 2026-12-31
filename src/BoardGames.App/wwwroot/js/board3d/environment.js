@@ -83,12 +83,23 @@ function faceDir(face, u, v) {
     }
 }
 
+export const STUDIO_PRESETS = Object.freeze({
+    warm: Object.freeze({ r: 1.05, g: 0.99, b: 0.91 }),
+    daylight: Object.freeze({ r: 1.0, g: 1.0, b: 1.0 }),
+    cool: Object.freeze({ r: 0.94, g: 0.99, b: 1.06 }),
+});
+
+export function isStudioPreset(name) {
+    return typeof name === 'string' && Object.prototype.hasOwnProperty.call(STUDIO_PRESETS, name);
+}
+
 /**
  * Builds and returns a Babylon RawCubeTexture representing a bright studio environment
  * suitable for `scene.environmentTexture`. Uses float RGBA when supported, otherwise
  * tone-compressed RGBA8 (always works on software WebGL / mobile GPUs).
  */
-export function createStudioEnvironment(B, scene, caps, size = 128) {
+export function createStudioEnvironment(B, scene, caps, size = 128, preset = 'warm') {
+    const tint = isStudioPreset(preset) ? STUDIO_PRESETS[preset] : STUDIO_PRESETS.warm;
     const useFloat = !!(caps?.floatTex);
     const faces = [];
     for (let f = 0; f < 6; f++) {
@@ -99,7 +110,10 @@ export function createStudioEnvironment(B, scene, caps, size = 128) {
             for (let x = 0; x < size; x++) {
                 const u = (2 * (x + 0.5)) / size - 1;
                 const [dx, dy, dz] = faceDir(f, u, v);
-                const [r, g, b] = sampleStudioLinear(dx, dy, dz);
+                const [lr, lg, lb] = sampleStudioLinear(dx, dy, dz);
+                const r = lr * tint.r;
+                const g = lg * tint.g;
+                const b = lb * tint.b;
                 if (useFloat) {
                     data[p++] = r;
                     data[p++] = g;

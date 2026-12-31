@@ -129,7 +129,9 @@ BoardGames.App/
 │   │   ├── Home.razor           # Main game page
 │   │   └── PrintAndPlay.razor   # /print/{game}: the board, pieces and rules, laid out to print
 │   ├── Layout/
-│   │   ├── MainLayout.razor     # Header: logo, game picker, mode/difficulty controls
+│   │   ├── MainLayout.razor     # Slim Retro Tech OS header, skip link, #settings-drawer, CommandPalette host
+│   │   ├── CommandPalette.razor # Global Ctrl+K / Cmd+K / '/' multi-token launcher across 268 games & commands
+│   │   ├── ArcadeCabinet.razor  # Sandboxed iframe cabinet wrapper for LCD/VFD/Vectrex games (/?arcade=<id>)
 │   │   ├── GamePicker.razor     # Visual game chooser (icons and taglines from GameCatalog)
 │   │   ├── PrintLayout.razor    # Bare layout for printable pages
 │   │   ├── ThemeToggle.razor
@@ -162,11 +164,18 @@ BoardGames.App/
 │   └── History/
 │       └── {GameType}History.razor # One history page per game: origins, story, popularity, facts, sources
 └── wwwroot/
-    ├── app.css                  # Global styles (themes, header, palettes, reduce motion)
+    ├── app.css                  # Retro Tech OS design tokens (putty-beige & graphite-phosphor), skip link, responsive layout
+    ├── manifest.webmanifest     # PWA metadata & shortcuts (Daily Puzzle, Handhelds, Tabletops, Vectrex)
+    ├── robots.txt               # Search crawler rules
+    ├── sw.js                    # Cold-start waking-up service worker (bg-waking-v2)
     ├── audio/                   # Free-licensed background music (CC0 / public domain), see CREDITS.md
+    ├── handhelds/               # 43 standalone LCD pocket games (embed-aware via ?embed=1)
+    ├── tabletops/               # 21 standalone glowing VFD tabletop games
+    ├── vectrex/                 # 28 standalone CRT vector console games
+    ├── images/previews/handhelds/ # 92 verified distinct WebP previews across all arcade shelves
     ├── images/takethebrain/     # Piece photos for the Take the Brain DOM fallback
-    ├── js/                      # sound.js, ambience.js, effects.js, localStorage.js, navigation.js
-    │   └── board3d/             # Babylon.js board renderer (see 3d-rendering.md)
+    ├── js/                      # sound.js, ambience.js, effects.js, localStorage.js, navigation.js, commandPalette.js
+    │   └── board3d/             # Babylon.js 9 PBR renderer (capabilities.js, environment.js, materials.js, quality.js, autoQuality.js)
     └── lib/bootstrap/           # Bootstrap assets
 ```
 
@@ -193,8 +202,13 @@ BoardGames.Tests/
 │   ├── LocalStorageProgressServiceTests.cs
 │   └── LocalStorageStatsServiceTests.cs
 └── Layout/
-    └── MainLayoutTests.cs
+    ├── MainLayoutTests.cs
+    ├── CommandPaletteTests.cs   # Multi-token search, in-game actions, Escape close, live count
+    └── ArcadeCabinetTests.cs    # EmbedUrl, sandbox, shelf counter, Prev/Next/Random, OnClose
 ```
+Node tests (run in CI via `node --test tests/handhelds/*.test.mjs`):
+- `tests/handhelds/contracts.test.mjs` — validates metadata and SVG path arity across arcade games
+- `tests/handhelds/board3d-capabilities.test.mjs` — validates WebGL/GPU tier detection, summary formatting, and studio presets
 
 ## Reference material
 
@@ -224,6 +238,7 @@ The project started as Tic-Tac-Toe. You will encounter:
 
 - `ttt_` prefix on localStorage keys
 - `tttSound`, `tttEffects`, `tttStorage` JS globals
-- Page title still says "Tic-Tac-Toe" in `Home.razor`
+
+(`Home.razor` now sets dynamic `<PageTitle>` values from `GameCatalog.PageTitle` and `ActiveArcade.Name`.)
 
 New code should follow the `BoardGames` naming where practical, but changing legacy keys would break existing saved data.

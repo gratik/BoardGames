@@ -1,24 +1,31 @@
 @using BoardGames.App.Core.Handhelds
+@inject IJSRuntime JS
+@inject NavigationManager Nav
 @* Unified 80s/90s console cabinet wrapper keeping standalone LCD, VFD, and Vectrex games inside the app shell. *@
-<section class="cabinet-shell" aria-label="@($"{Game.Name} console cabinet")">
+<section class="cabinet-shell" aria-label="@($"{Game.Name} console cabinet")" @onkeydown="OnKeyDown">
     <div class="cabinet-bar">
-        <button type="button" class="cab-btn cab-back" @onclick="OnClose" title="Back to deck">
+        <button @ref="_backBtn" type="button" class="cab-btn cab-back" @onclick="OnClose" title="Back to deck (Alt+B)">
             ← Deck
         </button>
         <div class="cabinet-meta">
             <span class="cab-chip cab-chip-@Game.Folder">@Game.BadgeLabel</span>
             <strong class="cabinet-name">@Game.Name</strong>
+            <span class="cabinet-index">@ShelfPosition</span>
             <span class="cabinet-sub">@Game.KindLabel · @(Game.SupportsTwoPlayers ? "1–2 players" : "Solo")</span>
         </div>
         <div class="cabinet-actions">
-            <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge" aria-label="Previous game">◀</button>
-            <button type="button" class="cab-btn" @onclick="Random" title="Random cartridge" aria-label="Random game">🎲</button>
-            <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge" aria-label="Next game">▶</button>
-            <a class="cab-btn" href="@Game.Url" target="_top" title="Open standalone page" aria-label="Open fullscreen">↗</a>
+            <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge (Alt+[)" aria-label="Previous game">◀</button>
+            <button type="button" class="cab-btn" @onclick="Random" title="Random cartridge (Alt+R)" aria-label="Random game">🎲</button>
+            <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge (Alt+])" aria-label="Next game">▶</button>
+            <button type="button" class="cab-btn cab-copy" @onclick="CopyLinkAsync" title="Copy shareable link" aria-label="Copy link">@(_copied ? "Copied!" : "Link")</button>
+            <a class="cab-btn" href="@Game.Url" target="_top" rel="noopener noreferrer" title="Open standalone page" aria-label="Open fullscreen">↗</a>
         </div>
     </div>
     <div class="cabinet-stage">
+        <div class="cabinet-shimmer" aria-hidden="true"><span>LOADING CARTRIDGE…</span></div>
         <iframe @key="Game.Id" class="cabinet-frame" src="@EmbedUrl" title="@Game.Name"
+                loading="eager" referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-pointer-lock"
                 allow="autoplay; fullscreen"></iframe>
     </div>
 </section>
@@ -28,7 +35,18 @@
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<Handheld> OnSwitch { get; set; }
 
-    private string EmbedUrl => $"{Game.Url}&embed=1";
+    private ElementReference _backBtn;
+    private string? _focusedId;
+    private bool _copied;
+
+    private string EmbedUrl => BuildEmbedUrl(Game.Url);
+
+    internal static string BuildEmbedUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "";
+        if (url.Contains("embed=1", StringComparison.OrdinalIgnoreCase)) return url;
+        return url.Contains('?') ? $"{url}&embed=1" : $"{url}?embed=1";
+    }
 
     private IReadOnlyList<Handheld> Shelf => Game.Folder switch
     {
@@ -37,23 +55,73 @@
         _ => HandheldCatalog.All,
     };
 
+    private int ShelfIndex
+    {
+        get
+        {
+            var list = Shelf;
+            for (int i = 0; i < list.Count; i++) if (list[i].Id == Game.Id) return i;
+            return 0;
+        }
+    }
+
+    private string ShelfPosition => $"{ShelfIndex + 1} / {Shelf.Count}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusedId != Game.Id)
+        {
+            _focusedId = Game.Id;
+            _copied = false;
+            try { await _backBtn.FocusAsync(); } catch (Exception) { }
+        }
+    }
+
     private Task Prev() => Step(-1);
     private Task Next() => Step(1);
 
     private Task Step(int delta)
     {
         var list = Shelf;
-        int idx = 0;
-        for (int i = 0; i < list.Count; i++) if (list[i].Id == Game.Id) { idx = i; break; }
-        int next = (idx + delta + list.Count) % list.Count;
+        if (list.Count == 0) return Task.CompletedTask;
+        int next = (ShelfIndex + delta + list.Count) % list.Count;
         return OnSwitch.InvokeAsync(list[next]);
     }
 
     private Task Random()
     {
         var all = HandheldCatalog.Every;
-        var pick = all[System.Random.Shared.Next(all.Count)];
-        if (pick.Id == Game.Id && all.Count > 1) pick = all[(Array.IndexOf(all.ToArray(), pick) + 1) % all.Count];
-        return OnSwitch.InvokeAsync(pick);
+        if (all.Count == 0) return Task.CompletedTask;
+        int current = -1;
+        for (int i = 0; i < all.Count; i++) if (all[i].Id == Game.Id) { current = i; break; }
+        int idx = System.Random.Shared.Next(all.Count);
+        if (idx == current && all.Count > 1) idx = (idx + 1) % all.Count;
+        return OnSwitch.InvokeAsync(all[idx]);
+    }
+
+    private async Task CopyLinkAsync()
+    {
+        var shareUrl = $"{Nav.BaseUri}?arcade={Uri.EscapeDataString(Game.Id)}";
+        var ok = await JS.TryInvokeAsync<bool>("bgPalette.copyText", shareUrl);
+        if (ok.Available && ok.Value)
+        {
+            _copied = true;
+            StateHasChanged();
+            await Task.Delay(1800);
+            _copied = false;
+        }
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (!e.AltKey) return Task.CompletedTask;
+        return e.Key.ToLowerInvariant() switch
+        {
+            "b" => OnClose.InvokeAsync(),
+            "[" => Prev(),
+            "]" => Next(),
+            "r" => Random(),
+            _ => Task.CompletedTask,
+        };
     }
 }

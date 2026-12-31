@@ -718,3 +718,19 @@ The 48 flower cards are painted in `modern/flowerCards.js`, a function for each 
 ## Hanahuda
 
 `modern/hanahuda.js` uses the cards of `flowerCards.js`. A taken card has one cell whoever took it, so `sync` moves the cell to that side's row first. The rows are worked out from the number of sides (`rows`), and the other players' hands share the top row.
+
+
+## Photorealistic 3D PBR Pipeline & Quality Tiers (2026-12-31)
+
+The renderer supports three active tiers controlled by `GraphicsSettings.Quality` (`GraphicsQuality.Auto` default, persisted in `ttt_graphics` with full backwards compatibility for older saves):
+
+| Tier | Mode | Materials | Environment & Post | Shadows & Scaling |
+|------|------|-----------|--------------------|-------------------|
+| `photo` | Photorealistic 3D | `PBRMaterial` with procedural tangent-space normal maps, pore-depth roughness maps, clearcoat, velvet felt sheen, metallic reflections, glass IOR 1.52, veined marble, slate, clam-shell | Zero-download procedural studio HDR `RawCubeTexture` (`environment.js`, presets `warm`/`daylight`/`cool`), ACES Filmic tone mapping, subtle warm vignette (off in `HighContrast`), FXAA + sharpen `DefaultRenderingPipeline` (WebGL2 live view) | High-quality PCF / PCSS (hardware WebGL2), DPR scaling up to `2×` |
+| `standard` | Standard 3D | Crisp `StandardMaterial` | Direct lights (sun/hemi/rim), no post-processing | Medium PCF shadows, `1×` scaling |
+| `simple` | Simple 3D (fast) | Crisp `StandardMaterial` | Brighter ambient/sun fill (`hemi 0.85`, `sun 1.0`) so scenes stay clear without shadows | Shadows, glow/highlight layers, and mirror reflections off; `1.25×` hardware scaling |
+
+- **Capability detection (`capabilities.js`):** Probes WebGL2, software renderer strings (`SwiftShader`, `llvmpipe`, `Basic Render Driver`, etc.), `maxTextureSize`, `maxAnisotropy`, `deviceMemory`, `hardwareConcurrency`, and `navigator.connection.saveData`. Logs a compact summary on `window.bgBoard3dCaps` via `formatCapabilitySummary`.
+- **Automatic step-down (`autoQuality.js`):** On two consecutive 3 s windows under 30 fps, lowers in order: `highQuality` (mirror reflections) → `quality:standard` (PBR → Standard) → `effects` → `shadows` → `quality:simple` (Standard → Simple) → session render scaling. Each saved change surfaces `QualityNotice`.
+- **UI & live feedback:** The `3D graphics` selector appears in both `#settings-drawer` (`MainLayout.razor`, with a `Reset` button back to `Automatic` and live `Active: <tier> (<reason>)` hint reported via `GameBoard.NotifyQualityTierChanged`) and `GameControls.razor` (`Appearance & AI Visuals`), plus quick-switch commands in `CommandPalette`.
+- **Safety:** `BoardRenderer.init()` guards against early disposal right after capability detection, and `MaterialLibrary.setPbr()` disposes all cached textures (including normal, roughness, and shared micro-normal maps) before switching tiers. `boards.js` updates the Focus surface alpha flag for both `albedoTexture` and `diffuseTexture`.

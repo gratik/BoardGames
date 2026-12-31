@@ -13,7 +13,16 @@
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png" />
-    <meta name="theme-color" content="#10131e" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ebe6da" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1116" />
+    <meta name="description" content="Play 268 classic board, card, dice, LCD handheld, VFD tabletop, and Vectrex-style vector games in 3D against friends, AI, or online." />
+    <meta property="og:title" content="Board Games OS — 268 Classic Board &amp; Retro Arcade Games" />
+    <meta property="og:description" content="Photorealistic 3D board, card, and dice games plus 92 LCD handheld, VFD tabletop, and CRT vector arcade classics." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="images/app/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Board Games OS" />
+    <meta name="twitter:description" content="Play 268 classic board, card, dice, and retro electronic games in your browser." />
     <meta name="apple-mobile-web-app-title" content="Board Games" />
     <meta name="mobile-web-app-capable" content="yes" />
     <script src="js/localStorage.js"></script>
@@ -38,6 +47,11 @@
             <button class="boot-slow-note" type="button" onclick="location.reload()">Reload</button>
         </div>
     </div>
+    <noscript>
+        <div class="noscript-banner" role="alert">
+            Board Games OS requires JavaScript to run interactive 3D boards, online play, and retro arcade games. Please enable JavaScript and reload this page.
+        </div>
+    </noscript>
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>

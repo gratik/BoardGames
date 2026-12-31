@@ -175,6 +175,17 @@ public sealed partial class HomeViewModel : IDisposable
         NotifyStateChanged();
     }
 
+    /// <summary>Opens an arcade cartridge by catalog ID (e.g. from /?arcade=id); ignores unknown IDs.</summary>
+    public bool OpenArcadeById(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return false;
+        var match = BoardGames.App.Core.Handhelds.HandheldCatalog.Every
+            .FirstOrDefault(h => string.Equals(h.Id, id.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (match is null) return false;
+        OpenArcade(match);
+        return true;
+    }
+
     /// <summary>Closes the arcade cabinet wrapper and returns to the unified lobby deck.</summary>
     public void CloseArcade()
     {

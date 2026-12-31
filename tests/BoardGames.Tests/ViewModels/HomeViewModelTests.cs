@@ -456,6 +456,23 @@ public class HomeViewModelTests
         Assert.Contains("standard 3D", vm.QualityNotice);
     }
 
+    [Fact]
+    public async Task OpenArcadeById_OpensValidCartridge_IgnoresUnknown_AndClearsOnBoardOpen()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        Assert.False(vm.OpenArcadeById("does-not-exist"));
+        Assert.Null(vm.ActiveArcade);
+
+        var target = BoardGames.App.Core.Handhelds.HandheldCatalog.Vectrex[0];
+        Assert.True(vm.OpenArcadeById(target.Id.ToUpperInvariant()));
+        Assert.Equal(target.Id, vm.ActiveArcade?.Id);
+        Assert.False(vm.ShowLobby);
+
+        await vm.OpenLobbyAsync();
+        Assert.Null(vm.ActiveArcade);
+        Assert.True(vm.ShowLobby);
+    }
+
     private GameEngine CreateStarEngine()
     {
         var ai = new AiPlayer(new IAiStrategy[] { new RandomStrategy(new Random(42)), new WeightedStrategy(), new MinimaxStrategy() });

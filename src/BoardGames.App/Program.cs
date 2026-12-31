@@ -1,4 +1,7 @@
+using System.IO.Compression;
+using System.Text;
 using BoardGames.App.Components;
+using BoardGames.App.Core.Handhelds;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
@@ -6,10 +9,29 @@ using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Services.Strategies;
 using BoardGames.App.Infrastructure;
 using BoardGames.App.ViewModels;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
+var startedAt = DateTimeOffset.UtcNow;
 
 // Add services to the container.
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+    o.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat([
+        "application/javascript",
+        "application/json",
+        "application/manifest+json",
+        "application/wasm",
+        "image/svg+xml",
+        "text/css",
+        "text/html",
+    ]);
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     // On a poor network the page needs to notice a dead connection quickly, so the server speaks up often
@@ -55,6 +77,19 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Baseline browser hardening headers; microphone stays allowed on same-origin for voice moves.
+app.Use(async (ctx, next) =>
+{
+    var headers = ctx.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "SAMEORIGIN";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["Permissions-Policy"] = "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)";
+    await next();
+});
+
+app.UseResponseCompression();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
@@ -63,7 +98,42 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 // The waking-up page (wwwroot/waking.html, shown by the service worker while the host starts) waits
 // for this to answer before it reloads.
-app.MapGet("/ping", () => Results.Text("ok")).DisableAntiforgery();
+app.MapGet("/ping", (HttpContext ctx) =>
+{
+    ctx.Response.Headers.CacheControl = "no-store";
+    return Results.Text("ok");
+}).DisableAntiforgery();
+
+app.MapGet("/health", (HttpContext ctx, OnlineRoomService rooms) =>
+{
+    ctx.Response.Headers.CacheControl = "no-store";
+    return Results.Json(new
+    {
+        status = "ok",
+        uptimeSeconds = Math.Max(0, (long)(DateTimeOffset.UtcNow - startedAt).TotalSeconds),
+        boardGames = GameCatalog.All.Count,
+        arcadeGames = HandheldCatalog.Every.Count,
+        totalGames = GameCatalog.All.Count + HandheldCatalog.Every.Count,
+        waitingRooms = rooms.WaitingGames(string.Empty).Count,
+    });
+}).DisableAntiforgery();
+
+app.MapGet("/sitemap.xml", (HttpContext ctx) =>
+{
+    var origin = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
+    var sb = new StringBuilder();
+    sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+    sb.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
+    void Add(string path) => sb.Append("  <url><loc>").Append(System.Security.SecurityElement.Escape(origin + path)).AppendLine("</loc></url>");
+    Add("/");
+    Add("/handhelds/");
+    Add("/tabletops/");
+    Add("/vectrex/");
+    foreach (var g in GameCatalog.All) Add($"/print/{g.Type}");
+    sb.AppendLine("</urlset>");
+    return Results.Content(sb.ToString(), "application/xml; charset=utf-8");
+}).DisableAntiforgery();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
