@@ -83,6 +83,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "puzzles" => ["Click tiles, pegs, or towers directly to solve each classic spatial puzzle.", "Use Hint when available to reveal one correct next move.", "Switch Mode A / Mode B for Quick vs Classic boards."],
             "sports" => ["Drag back and release to putt, bowl, or toss rings — or click/Space directly for darts and derby sprints.", "Switch Mode A / Mode B for alternate rounds, lengths, or tracks."],
             "classics" => ["Click pieces, pits, or drag-and-release boules to take your turn.", "Choose vs AI or 2P Local mode from the top buttons.", "Click New Match anytime for a fresh board."],
             "synth" => ["Turn Sound on to enjoy Web Audio chimes, drums, Morse tones, and synth chords.", "Tap pads, step toggles, telegraph keys, or piano keys directly.", "Switch Mode A / Mode B for presets, tempos, or waveforms."],
@@ -172,6 +173,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Brainteasers & Spatial Puzzles ─────────────────────────────
+            Build("lights-out", "Lights Out", 1995, "Brainteasers & Spatial Puzzles", "Tiger Electronics (1995)",
+                "Released in 1995 by Tiger Electronics, Lights Out packed linear algebra over GF(2) into a sleek 5×5 handheld grid where every glowing button flips itself and its four orthogonal neighbors.",
+                "Extinguish every lit amber square by flipping + patterns across the grid.",
+                ["Click any square to flip itself plus its orthogonal neighbors.", "Every generated board is 100% solvable; Hint replays one needed press."]),
+            Build("fifteen-puzzle", "15-Puzzle", 1880, "Brainteasers & Spatial Puzzles", "Noyes Palmer Chapman (1874/1880)",
+                "Sparking an international parlor mania in 1880, Noyes Chapman’s sliding numbered block puzzle challenged millions to restore tiles 1–15 inside a recessed wooden or brass tray.",
+                "Slide numbered brass tiles into ascending order leaving the bottom-right slot open.",
+                ["Click any tile adjacent to the empty recessed space to slide it."]),
+            Build("peg-solitaire", "Peg Solitaire", 1697, "Brainteasers & Spatial Puzzles", "Court of Louis XIV (France, 1697)",
+                "First documented in 1697 in the French court of Louis XIV, Peg Solitaire turns simple orthogonal jumps across an English-cross hardwood board into a deeply meditative spatial classic.",
+                "Jump adjacent golden pegs into empty holes until only one peg remains.",
+                ["Click a golden peg, then click a valid empty hole two spaces away to jump."]),
+            Build("tower-of-hanoi", "Tower of Hanoi", 1883, "Brainteasers & Spatial Puzzles", "Édouard Lucas (France, 1883)",
+                "Invented in 1883 by French mathematician Édouard Lucas, the Tower of Hanoi legend challenges solvers to shift an entire graduated stack of lacquered discs between three pegs in 2ⁿ−1 moves.",
+                "Transfer the full stack onto the right-hand peg without placing large discs on small ones.",
+                ["Click a peg to pick up its top disc, then click another peg to place it."]),
+            Build("nonogram", "Nonogram / Picross", 1987, "Brainteasers & Spatial Puzzles", "Non Ishida & Tetsuya Nishio (Japan, 1987)",
+                "Co-invented in 1987 in Japan by graphics editor Non Ishida and puzzle master Tetsuya Nishio, Nonograms (popularized worldwide as *Picross*) fuse crossword logic with hidden pixel art.",
+                "Fill grid cells matching every numeric run clue to reveal the hidden retro icon.",
+                ["Click squares to fill or clear cyan pixel ink.", "Hint fills one missing correct pixel."]),
 
             // ── 5 Pub & Boardwalk Mini-Sports ────────────────────────────────
             Build("table-golf", "Miniature Golf", 1926, "Pub & Boardwalk Mini-Sports", "Garnet Carter & Classic Felt Greens",

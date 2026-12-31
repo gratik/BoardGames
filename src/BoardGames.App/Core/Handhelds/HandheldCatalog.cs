@@ -25,6 +25,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "synth" => "Synth",
         "classics" => "World",
         "sports" => "Sport",
+        "puzzles" => "Brain",
         _ => "LCD",
     };
 
@@ -40,6 +41,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "synth" => "Synth & rhythm",
         "classics" => "World classic",
         "sports" => "Mini-sport",
+        "puzzles" => "Brainteaser",
         _ => "Handheld",
     };
 
@@ -59,6 +61,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "synth" => "synth rhythm music drum morse memory chord metronome beat audio",
             "classics" => "world classic classics abstract santorini tafl brandubh congkak mancala boule petanque slide ring",
             "sports" => "sport sports mini golf darts bowling skittles ring toss derby horse race",
+            "puzzles" => "brain brainteaser puzzle lights out slide 15 peg solitaire hanoi tower nonogram picross",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -280,7 +283,17 @@ public static class HandheldCatalog
         new("derby-hooves", "Derby Hooves", "Tap briskly in rhythm to drive your mechanical tin racer past three rivals to the brass bell!", "sports"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, world classics, and mini-sports.</summary>
+    /// <summary>Brainteasers &amp; spatial puzzles (Lights Out, Slide 15, Peg Solitaire, Tower of Hanoi, Picross / Nonogram).</summary>
+    public static IReadOnlyList<Handheld> Puzzles { get; } =
+    [
+        new("lights-out", "Lights Out", "Click glowing amber tiles to flip each cross until the entire grid goes dark!", "puzzles"),
+        new("fifteen-puzzle", "Slide 15", "Slide numbered brass tiles into order from 1 to 15 using a single open space.", "puzzles"),
+        new("peg-solitaire", "Peg Solitaire", "Jump golden pegs orthogonally over neighbors until only one remains in the center.", "puzzles"),
+        new("tower-of-hanoi", "Tower of Hanoi", "Transfer the entire stack of lacquered discs to the right peg without placing large on small.", "puzzles"),
+        new("nonogram", "Picross (Nonogram)", "Fill grid squares from numeric row and column clues to reveal hidden retro pixel icons.", "puzzles"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, world classics, mini-sports, and brainteasers.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles];
 }

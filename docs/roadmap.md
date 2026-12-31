@@ -91,6 +91,9 @@ All 10 electromechanical & coin-op cabinets (`#174`–`#178` and `#184`–`#188`
 ### Retro Pocket Tech & Rhythm Toybox *(new standalone shelf: `wwwroot/synth/`)*
 All 5 Retro Pocket Tech & Rhythm toys (`#200`–`#204`) are **complete** and recorded in [completed.md](completed.md).
 
+### Brainteasers & Spatial Puzzles *(new standalone shelf: `wwwroot/puzzles/`)*
+All 5 Brainteasers (`#215`–`#219`) are **complete** and recorded in [completed.md](completed.md).
+
 ### Pub & Boardwalk Mini-Sports *(new standalone shelf: `wwwroot/sports/`)*
 All 5 Mini-Sports (`#205`–`#209`) are **complete** and recorded in [completed.md](completed.md).
 

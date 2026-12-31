@@ -1,0 +1,1 @@
+- New: Added the **Brainteasers & Spatial Puzzles** shelf (`/puzzles/`) with **Lights Out**, **Slide 15**, **Peg Solitaire**, **Tower of Hanoi**, and **Picross (Nonogram)**, reaching **313 games** across 11 standalone shelves (#215–#219)!

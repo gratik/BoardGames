@@ -212,12 +212,12 @@ Game state is restored on first render (`Home.razor` → `InitializeAsync`). JS 
 See [Adding a game](adding-a-game.md) for the full extension workflow.
 
 
-## Unified 308-Game Catalog & Retro Tech OS Shell (2026-12-31)
+## Unified 313-Game Catalog & Retro Tech OS Shell (2026-12-31)
 
-The application now presents **308 games** inside a single unified lobby (`GameLobby.razor`) and **80s/90s Retro Tech OS** chrome:
+The application now presents **313 games** inside a single unified lobby (`GameLobby.razor`) and **80s/90s Retro Tech OS** chrome:
 
 - **Board, card, and dice games (`176`):** `GameCatalog.All`, rendered by Babylon.js 9 (`GameBoard.razor`) with an accessible DOM grid fallback.
-- **Standalone arcade & tabletop shelves (`132`):** `HandheldCatalog.Every` aggregates ten standalone HTML/Canvas/SVG/WebGL game hubs (`wwwroot/handhelds/`, `wwwroot/tabletops/`, `wwwroot/vectrex/`, `wwwroot/electromech/`, `wwwroot/logic/`, `wwwroot/parlour/`, `wwwroot/paper/`, `wwwroot/synth/`, `wwwroot/classics/`, `wwwroot/sports/`):
+- **Standalone arcade & tabletop shelves (`137`):** `HandheldCatalog.Every` aggregates eleven standalone HTML/Canvas/SVG/WebGL game hubs (`wwwroot/handhelds/`, `wwwroot/tabletops/`, `wwwroot/vectrex/`, `wwwroot/electromech/`, `wwwroot/logic/`, `wwwroot/parlour/`, `wwwroot/paper/`, `wwwroot/synth/`, `wwwroot/classics/`, `wwwroot/sports/`, `wwwroot/puzzles/`):
   - **LCD Handhelds (`43`):** `HandheldCatalog.All`
   - **VFD Tabletops (`21`):** `HandheldCatalog.Tabletops`
   - **Vectrex CRT Vector (`28`):** `HandheldCatalog.Vectrex`
@@ -228,9 +228,10 @@ The application now presents **308 games** inside a single unified lobby (`GameL
   - **Retro Pocket Tech & Rhythm (`5`):** `HandheldCatalog.Synth`
   - **World Classics & Abstracts (`5`):** `HandheldCatalog.Classics`
   - **Pub & Boardwalk Mini-Sports (`5`):** `HandheldCatalog.Sports`
+  - **Brainteasers & Spatial Puzzles (`5`):** `HandheldCatalog.Puzzles`
   - Fourteen standalone games support local 2-player Duel/Match mode (`HandheldCatalog.DuelIds`).
 - **Cabinet wrapper (`ArcadeCabinet.razor`):** Opens standalone arcade games inside the main Blazor shell via a sandboxed iframe (`?embed=1` hides duplicate inner back links while keeping audio controls). Supports `Alt+B`/`[`/`]`/`R` shortcuts, shelf index display (`X / N`), zero-copy random switching, focus-on-open, CRT scanline shimmer placeholder, and shareable `/?arcade=<id>` links (`HomeViewModel.OpenArcadeById`).
-- **Command Palette (`CommandPalette.razor` + `js/commandPalette.js`):** Global `Ctrl+K` / `Cmd+K` / `/` launcher using multi-token ranking across all 308 games and app commands (`New Game`, `Undo Move`, `Open Game Settings`, `Print and Play`, `Daily Puzzle`, `World Map`, `Timeline`, `CvC TV`, `Theme`, `Mute`, arcade shelf jumps, and `GraphicsQuality` switches).
+- **Command Palette (`CommandPalette.razor` + `js/commandPalette.js`):** Global `Ctrl+K` / `Cmd+K` / `/` launcher using multi-token ranking across all 313 games and app commands (`New Game`, `Undo Move`, `Open Game Settings`, `Print and Play`, `Daily Puzzle`, `World Map`, `Timeline`, `CvC TV`, `Theme`, `Mute`, arcade shelf jumps, and `GraphicsQuality` switches).
 - **Slide-over Settings drawer (`MainLayout.razor`):** Keeps the top bar slim while consolidating Mode, Players, Rules, Clock, Side, Opponent/Personalities, Board Size, `3D graphics` quality selector (with live `Active:` badge and `Reset` to Automatic), 3D/Perspective options, Accent colour, and mobile `Theme`/`Mute` quick buttons. Supports `Escape`-to-close.
 
 ## Photorealistic 3D PBR & Capability Fallback Pipeline
@@ -258,7 +259,7 @@ The application now presents **308 games** inside a single unified lobby (`GameL
 
 ## Electronic Game Manuals, Histories & Interactive Tutorials
 
-- **`ArcadeGuideCatalog.cs`** is the single source of truth for **all 132 standalone games** across all 10 shelves (LCD handhelds, VFD tabletops, Vectrex CRT vector titles, electromechanical 3D cabinets, word & logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, and world classics): original inspiration name, verified introduction year, era/format, maker/origin, historical notes, objective, controls, tips, and a 4-step interactive tutorial.
+- **`ArcadeGuideCatalog.cs`** is the single source of truth for **all 137 standalone games** across all 11 shelves (LCD handhelds, VFD tabletops, Vectrex CRT vector titles, electromechanical 3D cabinets, word & logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, and world classics): original inspiration name, verified introduction year, era/format, maker/origin, historical notes, objective, controls, tips, and a 4-step interactive tutorial.
 - **`GET /api/arcade-guides/{id}`** serves guide JSON (cached 1 h) directly to the standalone arcade pages via `wwwroot/handhelds/guide.js` + `guide.css`.
 - **`ArcadeGuideDialog.razor`** opens from the `📖 Guide` button (`Alt+G`) inside `ArcadeCabinet.razor`, giving identical tabbed Manual / History / Tutorial access inside the Blazor shell.
 - **`wwwroot/electromech/stage3d.js`** and upgraded **`chimes.js`** provide recessed 3D-depth shading, wood planks, woven baize, domed brass/chrome/wood spheres with shadows, glowing pop bumpers, hit-spark bursts, cabinet shake, and polyphony-guarded metallic chime-bar + solenoid + reel-clack audio.

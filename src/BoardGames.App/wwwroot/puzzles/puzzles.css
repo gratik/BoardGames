@@ -1,0 +1,94 @@
+/* Brushed slate, brass & phosphor blue Brainteasers & Spatial Puzzles tray. */
+:root {
+    --pz-bg: #1e293b;
+    --pz-dark: #0f172a;
+    --pz-amber: #f59e0b;
+    --pz-cyan: #38bdf8;
+    --pz-cream: #f1f5f9;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #334155 0%, #0f172a 75%);
+    color: var(--pz-cream);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.pz-shell {
+    width: min(100%, 580px);
+    margin: 0 auto;
+    padding: 0.95rem;
+    border-radius: 18px;
+    border: 2px solid #64748b;
+    background: linear-gradient(180deg, #273549 0%, #152031 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.pz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.pz-head h1 { margin: 0; font: 800 1.38rem Georgia, serif; color: #fde68a; }
+.pz-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pz-pill {
+    padding: 0.22rem 0.55rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a;
+    color: var(--pz-cyan); font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.pz-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.pz-btn {
+    border: 1px solid #64748b; border-radius: 8px; padding: 0.36rem 0.8rem;
+    background: #1e293b; color: var(--pz-cream); font: 700 0.76rem ui-monospace, monospace; cursor: pointer;
+}
+.pz-btn:hover { background: #334155; }
+.pz-btn[aria-pressed="true"], .pz-btn.primary { background: var(--pz-amber); color: #1c1204; border-color: #fde68a; }
+.pz-btn[hidden] { display: none !important; }
+
+.pz-stage {
+    padding: 0.9rem; border-radius: 12px; border: 2px solid #0b1120; background: #0f172a;
+    min-height: 280px; display: grid; place-items: center;
+}
+.pz-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, monospace; color: #fde68a;
+}
+
+/* Lights Out */
+.lo-grid { display: grid; gap: 6px; }
+.lo-cell {
+    width: 54px; height: 54px; border-radius: 10px; border: 2px solid #334155;
+    background: #1e293b; cursor: pointer; transition: background 90ms, box-shadow 90ms;
+}
+.lo-cell.is-on { background: #fbbf24; border-color: #fef08a; box-shadow: 0 0 18px rgba(251,191,36,0.75); }
+
+/* Slide 15 */
+.s15-grid { display: grid; gap: 6px; }
+.s15-tile {
+    width: 64px; height: 64px; border-radius: 10px; border: 2px solid #d9ad4f;
+    background: linear-gradient(180deg, #f3d280, #b88424); color: #241405;
+    font: 800 1.4rem Georgia, serif; cursor: pointer; box-shadow: 0 3px 0 #543509;
+}
+.s15-tile.is-empty { background: #0b1120; border: 1px dashed #334155; box-shadow: none; cursor: default; }
+
+/* Peg Solitaire */
+.ps-grid { display: grid; grid-template-columns: repeat(7, 42px); gap: 5px; }
+.ps-cell {
+    width: 42px; height: 42px; border-radius: 999px; border: 2px solid #785328; background: #2d1b0e;
+    display: grid; place-items: center; cursor: pointer; font-size: 1.2rem; color: #fbbf24;
+}
+.ps-cell.is-void { visibility: hidden; }
+.ps-cell.is-sel { outline: 3px solid #38bdf8; }
+.ps-cell.is-empty { background: #120b05; color: transparent; }
+
+/* Tower of Hanoi */
+.th-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; width: 100%; max-width: 480px; }
+.th-peg {
+    min-height: 190px; border-radius: 10px; border: 2px solid #475569; background: #162235;
+    display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; padding: 10px 6px; cursor: pointer;
+}
+.th-peg.is-sel { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56,189,248,0.35); }
+.th-disc { height: 22px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.3); }
+
+/* Nonogram */
+.ng-grid { display: grid; gap: 3px; }
+.ng-clue { font: 800 0.74rem ui-monospace, monospace; color: #fde68a; display: grid; place-items: center; min-width: 34px; }
+.ng-cell { width: 42px; height: 42px; border-radius: 6px; border: 1.5px solid #475569; background: #1e293b; cursor: pointer; }
+.ng-cell.is-fill { background: #38bdf8; border-color: #e0f2fe; }
