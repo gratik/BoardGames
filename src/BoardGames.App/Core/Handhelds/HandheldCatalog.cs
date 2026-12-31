@@ -94,5 +94,14 @@ public static class HandheldCatalog
     public static IReadOnlyList<Handheld> Vectrex { get; } =
     [
         new("star-sapper", "Star Sapper", "One survey ship, four iron stars, and a lane that will not clear itself.", "vectrex"),
+        new("tread-watch", "Tread Watch", "Outflank raiding jeeps and gunships between glowing town blocks.", "vectrex"),
+        new("maze-guard", "Maze Guard", "Outshoot patrol robots inside electrified rooms and evade the bouncing sentry orb.", "vectrex"),
+        new("iron-yard", "Iron Yard", "Weave past rushing tacklers and break through for a hundred-yard touchdown.", "vectrex"),
+        new("vault-sweeper", "Vault Sweeper", "Vacuum coins off the vault floor and bank them before the thieves close in.", "vectrex"),
+        new("reactor-core", "Reactor Core", "Fight into the core chamber, arm the charge, and escape before detonation.", "vectrex"),
+        new("apex-vector", "Apex Vector", "Race down a glowing vector highway and weave through oncoming traffic.", "vectrex"),
+        new("fuel-convoy", "Fuel Convoy", "Guard six center fuel canisters before towing raiders drag them away.", "vectrex"),
+        new("canyon-run", "Canyon Run", "Skim the glowing cavern, bomb fuel depots, and blast launching rockets.", "vectrex"),
+        new("sun-drift", "Sun Drift", "Orbit a glowing star, rescue stranded pods, and clear hostile fighters.", "vectrex"),
     ];
 }

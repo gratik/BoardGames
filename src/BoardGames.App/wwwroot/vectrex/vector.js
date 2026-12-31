@@ -103,6 +103,16 @@ export class Vector {
         pen.lineJoin = 'round';
         pen.lineCap = 'round';
 
+        if (typeof game.draw === 'function') {
+            game.draw(this, state);
+            pen.setTransform(1, 0, 0, 1, 0, 0);
+            const sx = game.ship?.x ?? game.x ?? 0;
+            const sy = game.ship?.y ?? game.y ?? 0;
+            const sa = game.ship?.angle ?? game.angle ?? 0;
+            this.last = `${game.field ?? game.level ?? 1}:${game.score}:${game.lives}:${Math.round(sx)}:${Math.round(sy)}:${Number(sa).toFixed(2)}`;
+            return;
+        }
+
         for (const mine of game.mines) this.mine(mine);
         for (const bullet of game.bullets) this.stroke([[bullet.x - bullet.vx * .009, bullet.y - bullet.vy * .009], [bullet.x, bullet.y]], false, 1);
         for (const fireball of game.fireballs) {

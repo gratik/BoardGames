@@ -127,7 +127,7 @@ function keyControls() {
     addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const key = named(e);
-        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'a', 'd', 'w', ' ', 'x', '3'].includes(key)) {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's', ' ', 'x', '3'].includes(key)) {
             if (e.target.closest('button, a') || state !== 'playing') return;
             e.preventDefault();
             held.add(key);
@@ -135,9 +135,10 @@ function keyControls() {
             if (key === 'ArrowUp' || key === 'w' || key === '3') game.hold('thrust', true);
             if (key === 'x' && !e.repeat) game.press('warp');
             const x = (held.has('ArrowLeft') || held.has('a') ? -1 : 0) + (held.has('ArrowRight') || held.has('d') ? 1 : 0);
-            game.lean(x, held.has('ArrowUp') || held.has('w') || held.has('3') ? -1 : 0);
+            const y = (held.has('ArrowUp') || held.has('w') || held.has('3') ? -1 : 0) + (held.has('ArrowDown') || held.has('s') ? 1 : 0);
+            game.lean(x, y);
             if (e.repeat) return;
-            if (key === 'ArrowLeft' || key === 'a' || key === 'ArrowRight' || key === 'd') knob(x * 28, 0);
+            if (['ArrowLeft', 'a', 'ArrowRight', 'd', 'ArrowUp', 'w', 'ArrowDown', 's'].includes(key)) knob(x * 24, y * 24);
         } else if (!e.repeat && !e.target.closest('button, a')) {
             if (key === '1') state === 'over' || state === 'demo' ? start('a') : action('one', true);
             else if (key === '2') state === 'demo' ? start('b') : game?.press('warp');
@@ -149,10 +150,11 @@ function keyControls() {
         held.delete(key);
         if (key === ' ') game?.hold('fire', false);
         if (key === 'ArrowUp' || key === 'w' || key === '3') game?.hold('thrust', false);
-        if (state === 'playing' && ['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
+        if (state === 'playing' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's'].includes(key)) {
             const x = (held.has('ArrowLeft') || held.has('a') ? -1 : 0) + (held.has('ArrowRight') || held.has('d') ? 1 : 0);
-            game.lean(x, held.has('ArrowUp') || held.has('w') || held.has('3') ? -1 : 0);
-            knob(x * 28, 0);
+            const y = (held.has('ArrowUp') || held.has('w') || held.has('3') ? -1 : 0) + (held.has('ArrowDown') || held.has('s') ? 1 : 0);
+            game.lean(x, y);
+            knob(x * 24, y * 24);
         }
     });
     addEventListener('blur', letGo);
@@ -168,9 +170,9 @@ function frame(now) {
     } else if (state === 'demo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         demoFor += ms;
         const advice = game.advise();
-        game.lean(advice.rotate);
-        game.hold('thrust', advice.thrust);
-        game.hold('fire', advice.fire);
+        game.lean(advice.x ?? advice.rotate ?? 0, advice.y ?? 0);
+        game.hold('thrust', Boolean(advice.thrust));
+        game.hold('fire', Boolean(advice.fire));
         if (advice.warp) game.press('warp');
         game.update(ms);
         game.sounds.length = 0;
@@ -187,6 +189,10 @@ function build() {
     $('#tagline').textContent = machine.tagline;
     $('#scores').textContent = machine.scores;
     $('#about').textContent = `Our own game in the style of the early-1980s vector console, after ${machine.like.name} (${machine.like.year}). Its tall phosphor display, four-button controller and analogue stick are drawn in the browser.`;
+    if (machine.overlay) {
+        const screen = $('#screen');
+        if (screen) screen.style.boxShadow = `inset 0 0 0 2000px ${machine.overlay}`;
+    }
     for (const text of machine.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
     for (const level of ['a', 'b']) {
         $(`#label-${level}`).textContent = $(`#game-${level}`).textContent = machine.games[level];

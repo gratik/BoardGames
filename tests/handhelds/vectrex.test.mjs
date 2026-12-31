@@ -5,10 +5,41 @@ import { StarSapper } from '../../src/BoardGames.App/wwwroot/vectrex/games/star-
 
 const game = (options = {}) => new StarSapper({ rng: () => 0.42, ...options });
 
-test('the vector catalogue has a playable first game', () => {
-    assert.equal(GAMES.length, 1);
+test('the vector catalogue has playable games with valid metadata and draw hooks', () => {
+    assert.ok(GAMES.length >= 1);
     assert.equal(GAMES[0].id, 'star-sapper');
     assert.equal(GAMES[0].name, 'Star Sapper');
+
+    const mockPen = {
+        save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
+        stroke() {}, fill() {}, arc() {}, fillRect() {}, fillText() {}, setTransform() {},
+    };
+    const mockVector = {
+        pen: mockPen,
+        stroke(pts) {
+            assert.ok(Array.isArray(pts) && pts.length >= 2);
+            for (const [x, y] of pts) { assert.ok(Number.isFinite(x) && Number.isFinite(y)); }
+        },
+        at(_x, _y, _a, fn) { fn(); },
+        text(s) { assert.equal(typeof s, 'string'); },
+    };
+
+    for (const entry of GAMES) {
+        assert.ok(entry.id && entry.name && entry.tagline && entry.like?.name && entry.games?.a && entry.games?.b, entry.id);
+        assert.ok(Array.isArray(entry.how) && entry.how.length > 0, entry.id);
+        const play = entry.create({ mode: 'a', rng: () => 0.42 });
+        assert.ok(play.lives >= 1 && !play.over, entry.id);
+        for (let i = 0; i < 20; i++) {
+            const adv = play.advise();
+            play.lean(adv.x ?? adv.rotate ?? 0, adv.y ?? 0);
+            play.hold('thrust', Boolean(adv.thrust));
+            play.hold('fire', Boolean(adv.fire));
+            if (adv.warp) play.press('warp');
+            play.update(25);
+        }
+        if (typeof play.draw === 'function') play.draw(mockVector, 'playing');
+        assert.ok(Number.isFinite(play.score), entry.id);
+    }
 });
 
 test('Star Sapper starts with four large floating mines', () => {

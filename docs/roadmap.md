@@ -17,6 +17,11 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] [#48](https://github.com/gratik/BoardGames/issues/48) **Four-suit Spider** — Medium wins about one deal in eight (504 of 4,000 on deals 30001–34000). What didn't help enough: twice the search (8 of 60), and on 28 December 2026 tuning every weight of its judgement by trial (532 of the same 4,000, no more than chance). Weighing cards that lie in the wrong place made it worse. A paired Medium trial on four-suit deals 600–679 on 30 December rejected doubling the completed-run reward from 400 to 800 (wins 15 → 14, runs 142 → 138). On 31 December 2026 a paired 400-deal trial (`600–999`) tested a common-random-numbers 6-sample pre-deal rollout (no hidden-card peeking) and rejected it: wins fell from 54 to 48 and runs cleared from 516 to 464 (experiment reverted).
 - [ ] [#49](https://github.com/gratik/BoardGames/issues/49) **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
+- [ ] [#100](https://github.com/gratik/BoardGames/issues/100) **Fast local contract + SVG path validation and full Vectrex smoke coverage** *(high priority)* — verify required metadata and SVG path command arity locally for every handheld/tabletop/Vectrex game, and loop `Vectrex_PlaysOnAPhone` over every entry in `HandheldCatalog.Vectrex`.
+- [ ] [#101](https://github.com/gratik/BoardGames/issues/101) **Vectrex per-cartridge labels, overlay polish, and arcade feedback** *(high priority)* — per-game button labels, custom status prompts, translucent overlay frames/tints, and hit-stop / screen-shake / sound polish across Vectrex and tabletop games.
+- [ ] [#102](https://github.com/gratik/BoardGames/issues/102) **Optional local 2-player duel mode for tabletop versus games** *(high priority)* — add dual-keyboard and split-touch 2P mode to Corner Clash (`#56`), Mist Match (`#57`), and Rink Rivals (`#58`).
+- [ ] [#103](https://github.com/gratik/BoardGames/issues/103) **Retry transient GHCR pushes in CI and document preview rendering env** *(high priority)* — retry `dotnet publish -t:PublishContainer` on transient GHCR errors and document `ASPNETCORE_ENVIRONMENT=Development` for `render-handhelds.mjs`.
+- [ ] [#104](https://github.com/gratik/BoardGames/issues/104) **Printable 3-task usability playtest sheet** — structured guide/checklist doc to support live playtesting (`#49`).
 
 ## Rules left out, to add later
 
@@ -68,15 +73,6 @@ What it needs first: a display that draws bright lines with a glow and a slight 
 
 The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
 
-- [ ] [#70](https://github.com/gratik/BoardGames/issues/70) Armor Attack (1982)
-- [ ] [#71](https://github.com/gratik/BoardGames/issues/71) Berzerk (1982)
-- [ ] [#72](https://github.com/gratik/BoardGames/issues/72) Blitz! (1982)
-- [ ] [#73](https://github.com/gratik/BoardGames/issues/73) Clean Sweep (1982)
-- [ ] [#74](https://github.com/gratik/BoardGames/issues/74) Cosmic Chasm (1982)
-- [ ] [#75](https://github.com/gratik/BoardGames/issues/75) Hyperchase (1982)
-- [ ] [#76](https://github.com/gratik/BoardGames/issues/76) Rip Off (1982)
-- [ ] [#77](https://github.com/gratik/BoardGames/issues/77) Scramble (1982)
-- [ ] [#78](https://github.com/gratik/BoardGames/issues/78) Solar Quest (1982)
 - [ ] [#79](https://github.com/gratik/BoardGames/issues/79) Space Wars (1982)
 - [ ] [#80](https://github.com/gratik/BoardGames/issues/80) Star Trek: The Motion Picture (1982)
 - [ ] [#81](https://github.com/gratik/BoardGames/issues/81) Starhawk (1982)

@@ -1,0 +1,1 @@
+- New: Nine original vector-console games added to the Handhelds & tabletops shelf: Tread Watch, Maze Guard, Iron Yard, Vault Sweeper, Reactor Core, Apex Vector, Fuel Convoy, Canyon Run, and Sun Drift.
