@@ -57,6 +57,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "scripts" => "Ink",
         "sky" => "Sky",
         "micro8" => "M8",
+        "textadv" => "Txt",
         _ => "LCD",
     };
 
@@ -88,6 +89,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "scripts" => "Ancient writing",
         "sky" => "Sky observatory",
         "micro8" => "8-bit museum",
+        "textadv" => "Text adventure",
         _ => "Handheld",
     };
 
@@ -123,6 +125,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "scripts" => "script writing code cuneiform tablet clay morse telegraph braille dots semaphore flags rune futhark ancient",
             "sky" => "sky astronomy observatory orrery planets solar system moon phase lunar equinox tilt meteor shower gravity scale newton",
             "micro8" => "bbc micro acorn oric atmos zx spectrum sinclair atari 800xl commodore c64 breadbin amstrad cpc 464 8-bit computer museum retro",
+            "textadv" => "text adventure interactive fiction parser z-machine pdp-10 cave mystery comedy noir british terminal story lantern hollow brass postbox",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -530,7 +533,18 @@ public static class HandheldCatalog
         "star-courier", "canyon-glider", "lamp-runner", "ore-burrow", "sky-bastion", "chalk-trail",
     };
 
-    /// <summary>All electronic games across all 26 standalone shelves.</summary>
+    /// <summary>Interactive fiction &amp; text adventure archive (Lantern Hollow, Brass Postbox, Abbey of Bells, Orbital Parcel, Glass Bog, Station Signal).</summary>
+    public static IReadOnlyList<Handheld> TextAdv { get; } =
+    [
+        new("lantern-hollow", "Lantern Hollow", "Homage to the pioneering 1976 cave-exploration text adventures: light your lantern, open the sluice, recover the barometer.", "textadv"),
+        new("brass-postbox", "Brass Postbox", "Homage to the golden Cambridge Z-machine era: open the postbox, unlock the trapdoor, gather three seals.", "textadv"),
+        new("abbey-bells", "Abbey of Bells", "Homage to 1982 detective interactive fiction: question witnesses, inspect the ledger, ring the silent bell.", "textadv"),
+        new("orbital-parcel", "Orbital Parcel", "Homage to witty 1984 cosmic comedy text adventures: grab a towel, find tea, stamp the chute.", "textadv"),
+        new("glass-bog", "Glass Bog", "Homage to atmospheric 1982–84 British illustrated text adventures across moor, cairn, and ferry.", "textadv"),
+        new("station-signal", "Station Signal", "Homage to moody 1985–87 noir thriller interactive fiction: restore the fogbound harbour rail signal.", "textadv"),
+    ];
+
+    /// <summary>All electronic games across all 27 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft, .. Scripts, .. Sky, .. Micro8];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft, .. Scripts, .. Sky, .. Micro8, .. TextAdv];
 }

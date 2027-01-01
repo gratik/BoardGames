@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **389 classic board, card, dice, and retro electronic games across 26 standalone shelves** (**46 full-3D Babylon.js WebGL standalone titles + 98 rotatable 3D console/computer models**, including a full 8-Bit Computer History Museum covering the BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, Commodore 64, and Amstrad CPC 464) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [571-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
+A collection of **395 classic board, card, dice, retro arcade, 8-bit museum, and interactive fiction games across 27 standalone shelves** (**46 full-3D Babylon.js WebGL standalone titles + 98 rotatable 3D console/computer models**) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [579-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **389 integrated games in one unified lobby:**
+- **395 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)
@@ -31,6 +31,7 @@ Then open the URL printed in the terminal.
   - **5** Ancient writing & codes (`HandheldCatalog.Scripts`, including rotatable 3D clay cuneiform tablet)
   - **5** Astronomy & sky observatory (`HandheldCatalog.Sky`, including rotatable 3D brass solar system orrery)
   - **6** 8-Bit Computer History Museum flagship originals (`HandheldCatalog.Micro8`, rotatable 3D BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, C64 & Amstrad CPC 464)
+  - **6** Interactive Fiction & Text Adventure homages (`HandheldCatalog.TextAdv`, 1976–1987 eras with original platforms & verb-noun parser)
 - **80s/90s Retro Tech OS shell:** Putty-beige light & graphite-phosphor dark themes, Bento Command Deck, Era Ribbon (`Ancient` → `1990+`), global Command Palette (`Ctrl+K` / `Cmd+K` / `/`), unified `ArcadeCabinet` wrapper (`/?arcade=<id>`), slide-over `#settings-drawer`, and sticky mobile thumb bar.
 - **Photorealistic 3D PBR with automatic fallback:** Zero-download procedural studio HDR environment, tangent-space wood/marble/slate/shell normal & roughness maps, clearcoat, velvet felt sheen, ACES Filmic tone mapping, vignette, FXAA/sharpen, and automatic capability-based fallback (`Automatic`, `Photorealistic 3D`, `Standard 3D`, `Simple 3D (fast)`).
 - **Online multiplayer & sharing:** Rooms with PINs, invite links (`/?room=`), quick match, spectator support, games nights, clocks, PGN/SGF import/export, and printable boards (`/print/{game}`).

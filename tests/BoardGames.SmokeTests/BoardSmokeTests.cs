@@ -326,7 +326,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             return;
         }
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 720 } });
-        // One representative from every single standalone shelf (all 26 shelves, B-536..B-567).
+        // One representative from every single standalone shelf (all 27 shelves, B-572..B-579).
         string[] reps = [
             "flying-lessons", "lantern-deep", "star-sapper", "claw-crane",
             "hangman", "crokinole", "paper-soccer", "chime-memory",
@@ -334,7 +334,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             "reaction-lab", "caesar-crack", "orbit-sling", "duck-pond",
             "compass-rose", "teletype-race", "pixel-mosaic", "flag-match",
             "interval-ear", "analog-read", "tangram-fit", "cuneiform-clay",
-            "orrery-planets", "star-courier",
+            "orrery-planets", "star-courier", "lantern-hollow",
         ];
         foreach (var id in reps)
         {

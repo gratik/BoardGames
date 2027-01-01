@@ -677,3 +677,18 @@ Every title is **100% original open-source code, name, art, and sound** inspired
 - [ ] `B-569` `harbour-dash` — Crane-stacking crate drop puzzle.
 - [ ] `B-570` `green-phosphor` — GT65 monochrome radar submarine hunt.
 - [ ] `B-571` `crate-lift` — Warehouse push-box Sokoban rooms.
+
+---
+
+## 15. Text Adventure & Interactive Fiction History Archive (`B-572`–`B-579`)
+
+Original homage text adventures celebrating every classic era & platform lineage (1976–1986+) with zero copied prose, characters, or trademarks.
+
+- [x] `B-572` Build reusable verb-noun interactive fiction parser engine (`wwwroot/textadv/parser.js`) with auto-map & quick-action chips.
+- [x] `B-573` Build `/textadv/` hub with P31 green / P39 amber / paper CRT toggle + release year & multi-platform history panel.
+- [x] `B-574` Build `lantern-hollow` — homage to 1976 mainframe cave-crawl adventures (PDP-10 / VAX / CP/M / Apple II / C64 / BBC Micro).
+- [x] `B-575` Build `brass-postbox` — homage to 1977–1980 Z-machine subterranean treasury era (Apple II / C64 / Atari 8-bit / DOS / Spectrum).
+- [x] `B-576` Build `abbey-bells` — homage to 1982 mystery & clue-gathering interactive fiction (multi-platform Z-machine).
+- [x] `B-577` Build `orbital-parcel` — homage to 1984 absurd sci-fi comedy parser adventures (C64 / Apple II / Amiga / ST / DOS / Spectrum).
+- [x] `B-578` Build `glass-bog` — homage to 1982–1984 illustrated British 8-bit adventures (Spectrum / BBC / C64 / Oric / CPC).
+- [x] `B-579` Build `station-signal` — homage to 1985–1987 noir atmospheric thriller adventures (Apple II / C64 / CPC / ST / Amiga / DOS).

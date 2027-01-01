@@ -275,7 +275,7 @@
                 </div>
 
                 <details class="shelf-drawer" open="@(_category is not null || _arcadeFilter is not null)">
-                    <summary class="shelf-drawer-summary">Browse all categories &amp; 26 shelves @(_arcadeFilter is not null ? $"· {_arcadeFilter}" : _category is not null ? $"· {GameCategories.Name(_category.Value)}" : "")</summary>
+                    <summary class="shelf-drawer-summary">Browse all categories &amp; 27 shelves @(_arcadeFilter is not null ? $"· {_arcadeFilter}" : _category is not null ? $"· {GameCategories.Name(_category.Value)}" : "")</summary>
                     <div class="lobby-chips" role="group" aria-label="Kinds of game">
                     @foreach (var category in GameCategories.All)
                     {
@@ -389,6 +389,10 @@
                             @onclick='() => ToggleArcadeFilter("micro8")'>
                         8-Bit Museum <span class="lobby-chip-count">@HandheldCatalog.Micro8.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "textadv" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "textadv" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("textadv")'>
+                        Text Adventures <span class="lobby-chip-count">@HandheldCatalog.TextAdv.Count(FitsArcade)</span>
+                    </button>
                     </div>
                 </details>
             </div>
@@ -480,7 +484,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : arcade.Folder == "nav" ? 196 : arcade.Folder == "terminal" ? 34 : arcade.Folder == "studio" ? 280 : arcade.Folder == "atlas" ? 194 : arcade.Folder == "theory" ? 36 : arcade.Folder == "clocks" ? 40 : arcade.Folder == "craft" ? 168 : arcade.Folder == "scripts" ? 16 : arcade.Folder == "sky" ? 236 : arcade.Folder == "micro8" ? 140 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : arcade.Folder == "nav" ? 196 : arcade.Folder == "terminal" ? 34 : arcade.Folder == "studio" ? 280 : arcade.Folder == "atlas" ? 194 : arcade.Folder == "theory" ? 36 : arcade.Folder == "clocks" ? 40 : arcade.Folder == "craft" ? 168 : arcade.Folder == "scripts" ? 16 : arcade.Folder == "sky" ? 236 : arcade.Folder == "micro8" ? 140 : arcade.Folder == "textadv" ? 146 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" width="640" height="400" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

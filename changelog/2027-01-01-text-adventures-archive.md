@@ -1,0 +1,3 @@
+- New: Added the Interactive Fiction & Text Adventure Archive (`/textadv/`) documenting release eras, parser craft, and original platforms (PDP-10, VAX, CP/M, Apple II, C64, ZX Spectrum, BBC Micro, Oric, Atari 800XL, Amstrad CPC, Amiga/ST, MS-DOS).
+- New: Built 6 100% original winnable text adventure homages on a shared verb-noun parser engine with auto-map, quick-action chips, hints, and Green/Amber/Paper CRT themes — Lantern Hollow, Brass Postbox, Abbey of Bells, Orbital Parcel, Glass Bog, and Station Signal.
+- Better: Integrated all 395 games across 27 standalone shelves into search, HelpDialog, Command Palette (`@textadv`), `/sitemap.xml`, `manifest.webmanifest`, and the 27-shelf Playwright zero-nested-scroll smoke check.

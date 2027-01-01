@@ -82,6 +82,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "textadv" => ["Type classic verb-noun commands (NORTH, TAKE LANTERN, EXAMINE BOX, TALK, HINT) or click the quick chips below.", "Toggle Green CRT, Amber CRT, or Paper Desk at the top right for your preferred reading tone."],
             "micro8" => ["Switch between all 6 historic 8-bit microcomputers along the top museum tabs.", "Right-drag or toggle Rotate to inspect the rotatable 3D hardware model; press V to cycle views and R to reset.", "Play each 100% original open-source CRT game with arrow keys / Space or direct touch taps."],
             "scripts" => ["Click choices directly to decode tablets, Morse audio, Braille cells, semaphore flags, or runestones.", "On Cuneiform Tablet, right-drag or toggle Rotate to orbit the 3D clay slab; press V to cycle views."],
             "sky" => ["Click astronomy answer buttons or drag the gravity balance slider to score.", "On Brass Orrery, right-drag or toggle Rotate to orbit the 3D planets; press V to cycle views."],
@@ -187,6 +188,32 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 6 Text Adventure & Interactive Fiction Homages ───────────────
+            Build("lantern-hollow", "1976 Mainframe Cave-Crawl", 1976, "Interactive Fiction Archive", "PDP-10 / VAX / CP/M / Apple II / C64 / BBC Micro",
+                "In 1976, mainframe cave-exploration stories on PDP-10 computers birthed interactive fiction—later ported across CP/M, Apple II, Commodore 64, and BBC Micro. Lantern Hollow is a 100% original homage celebrating that pioneering era.",
+                "Light the oil lantern, unlock the iron sluice gate, retrieve the brass barometer, and return to the ravine.",
+                ["Head north to take the lantern, type LIGHT LANTERN, grab the key east, open the sluice west, and claim the barometer."]),
+            Build("brass-postbox", "1977–80 Z-Machine Treasury", 1977, "Interactive Fiction Archive", "PDP-10 / Apple II / C64 / Atari 800XL / ZX Spectrum / DOS",
+                "Portable Z-machine bytecode allowed rich boxed text adventures to ship identically across tiny 48 KB–64 KB home computers worldwide. Brass Postbox is an original homage featuring three clockwork seals.",
+                "Open the cedar postbox, unlock the cottage cellar trapdoor, and gather Sun, Star, and Gear seals.",
+                ["Type OPEN BOX on the lawn, then explore east (orchard), west+up (loft), and down (cellar)."]),
+            Build("abbey-bells", "1982 Literary Mystery Fiction", 1982, "Interactive Fiction Archive", "Apple II / C64 / Atari 800XL / BBC Micro / Amstrad CPC / DOS",
+                "By 1982, interactive fiction branched into detective mysteries built around witnesses, clues, and deduction chains. Abbey of Bells is an original whodunit homage.",
+                "Read the bell ledger, speak with the watchman, recover the brass pin, and restore the midnight bell.",
+                ["Inspect the library ledger west, talk to the watchman east, take the brass pin, and RING BELL north."]),
+            Build("orbital-parcel", "1984 Sci-Fi Comedy Parser", 1984, "Interactive Fiction Archive", "C64 / Apple II / Amiga / Atari ST / DOS / ZX Spectrum",
+                "Witty mid-1980s sci-fi comedy adventures proved deadpan parser humour and everyday objects could captivate players across 8-bit and 16-bit platforms. Orbital Parcel is an original bureaucratic satire.",
+                "Collect a dry towel, lukewarm tea, and a rubber stamp in triplicate, then feed the pneumatic parcel chute.",
+                ["Grab the towel in your bunk, tea in the galley west, stamp on the bridge north, and USE CHUTE east."]),
+            Build("glass-bog", "1982–84 British Illustrated IF", 1983, "Interactive Fiction Archive", "ZX Spectrum / BBC Micro / C64 / Oric Atmos / Amstrad CPC",
+                "British studios paired crisp vector room scenes above evocative prose on 48 KB–64 KB cassette tapes. Glass Bog is an original moorland crossing homage.",
+                "Find the silver button west, pay the ferryman east, and recover the glass prism on Observatory Isle.",
+                ["Take the silver button at the cairn, PAY FERRYMAN at the jetty, then head north to collect the prism."]),
+            Build("station-signal", "1985–87 Noir Atmospheric IF", 1986, "Interactive Fiction Archive", "Apple II / C64 / Amstrad CPC / Atari ST / Amiga / MS-DOS",
+                "Mid-1980s atmospheric thrillers brought moody sensory prose and midnight stakes to 8-bit and early 16-bit home computers. Station Signal is an original coastal rail mystery.",
+                "Recover the 15-amp glass fuse from the ticket office and light the emerald signal before the mail train arrives.",
+                ["Walk west to take the glass fuse, return east, climb north to the Signal Box, and PULL LEVER."]),
 
             // ── 6 8-Bit Home Microcomputer History Museum (original open-source games) ──
             Build("star-courier", "BBC Micro Model B", 1981, "8-Bit Computer Museum", "Acorn Computers (Cambridge, UK, 1981)",

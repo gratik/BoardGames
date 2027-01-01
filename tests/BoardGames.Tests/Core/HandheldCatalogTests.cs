@@ -19,7 +19,7 @@ public class HandheldCatalogTests
     [Fact]
     public void EveryHandheld_HasItsScriptAndPicture()
     {
-        foreach (var game in HandheldCatalog.All.Concat(HandheldCatalog.Tabletops).Concat(HandheldCatalog.Vectrex).Concat(HandheldCatalog.Electromech).Concat(HandheldCatalog.Logic).Concat(HandheldCatalog.Parlour).Concat(HandheldCatalog.Paper).Concat(HandheldCatalog.Synth).Concat(HandheldCatalog.Classics).Concat(HandheldCatalog.Sports).Concat(HandheldCatalog.Puzzles).Concat(HandheldCatalog.Micro).Concat(HandheldCatalog.Reflex).Concat(HandheldCatalog.Cipher).Concat(HandheldCatalog.Science).Concat(HandheldCatalog.Carnival).Concat(HandheldCatalog.Nav).Concat(HandheldCatalog.Terminal).Concat(HandheldCatalog.Studio).Concat(HandheldCatalog.Atlas).Concat(HandheldCatalog.Theory).Concat(HandheldCatalog.Clocks).Concat(HandheldCatalog.Craft).Concat(HandheldCatalog.Scripts).Concat(HandheldCatalog.Sky).Concat(HandheldCatalog.Micro8))
+        foreach (var game in HandheldCatalog.All.Concat(HandheldCatalog.Tabletops).Concat(HandheldCatalog.Vectrex).Concat(HandheldCatalog.Electromech).Concat(HandheldCatalog.Logic).Concat(HandheldCatalog.Parlour).Concat(HandheldCatalog.Paper).Concat(HandheldCatalog.Synth).Concat(HandheldCatalog.Classics).Concat(HandheldCatalog.Sports).Concat(HandheldCatalog.Puzzles).Concat(HandheldCatalog.Micro).Concat(HandheldCatalog.Reflex).Concat(HandheldCatalog.Cipher).Concat(HandheldCatalog.Science).Concat(HandheldCatalog.Carnival).Concat(HandheldCatalog.Nav).Concat(HandheldCatalog.Terminal).Concat(HandheldCatalog.Studio).Concat(HandheldCatalog.Atlas).Concat(HandheldCatalog.Theory).Concat(HandheldCatalog.Clocks).Concat(HandheldCatalog.Craft).Concat(HandheldCatalog.Scripts).Concat(HandheldCatalog.Sky).Concat(HandheldCatalog.Micro8).Concat(HandheldCatalog.TextAdv))
         {
             string script = File.ReadAllText(Path.Combine(WebRoot(), game.Folder, "games", $"{game.Id}.js"));
             Assert.Contains($"id: '{game.Id}'", script);
@@ -59,6 +59,7 @@ public class HandheldCatalogTests
         Assert.Equal(HandheldCatalog.Scripts.Select(g => g.Id), Listed("scripts"));
         Assert.Equal(HandheldCatalog.Sky.Select(g => g.Id), Listed("sky"));
         Assert.Equal(HandheldCatalog.Micro8.Select(g => g.Id), Listed("micro8"));
+        Assert.Equal(HandheldCatalog.TextAdv.Select(g => g.Id), Listed("textadv"));
     }
 
     [Fact]
@@ -96,6 +97,7 @@ public class HandheldCatalogTests
             .Concat(HandheldCatalog.Scripts)
             .Concat(HandheldCatalog.Sky)
             .Concat(HandheldCatalog.Micro8)
+            .Concat(HandheldCatalog.TextAdv)
             .Select(g => ($"{g.Folder}/{g.Id}", Path: Path.Combine(WebRoot(), g.Picture)))
             .ToList();
         var byHash = previews.GroupBy(x => Hash(x.Path)).ToList();
@@ -106,7 +108,7 @@ public class HandheldCatalogTests
     [Fact]
     public void UnifiedCatalogSearch_AndDuelMetadata_AreAccurate()
     {
-        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count + HandheldCatalog.Electromech.Count + HandheldCatalog.Logic.Count + HandheldCatalog.Parlour.Count + HandheldCatalog.Paper.Count + HandheldCatalog.Synth.Count + HandheldCatalog.Classics.Count + HandheldCatalog.Sports.Count + HandheldCatalog.Puzzles.Count + HandheldCatalog.Micro.Count + HandheldCatalog.Reflex.Count + HandheldCatalog.Cipher.Count + HandheldCatalog.Science.Count + HandheldCatalog.Carnival.Count + HandheldCatalog.Nav.Count + HandheldCatalog.Terminal.Count + HandheldCatalog.Studio.Count + HandheldCatalog.Atlas.Count + HandheldCatalog.Theory.Count + HandheldCatalog.Clocks.Count + HandheldCatalog.Craft.Count + HandheldCatalog.Scripts.Count + HandheldCatalog.Sky.Count + HandheldCatalog.Micro8.Count, HandheldCatalog.Every.Count);
+        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count + HandheldCatalog.Electromech.Count + HandheldCatalog.Logic.Count + HandheldCatalog.Parlour.Count + HandheldCatalog.Paper.Count + HandheldCatalog.Synth.Count + HandheldCatalog.Classics.Count + HandheldCatalog.Sports.Count + HandheldCatalog.Puzzles.Count + HandheldCatalog.Micro.Count + HandheldCatalog.Reflex.Count + HandheldCatalog.Cipher.Count + HandheldCatalog.Science.Count + HandheldCatalog.Carnival.Count + HandheldCatalog.Nav.Count + HandheldCatalog.Terminal.Count + HandheldCatalog.Studio.Count + HandheldCatalog.Atlas.Count + HandheldCatalog.Theory.Count + HandheldCatalog.Clocks.Count + HandheldCatalog.Craft.Count + HandheldCatalog.Scripts.Count + HandheldCatalog.Sky.Count + HandheldCatalog.Micro8.Count + HandheldCatalog.TextAdv.Count, HandheldCatalog.Every.Count);
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "sudoku" && g.Matches("logic"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "crokinole" && g.Matches("parlour"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "slitherlink" && g.Matches("paper"));
@@ -130,6 +132,7 @@ public class HandheldCatalogTests
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "orrery-planets" && g.Matches("orrery"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "chalk-trail" && g.Matches("amstrad"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "sky-bastion" && g.Matches("c64"));
+        Assert.Contains(HandheldCatalog.Every, g => g.Id == "lantern-hollow" && g.Matches("interactive fiction"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "bumper-table" && g.Matches("pinball"));
         Assert.Contains(HandheldCatalog.Every, g => g.Id == "skee-roll" && g.Matches("electromech"));
         var duels = HandheldCatalog.Every.Where(g => g.SupportsTwoPlayers).Select(g => g.Id).OrderBy(x => x).ToArray();
@@ -173,7 +176,7 @@ public class HandheldCatalogTests
         }
         Assert.Equal(46, HandheldCatalog.Full3DIds.Count);
         Assert.Equal(98, HandheldCatalog.Every.Count(h => h.HasShell3D));
-        Assert.Equal(55, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
+        Assert.Equal(61, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
     }
 
     [Fact]
