@@ -27,6 +27,10 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "sports" => "Sport",
         "puzzles" => "Brain",
         "micro" => "8-Bit",
+        "reflex" => "Rfx",
+        "cipher" => "Lab",
+        "science" => "Sci",
+        "carnival" => "Fair",
         _ => "LCD",
     };
 
@@ -44,6 +48,10 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "sports" => "Mini-sport",
         "puzzles" => "Brainteaser",
         "micro" => "8-bit micro",
+        "reflex" => "Reflex & timing",
+        "cipher" => "Maths & cipher",
+        "science" => "Science & nature",
+        "carnival" => "Boardwalk carnival",
         _ => "Handheld",
     };
 
@@ -65,6 +73,10 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "sports" => "sport sports mini golf darts bowling skittles ring toss derby horse race",
             "puzzles" => "brain brainteaser puzzle lights out slide 15 peg solitaire hanoi tower nonogram picross",
             "micro" => "8-bit micro computer crt breakout brick wall snake serpent tetris block drop 2048 pong paddle",
+            "reflex" => "reflex timing reaction f1 lights cyclone stop stack tower pattern recall stroop hue clash",
+            "cipher" => "math maths cipher lab caesar binary bit switch speed sums calculator prime factor roman numeral",
+            "science" => "science nature orbit gravity sling prism laser mirror periodic element chemistry oscilloscope wave constellation star",
+            "carnival" => "carnival boardwalk midway fair duck pond balloon dart high striker shell shuffle coin plate toss",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -307,7 +319,47 @@ public static class HandheldCatalog
         new("paddle-pong", "Twin Paddle", "Deflect the glowing blip past your rival paddle in a pure 1972 CRT tennis showdown.", "micro"),
     ];
 
-    /// <summary>All electronic games across all 12 standalone shelves.</summary>
+    /// <summary>Reflex &amp; timing arcade bench (Reaction Lab, Cyclone Stop, Stack Tower, Pattern Recall, Hue Clash).</summary>
+    public static IReadOnlyList<Handheld> Reflex { get; } =
+    [
+        new("reaction-lab", "Reaction Lab", "Wait for all five red gantry lights to switch green, then slam the trigger in record milliseconds!", "reflex"),
+        new("whirl-stop", "Cyclone Stop", "Stop the spinning amber LED dead-center inside the glowing green jackpot bulb!", "reflex"),
+        new("stack-tower", "Stack Tower", "Drop sliding neon tiers squarely over the previous block — overhangs get sliced off!", "reflex"),
+        new("echo-grid", "Pattern Recall", "Memorize the glowing cyan tiles before they fade, then tap every single one back!", "reflex"),
+        new("color-clash", "Hue Clash", "Tap the button matching the INK colour — ignore what the word says!", "reflex"),
+    ];
+
+    /// <summary>Desk maths &amp; cipher lab (Caesar Crack, Bit Switch, Speed Sums, Factor Grid, Roman Dial).</summary>
+    public static IReadOnlyList<Handheld> Cipher { get; } =
+    [
+        new("caesar-crack", "Caesar Crack", "Dial the brass shift wheel until the scrambled quote clicks into crisp English!", "cipher"),
+        new("binary-flip", "Bit Switch", "Flip eight glowing brass binary switches to match the target decimal or hex byte!", "cipher"),
+        new("number-sprint", "Speed Sums", "Solve crisp mental-math equations straight on a green-phosphor calculator terminal.", "cipher"),
+        new("prime-hunt", "Factor Grid", "Spot and highlight every hidden prime number across the phosphor 4×4 matrix!", "cipher"),
+        new("roman-dial", "Roman Dial", "Decode carved Roman numeral dates from iconic historic milestones!", "cipher"),
+    ];
+
+    /// <summary>Science &amp; nature toybox (Orbit Sling, Prism Ray, Element Quiz, Scope Tuner, Constellation).</summary>
+    public static IReadOnlyList<Handheld> Science { get; } =
+    [
+        new("orbit-sling", "Orbit Sling", "Slingshot a gleaming probe around the golden star to dock at the ringed target planet!", "science"),
+        new("prism-ray", "Prism Ray", "Rotate angled glass mirrors to bounce the phosphor laser straight into the emerald sensor!", "science"),
+        new("periodic-match", "Element Quiz", "Match iconic chemical symbols and atomic numbers across Mendeleev’s glowing card deck!", "science"),
+        new("wave-tune", "Scope Tuner", "Tune Frequency and Amplitude dials until your green trace locks onto the target wave!", "science"),
+        new("star-finder", "Constellation", "Connect numbered stars across the velvet observatory sky to reveal classic constellations!", "science"),
+    ];
+
+    /// <summary>Retro boardwalk carnival booths (Lucky Duck Pond, Balloon Wall, High Striker, Three Shells, Plate Toss).</summary>
+    public static IReadOnlyList<Handheld> Carnival { get; } =
+    [
+        new("duck-pond", "Lucky Duck Pond", "Pluck bobbing rubber ducks from the swirling boardwalk tub to uncover hidden ★ prize tickets!", "carnival"),
+        new("balloon-dart", "Balloon Wall", "Throw sharp midway darts at shimmering balloons across the wooden pegboard wall!", "carnival"),
+        new("high-striker", "High Striker", "Slam the wooden mallet when the surge bar peaks to launch the puck into the brass bell!", "carnival"),
+        new("shell-shuffle", "Three Shells", "Keep your eyes locked on the glowing golden pearl beneath three wooden shells!", "carnival"),
+        new("coin-toss", "Plate Toss", "Pitch shiny silver quarters onto glazed carnival saucers — stick cleanly inside the rim!", "carnival"),
+    ];
+
+    /// <summary>All electronic games across all 16 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival];
 }

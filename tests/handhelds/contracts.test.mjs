@@ -7,6 +7,18 @@ import { GAMES as TABLETOPS } from '../../src/BoardGames.App/wwwroot/tabletops/g
 import { tabletopShellFor } from '../../src/BoardGames.App/wwwroot/tabletops/shells.js';
 import { GAMES as VECTREX } from '../../src/BoardGames.App/wwwroot/vectrex/games.js';
 import { GAMES as ELECTROMECH } from '../../src/BoardGames.App/wwwroot/electromech/games.js';
+import { GAMES as LOGIC } from '../../src/BoardGames.App/wwwroot/logic/games.js';
+import { GAMES as PARLOUR } from '../../src/BoardGames.App/wwwroot/parlour/games.js';
+import { GAMES as PAPER } from '../../src/BoardGames.App/wwwroot/paper/games.js';
+import { GAMES as SYNTH } from '../../src/BoardGames.App/wwwroot/synth/games.js';
+import { GAMES as CLASSICS } from '../../src/BoardGames.App/wwwroot/classics/games.js';
+import { GAMES as SPORTS } from '../../src/BoardGames.App/wwwroot/sports/games.js';
+import { GAMES as PUZZLES } from '../../src/BoardGames.App/wwwroot/puzzles/games.js';
+import { GAMES as MICRO } from '../../src/BoardGames.App/wwwroot/micro/games.js';
+import { GAMES as REFLEX } from '../../src/BoardGames.App/wwwroot/reflex/games.js';
+import { GAMES as CIPHER } from '../../src/BoardGames.App/wwwroot/cipher/games.js';
+import { GAMES as SCIENCE } from '../../src/BoardGames.App/wwwroot/science/games.js';
+import { GAMES as CARNIVAL } from '../../src/BoardGames.App/wwwroot/carnival/games.js';
 
 const CMD_ARITY = {
     M: 2, L: 2, T: 2,
@@ -143,5 +155,38 @@ test('electromech cabinets satisfy metadata contracts', () => {
         assert.equal(typeof inst.draw, 'function', `${g.id}: missing draw()`);
         assert.equal(typeof inst.hold, 'function', `${g.id}: missing hold()`);
         assert.equal(typeof inst.press, 'function', `${g.id}: missing press()`);
+    }
+});
+
+test('all 12 newer standalone shelves satisfy metadata and uniqueness contracts', () => {
+    const shelves = {
+        logic: LOGIC,
+        parlour: PARLOUR,
+        paper: PAPER,
+        synth: SYNTH,
+        classics: CLASSICS,
+        sports: SPORTS,
+        puzzles: PUZZLES,
+        micro: MICRO,
+        reflex: REFLEX,
+        cipher: CIPHER,
+        science: SCIENCE,
+        carnival: CARNIVAL,
+    };
+    const globalIds = new Set([...HANDHELDS, ...TABLETOPS, ...VECTREX, ...ELECTROMECH].map((g) => g.id));
+    for (const [label, games] of Object.entries(shelves)) {
+        assert.ok(games.length >= 5, `${label}: expected at least 5 games`);
+        assertUniqueIds(games, label);
+        for (const g of games) {
+            assert.ok(!globalIds.has(g.id), `Global duplicate id "${g.id}" in ${label}`);
+            globalIds.add(g.id);
+            assert.ok(g.id && g.name && g.tagline && g.controls && g.about, `${label}/${g.id}: missing metadata`);
+            assert.ok(g.games?.a && g.games?.b, `${label}/${g.id}: missing games.a / games.b`);
+            assert.ok(Array.isArray(g.how) && g.how.length > 0, `${label}/${g.id}: missing how[]`);
+            assert.equal(typeof g.create, 'function', `${label}/${g.id}: missing create()`);
+            const inst = g.create({ mode: 'a' });
+            assert.ok(inst && typeof inst === 'object', `${label}/${g.id}: create() must return state`);
+            if (typeof inst.stop === 'function') inst.stop();
+        }
     }
 });

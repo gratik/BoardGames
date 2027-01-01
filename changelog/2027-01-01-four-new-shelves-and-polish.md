@@ -1,0 +1,6 @@
+- New: **Reflex & Timing Arcade** shelf (`/reflex/`): Reaction Lab, Cyclone Stop, Stack Tower, Pattern Recall, and Hue Clash.
+- New: **Desk Maths & Cipher Lab** shelf (`/cipher/`): Caesar Crack, Bit Switch, Speed Sums, Factor Grid, and Roman Dial.
+- New: **Science & Nature Toybox** shelf (`/science/`): Orbit Sling, Prism Ray, Element Quiz, Scope Tuner, and Constellation.
+- New: **Retro Boardwalk Carnival** shelf (`/carnival/`): Lucky Duck Pond, Balloon Wall, High Striker, Three Shells, and Plate Toss.
+- New: Quick `@shelf` prefix filter in the `Ctrl+K` Command Palette (for example `@carnival` or `@3d`/`@sport`) plus Schema.org JSON-LD metadata and updated 338-game manifest/SEO counts.
+- Better: Added `prefers-reduced-motion` accessibility guards across all 13 remaining standalone shelf CSS files and expanded `tests/handhelds/contracts.test.mjs` to validate all 16 standalone shelves.

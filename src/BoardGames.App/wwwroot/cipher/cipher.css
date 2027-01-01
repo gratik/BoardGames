@@ -1,0 +1,69 @@
+/* 1970s HP/Altair brass-toggle & phosphor-green calculator cipher lab. */
+:root {
+    --ci-bg: #13211a;
+    --ci-screen: #09120d;
+    --ci-green: #4ade80;
+    --ci-amber: #fbbf24;
+}
+
+body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1d3528 0%, #09110d 75%);
+    color: #e5e7eb; font-family: var(--font, system-ui, sans-serif);
+}
+
+.ci-panel {
+    width: min(100%, 600px); margin: 0 auto; padding: 1rem; border-radius: 16px;
+    border: 2px solid #4a785d; background: linear-gradient(180deg, #1b3025 0%, #0f1c15 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(187, 247, 208, 0.2);
+}
+
+.ci-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.ci-head h1 { margin: 0; font: 800 1.32rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ci-amber); }
+.ci-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ci-pill {
+    padding: 0.22rem 0.55rem; border-radius: 6px; border: 1px solid #355c46; background: #09120d;
+    color: var(--ci-green); font: 700 0.74rem ui-monospace, monospace;
+}
+
+.ci-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.ci-btn {
+    border: 1px solid #4a785d; border-radius: 8px; padding: 0.36rem 0.8rem;
+    background: #172b20; color: #dcfce7; font: 700 0.76rem ui-monospace, monospace; cursor: pointer;
+}
+.ci-btn:hover { background: #224030; }
+.ci-btn[aria-pressed="true"], .ci-btn.primary { background: var(--ci-green); color: #09120d; border-color: #bbf7d0; }
+
+.ci-stage {
+    padding: 1rem; border-radius: 12px; border: 2px solid #070d0a; background: var(--ci-screen);
+    min-height: 260px; display: grid; place-items: center; gap: 0.8rem;
+}
+.ci-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, monospace; color: var(--ci-amber);
+}
+.ci-display {
+    font: 800 1.45rem ui-monospace, monospace; color: var(--ci-green); letter-spacing: 0.08em; text-align: center;
+}
+.ci-sub { font: 700 0.9rem ui-monospace, monospace; color: #9ca3af; text-align: center; }
+.ci-row { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; }
+.ci-bit {
+    width: 48px; height: 68px; border-radius: 8px; border: 2px solid #d9ad4f;
+    background: #232018; color: #fde68a; font: 800 1.15rem ui-monospace, monospace; cursor: pointer;
+}
+.ci-bit.is-on { background: var(--ci-amber); color: #1c1204; box-shadow: 0 0 18px rgba(251,191,36,0.55); }
+.ci-input {
+    padding: 0.45rem 0.7rem; border-radius: 8px; border: 2px solid var(--ci-green); background: #0d1d14;
+    color: var(--ci-green); font: 800 1.1rem ui-monospace, monospace; width: 170px; text-align: center;
+}
+.ci-grid { display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; }
+.ci-num {
+    height: 52px; border-radius: 8px; border: 2px solid #355c46; background: #14281d;
+    color: #dcfce7; font: 800 1.1rem ui-monospace, monospace; cursor: pointer;
+}
+.ci-num.is-prime { background: #15803d; border-color: #86efac; }
+.ci-num.is-bad { background: #991b1b; border-color: #fecaca; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ci-panel * { transition: none !important; animation: none !important; }
+}

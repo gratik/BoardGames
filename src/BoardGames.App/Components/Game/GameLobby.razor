@@ -146,6 +146,22 @@
                                 @onclick='() => JumpArcade("micro")'>
                             <b>8BT</b><span>@HandheldCatalog.Micro.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-reflex @(_arcadeFilter == "reflex" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("reflex")'>
+                            <b>RFX</b><span>@HandheldCatalog.Reflex.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-cipher @(_arcadeFilter == "cipher" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("cipher")'>
+                            <b>LAB</b><span>@HandheldCatalog.Cipher.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-science @(_arcadeFilter == "science" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("science")'>
+                            <b>SCI</b><span>@HandheldCatalog.Science.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-carnival @(_arcadeFilter == "carnival" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("carnival")'>
+                            <b>FAIR</b><span>@HandheldCatalog.Carnival.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -350,6 +366,22 @@
                             @onclick='() => ToggleArcadeFilter("micro")'>
                         8-bit micro <span class="lobby-chip-count">@HandheldCatalog.Micro.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "reflex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "reflex" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("reflex")'>
+                        Reflex <span class="lobby-chip-count">@HandheldCatalog.Reflex.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "cipher" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "cipher" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("cipher")'>
+                        Maths &amp; cipher <span class="lobby-chip-count">@HandheldCatalog.Cipher.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "science" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "science" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("science")'>
+                        Science <span class="lobby-chip-count">@HandheldCatalog.Science.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "carnival" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "carnival" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("carnival")'>
+                        Carnival <span class="lobby-chip-count">@HandheldCatalog.Carnival.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -440,7 +472,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

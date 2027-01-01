@@ -16,8 +16,7 @@ public sealed record ArcadeGuide(
 
 /// <summary>
 /// Single source of truth for manuals, historical release dates, origin notes, and interactive
-/// tutorials across all 102 electronic arcade games (LCD handhelds, VFD tabletops, Vectrex vector
-/// console titles, and electromechanical coin-op cabinets).
+/// tutorials across all 162 standalone electronic games across 16 shelves.
 /// </summary>
 public static class ArcadeGuideCatalog
 {
@@ -83,6 +82,10 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "carnival" => ["Click ducks, balloons, shells, saucers, or press Space to swing the High Striker mallet.", "Switch Mode A / Mode B for tougher currents, wind sway, or faster shuffles."],
+            "science" => ["Adjust bench sliders, flip mirrors, click stars, or answer periodic cards directly.", "Switch Mode A / Mode B for stronger gravity wells, harder benches, or full decks."],
+            "cipher" => ["Use the on-screen dials, toggle switches, number grid, or keyboard input to solve each lab puzzle.", "Switch Mode A / Mode B for harder number sets, hex bytes, or longer challenges."],
+            "reflex" => ["Tap, click, or press Space to react, stop the ring, drop blocks, or pick matching tiles.", "Switch Mode A / Mode B for faster speeds or extended rounds."],
             "micro" => ["Use arrow keys, WASD, or the beige keyboard pad below the CRT.", "Press Space / ACT to rotate or trigger action; Reset / Run restarts instantly."],
             "puzzles" => ["Click tiles, pegs, or towers directly to solve each classic spatial puzzle.", "Use Hint when available to reveal one correct next move.", "Switch Mode A / Mode B for Quick vs Classic boards."],
             "sports" => ["Drag back and release to putt, bowl, or toss rings — or click/Space directly for darts and derby sprints.", "Switch Mode A / Mode B for alternate rounds, lengths, or tracks."],
@@ -174,6 +177,94 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Retro Boardwalk Carnival ───────────────────────────────────
+            Build("duck-pond", "Carnival Duck Pond", 1920, "Boardwalk Carnival", "American & European Travelling Fairs",
+                "A timeless mainstay of seaside amusement piers and travelling carnivals since the early 1900s, circular duck ponds invite players to pluck weighted rubber ducks from swirling troughs to reveal hidden star prizes.",
+                "Pluck five swirling rubber ducks to uncover the highest ticket prizes before picks run out.",
+                ["Click floating rubber ducks as they circle the tub."]),
+            Build("balloon-dart", "Balloon Dart Midway", 1925, "Boardwalk Carnival", "Classic Boardwalk Booth Tradition",
+                "Bright rows of inflated balloons pinned to striped midway pegboards became synonymous with summer fairs—rewarding steady aim and bonus gold targets.",
+                "Pop as many balloons as possible across the pegboard using 10 carnival darts.",
+                ["Click directly on balloons to throw midway darts."]),
+            Build("high-striker", "High Striker", 1890, "Boardwalk Carnival", "19th-Century Midway Strength Testers",
+                "Towering wooden strength-test columns topped by a brass bell drew roaring crowds at late-1800s world’s fairs and boardwalks whenever a clean lever slam sent the puck ringing aloft.",
+                "Swing the mallet when the surge meter peaks above 92% to ring the top brass bell.",
+                ["Click the tower or press Space when the crimson meter peaks."]),
+            Build("shell-shuffle", "Shell Game (Thimblerig)", 1790, "Boardwalk Carnival", "Historic Parlour & Midway Sleight",
+                "Descending from eighteenth-century thimblerig cups and walnut shells, this fair digital edition challenges keen tracking rather than sleight of hand.",
+                "Track the golden pearl beneath three shuffled walnut shells across five fair rounds.",
+                ["Click Shuffle Shells, then click the shell hiding the pearl."]),
+            Build("coin-toss", "Dime Pitch / Plate Toss", 1930, "Boardwalk Carnival", "Vintage Seaside Dime-Pitch Booths",
+                "Countertops lined with colourful glazed saucers turned pocket change into an irresistible test of bounce control at 1930s boardwalk booths.",
+                "Pitch six silver quarters cleanly onto floating ceramic saucers, aiming for the gold 250 saucer.",
+                ["Click directly over any saucer to toss a silver quarter."]),
+
+            // ── 5 Science & Nature Toybox ────────────────────────────────────
+            Build("orbit-sling", "Newtonian Gravity Toy", 1687, "Science & Nature Toybox", "Isaac Newton · Orbital Mechanics",
+                "Rooted in Newton’s 1687 law of universal gravitation, gravity-assist slingshots bend spacecraft trajectories around massive bodies—used by NASA’s Voyager probes to tour the outer solar system.",
+                "Tune launch angle and velocity to curve your probe around the golden star into the ringed target planet.",
+                ["Adjust Angle and Power sliders, then click Launch Probe or press Space."]),
+            Build("prism-ray", "Optical Laser Bench", 1993, "Science & Nature Toybox", "Classic Classroom Optics & Laser Mazes",
+                "Inspired by velvet-lined classroom optics benches and laser-mirror puzzles, Prism Ray distills the 45-degree law of reflection into quick tile orientation challenges.",
+                "Flip angled glass mirrors (/ and \\) so the beam bounces from emitter ▶ into detector ◎.",
+                ["Click mirror tiles on the 5×5 bench to toggle / and \\ orientation."]),
+            Build("periodic-match", "Periodic Table of Elements", 1869, "Science & Nature Toybox", "Dmitri Mendeleev (1869)",
+                "Published in 1869 by Russian chemist Dmitri Mendeleev, the periodic table organized known elements by atomic mass and chemical family, predicting undiscovered elements with uncanny accuracy.",
+                "Identify iconic chemical elements from their atomic number, symbol, and periodic family.",
+                ["Click one of the four element name buttons below the card."]),
+            Build("wave-tune", "Cathode-Ray Oscilloscope", 1931, "Science & Nature Toybox", "Early Electronics Lab Instrumentation",
+                "Becoming indispensable on 1930s radio and audio benches, cathode-ray oscilloscopes rendered invisible alternating voltages as luminous green phosphor sine waves.",
+                "Tune frequency and amplitude sliders until your green sine trace overlaps the amber target wave.",
+                ["Adjust Freq & Amp sliders, then click Lock Trace or press Space."]),
+            Build("star-finder", "Planisphere Star Map", 1624, "Science & Nature Toybox", "Observatory Star Atlas Tradition",
+                "Planispheres and celestial atlases have guided navigators and backyard stargazers for centuries by tracing bright asterisms such as the Big Dipper, Cassiopeia, and Lyra across the night sky.",
+                "Connect glowing numbered stars in exact sequence to trace all three classic constellations.",
+                ["Click each highlighted star in order (1 → 2 → 3 …)."]),
+
+            // ── 5 Desk Maths & Cipher Lab ────────────────────────────────────
+            Build("caesar-crack", "Caesar Cipher", 58, "Maths & Cipher Lab", "Roman Military Correspondence (c. 58 BCE)",
+                "Used by Julius Caesar to protect field dispatches across Gaul, the fixed-shift substitution cipher remains the classic gateway into cryptography and modular alphabet arithmetic.",
+                "Dial the brass shift wheel until the scrambled quote decrypts into readable English.",
+                ["Click −1 / +1 to rotate the alphabet shift wheel, then click Unlock."], yearLabel: "58 BCE"),
+            Build("binary-flip", "Altair 8800 Front Panel", 1975, "Maths & Cipher Lab", "MITS (Albuquerque, 1975)",
+                "Before keyboards became universal on personal computers, hobbyists toggled raw 8-bit binary instructions straight into memory using gleaming front-panel switches on machines like the 1975 Altair 8800.",
+                "Flip the eight weighted bit switches (128 down to 1) to match each decimal or hex target byte.",
+                ["Click any brass toggle switch to flip its bit between 0 and 1."]),
+            Build("number-sprint", "Pocket Math Quizzer", 1977, "Maths & Cipher Lab", "Texas Instruments / Casio Educational Era",
+                "Late-1970s LED educational calculators turned mental arithmetic into quick, high-tempo pocket drills with instant feedback and streak scoring.",
+                "Solve 10 glowing arithmetic equations in a row across Add/Sub or Mult/Div.",
+                ["Type your numeric answer and press Enter or click Check."]),
+            Build("prime-hunt", "Sieve of Eratosthenes", -240, "Maths & Cipher Lab", "Eratosthenes of Cyrene (c. 240 BCE)",
+                "Devised at the Library of Alexandria around 240 BCE, Eratosthenes’ systematic sieve identifies prime numbers by ruling out multiples—a foundational concept powering modern encryption.",
+                "Spot and click every hidden prime number in the phosphor 4×4 matrix without triggering composites.",
+                ["Click tiles that are divisible only by 1 and themselves."], yearLabel: "240 BCE"),
+            Build("roman-dial", "Roman Numerals", -100, "Maths & Cipher Lab", "Ancient Roman Epigraphy",
+                "Carved onto marble arches, sundials, and clock faces for over two millennia, Roman numerals encode values additively and subtractively using I, V, X, L, C, D, and M.",
+                "Translate famous carved historic years from Roman numerals into 4-digit Arabic years.",
+                ["Type the 4-digit year (for example, 1984) and press Enter or Decode."], yearLabel: "c. 100 BCE"),
+
+            // ── 5 Reflex & Timing Arcade ─────────────────────────────────────
+            Build("reaction-lab", "F1 Starting Lights", 1995, "Reflex & Timing Arcade", "Motorsport Gantry Timing Systems",
+                "Synchronized five-red-light starting gantries turned milliseconds off the line into one of motorsport’s purest tests of anticipation, discipline, and nerve.",
+                "Wait for all five red gantry lights to flip green, then trigger immediately without false-starting.",
+                ["Click LAUNCH HEAT, wait for GREEN, then click or press Space."]),
+            Build("whirl-stop", "Cyclone", 1988, "Reflex & Timing Arcade", "Boardwalk Redemption Arcade Lineage",
+                "Circular LED light-chaser cabinets became an instant arcade midway magnet in the late 1980s, daring players to freeze a racing bulb squarely inside the lone jackpot target.",
+                "Stop the spinning amber LED inside the glowing green jackpot bulb at 12 o’clock.",
+                ["Click the canvas or press Space when the amber light crosses the top bulb."]),
+            Build("stack-tower", "Stacker", 1991, "Reflex & Timing Arcade", "Precision Redemption Arcade Lineage",
+                "Inspired by 1990s sliding-block redemption cabinets, Stacker compresses tension with every floor: misaligned overhangs slice right off, shrinking your target slab higher up.",
+                "Drop each gliding neon slab cleanly on top of the previous tier to climb as high as possible.",
+                ["Click the canvas or press Space to lock each moving block in place."]),
+            Build("echo-grid", "Memory Matrix", 1990, "Reflex & Timing Arcade", "Cognitive Visual Span Trainers",
+                "Used in brain-training consoles and cognitive research labs alike, brief flashing tile matrices test working spatial memory as each cleared level adds an extra lit square.",
+                "Memorize the flashing cyan pattern before hiding it, then click every tile that lit up.",
+                ["Click Hide & Recall (or click a tile directly) to enter your pattern from memory."]),
+            Build("color-clash", "Stroop Color Test", 1935, "Reflex & Timing Arcade", "John Ridley Stroop (1935)",
+                "Published in 1935 by psychologist John Ridley Stroop, the interference effect proves how strongly reading habits clash with visual colour naming under pressure.",
+                "Tap the button matching the INK colour printed on screen—never the word it spells!",
+                ["Click the button whose label matches the glowing text colour."]),
 
             // ── 5 8-Bit Micro Classics ───────────────────────────────────────
             Build("brick-wall", "Breakout", 1976, "8-Bit Micro Classics", "Atari / Classic Brick-Breaker Lineage",

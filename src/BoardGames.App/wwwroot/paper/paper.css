@@ -139,3 +139,7 @@ body {
 .cc-cell.is-bank { background: #fef3c7; border-color: #b45309; }
 .notes { color: #f5edd9; }
 .notes h2 { color: #ffe9a8; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

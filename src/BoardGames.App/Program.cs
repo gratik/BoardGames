@@ -144,6 +144,10 @@ app.MapGet("/sitemap.xml", (HttpContext ctx) =>
     Add("/sports/");
     Add("/puzzles/");
     Add("/micro/");
+    Add("/reflex/");
+    Add("/cipher/");
+    Add("/science/");
+    Add("/carnival/");
     foreach (var g in GameCatalog.All) Add($"/print/{g.Type}");
     sb.AppendLine("</urlset>");
     return Results.Content(sb.ToString(), "application/xml; charset=utf-8");

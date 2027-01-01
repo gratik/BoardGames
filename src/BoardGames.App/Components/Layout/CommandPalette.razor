@@ -10,7 +10,7 @@
             <div class="cmd-head">
                 <span class="cmd-prompt" aria-hidden="true">&gt;_</span>
                 <input id="cmd-palette-input" class="cmd-input" type="search" autocomplete="off"
-                       placeholder="Jump to any of @(GameCatalog.All.Count + HandheldCatalog.Every.Count) games or actions…"
+                       placeholder="Jump to any of @(GameCatalog.All.Count + HandheldCatalog.Every.Count) games or type @@shelf…"
                        @bind="_query" @bind:event="oninput" />
                 <span class="cmd-count" aria-live="polite">@totalMatches found</span>
                 <button type="button" class="cmd-esc" @onclick="Close" aria-label="Close launcher">ESC</button>
@@ -38,6 +38,7 @@
             <div class="cmd-foot">
                 <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
                 <span><kbd>Enter</kbd> Launch</span>
+                <span><kbd>@@shelf</kbd> Filter shelf</span>
                 <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> Anytime</span>
             </div>
         </div>
@@ -102,11 +103,20 @@
 
     private List<CmdItem> Filtered(out int totalMatches)
     {
-        var q = _query.Trim();
+        var raw = _query.Trim();
+        string? shelfFilter = null;
+        var q = raw;
+        if (raw.StartsWith('@'))
+        {
+            var sp = raw.IndexOf(' ');
+            shelfFilter = (sp < 0 ? raw[1..] : raw[1..sp]).Trim().ToLowerInvariant();
+            q = sp < 0 ? "" : raw[(sp + 1)..].Trim();
+        }
         var results = new List<CmdItem>();
 
         void AddAction(string title, string meta, string keywords, string action)
         {
+            if (shelfFilter is not null) return;
             int s = MatchScore(q, title, meta, keywords);
             if (s >= 0) results.Add(new("act", "CMD", title, meta, s + (string.IsNullOrEmpty(q) ? 5 : 0), Action: action));
         }
@@ -120,7 +130,7 @@
         }
         AddAction("Daily Puzzle", "Today's challenge", "daily puzzle today", "daily");
         AddAction("Surprise Me (Random Game)", "Board or arcade", "random surprise spin", "random");
-        AddAction("Show All Games", "Unified 278-game lobby", "lobby deck home all", "lobby");
+        AddAction("Show All Games", $"Unified {GameCatalog.All.Count + HandheldCatalog.Every.Count}-game lobby", "lobby deck home all", "lobby");
         AddAction("Browse Handhelds (LCD)", "43 pocket LCD classics", "handhelds lcd game watch", "shelf:handhelds");
         AddAction("Browse Tabletops (VFD)", "21 glowing VFD cabinets", "tabletops vfd arcade", "shelf:tabletops");
         AddAction("Browse Vectrex (CRT)", "28 vector console games", "vectrex crt vector", "shelf:vectrex");
@@ -133,6 +143,10 @@
         AddAction("Browse Mini-Sports", "5 pub & boardwalk sports: Table Golf, Pub Darts, Diner Skittles, Ring Toss, Derby Hooves", "sport mini golf darts bowling skittles ring toss derby horse race", "shelf:sports");
         AddAction("Browse Brainteasers", "5 spatial puzzles: Lights Out, Slide 15, Peg Solitaire, Tower of Hanoi, Nonogram", "brain brainteaser puzzle lights out slide 15 peg solitaire hanoi tower nonogram picross", "shelf:puzzles");
         AddAction("Browse 8-Bit Micro", "5 CRT classics: Brick Wall, Serpent Grid, Block Drop, Doubles 2048, Twin Paddle", "8-bit micro crt breakout brick wall snake serpent block drop 2048 pong paddle", "shelf:micro");
+        AddAction("Browse Reflex & Timing", "5 arcade trainers: Reaction Lab, Cyclone Stop, Stack Tower, Pattern Recall, Hue Clash", "reflex timing reaction f1 cyclone stack tower pattern recall stroop hue clash", "shelf:reflex");
+        AddAction("Browse Maths & Cipher Lab", "5 lab puzzles: Caesar Crack, Bit Switch, Speed Sums, Factor Grid, Roman Dial", "math maths cipher lab caesar binary bit switch speed sums prime factor roman numeral", "shelf:cipher");
+        AddAction("Browse Science & Nature", "5 toybox labs: Orbit Sling, Prism Ray, Element Quiz, Scope Tuner, Constellation", "science nature orbit gravity prism laser element periodic oscilloscope wave constellation star", "shelf:science");
+        AddAction("Browse Boardwalk Carnival", "5 midway booths: Lucky Duck Pond, Balloon Wall, High Striker, Three Shells, Plate Toss", "carnival boardwalk midway duck pond balloon dart high striker shell shuffle coin plate toss", "shelf:carnival");
         AddAction("World Map", "196 countries", "world map atlas geography", "map");
         AddAction("Historical Timeline", "3000 BCE → Today", "timeline history era", "timeline");
         AddAction("CvC TV", "Watch computers play", "cvc tv watch ai", "tv");
@@ -143,18 +157,22 @@
         AddAction("Graphics: Standard 3D", "Balanced speed & visuals", "graphics quality standard balanced", "quality:standard");
         AddAction("Graphics: Simple 3D (fast)", "Low-power fallback", "graphics quality simple fast fallback", "quality:simple");
 
-        foreach (var g in GameCatalog.All)
+        if (shelfFilter is null || "board".StartsWith(shelfFilter, StringComparison.Ordinal) || "brd".StartsWith(shelfFilter, StringComparison.Ordinal) || "crd".StartsWith(shelfFilter, StringComparison.Ordinal))
         {
-            var catName = GameCategories.Name(GameCategories.For(g.Type));
-            int s = MatchScore(q, g.Name, catName, $"{g.Tagline} board");
-            if (s >= 0)
+            foreach (var g in GameCatalog.All)
             {
-                string badge = GameCategories.For(g.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
-                results.Add(new(badge.ToLowerInvariant(), badge, g.Name, catName, s, Board: g.Type));
+                var catName = GameCategories.Name(GameCategories.For(g.Type));
+                int s = MatchScore(q, g.Name, catName, $"{g.Tagline} board");
+                if (s >= 0)
+                {
+                    string badge = GameCategories.For(g.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
+                    results.Add(new(badge.ToLowerInvariant(), badge, g.Name, catName, s, Board: g.Type));
+                }
             }
         }
         foreach (var h in HandheldCatalog.Every)
         {
+            if (shelfFilter is not null && !h.Folder.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase) && !h.BadgeLabel.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase)) continue;
             string players = h.SupportsTwoPlayers ? "1–2P" : "Solo";
             int s = MatchScore(q, h.Name, $"{h.KindLabel} · {players}", $"{h.BadgeLabel} {h.Folder} arcade {h.Tagline}");
             if (s >= 0)

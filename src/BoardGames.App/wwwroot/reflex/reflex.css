@@ -1,0 +1,77 @@
+/* Dark stopwatch/oscilloscope arcade reflex console with glowing amber & crimson LEDs. */
+:root {
+    --rx-bg: #18141c;
+    --rx-panel: #0f0d12;
+    --rx-amber: #fbbf24;
+    --rx-red: #ef4444;
+    --rx-green: #22c55e;
+    --rx-cyan: #22d3ee;
+}
+
+body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #2d2236 0%, #0d0b10 75%);
+    color: #f3f4f6; font-family: var(--font, system-ui, sans-serif);
+}
+
+.rx-deck {
+    width: min(100%, 580px); margin: 0 auto; padding: 1rem; border-radius: 18px;
+    border: 2px solid #524360; background: linear-gradient(180deg, #241d2b 0%, #15111a 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.rx-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.rx-head h1 { margin: 0; font: 800 1.35rem ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--rx-amber); }
+.rx-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.rx-pill {
+    padding: 0.22rem 0.55rem; border-radius: 6px; border: 1px solid #4c3d59; background: #0d0b10;
+    color: var(--rx-cyan); font: 700 0.74rem ui-monospace, monospace;
+}
+
+.rx-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.rx-btn {
+    border: 1px solid #6b587d; border-radius: 8px; padding: 0.36rem 0.8rem;
+    background: #271f2f; color: #f3f4f6; font: 700 0.76rem ui-monospace, monospace; cursor: pointer;
+}
+.rx-btn:hover { background: #362b42; }
+.rx-btn[aria-pressed="true"], .rx-btn.primary { background: var(--rx-amber); color: #1a1204; border-color: #fde68a; }
+
+.rx-stage {
+    padding: 0.9rem; border-radius: 12px; border: 2px solid #09070b; background: var(--rx-panel);
+    min-height: 290px; display: grid; place-items: center;
+}
+.rx-stage canvas { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.rx-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, monospace; color: var(--rx-amber);
+}
+
+/* Reaction Lab gantry */
+.rl-wrap { width: 100%; display: grid; gap: 1rem; place-items: center; }
+.rl-gantry { display: flex; gap: 0.65rem; padding: 0.85rem 1.2rem; border-radius: 14px; background: #1c1a22; border: 2px solid #3f384a; }
+.rl-lamp { width: 42px; height: 42px; border-radius: 999px; background: #2c1414; border: 2px solid #522929; }
+.rl-lamp.is-red { background: #ef4444; box-shadow: 0 0 22px #ef4444; }
+.rl-lamp.is-go { background: #22c55e; box-shadow: 0 0 22px #22c55e; }
+.rl-pad {
+    width: min(100%, 340px); padding: 1.1rem; border-radius: 12px; border: 2px solid var(--rx-cyan);
+    background: #0a2a33; color: #ecfeff; font: 800 1.15rem ui-monospace, monospace; cursor: pointer;
+}
+
+/* Echo Grid memory matrix */
+.eg-grid { display: grid; gap: 8px; }
+.eg-cell { width: 54px; height: 54px; border-radius: 10px; border: 2px solid #3f384a; background: #1c1824; cursor: pointer; }
+.eg-cell.is-flash { background: var(--rx-cyan); border-color: #cffafe; box-shadow: 0 0 20px rgba(34,211,238,0.7); }
+.eg-cell.is-ok { background: var(--rx-green); border-color: #bbf7d0; }
+.eg-cell.is-bad { background: var(--rx-red); border-color: #fecaca; }
+
+/* Hue Clash */
+.hc-wrap { width: 100%; display: grid; gap: 1rem; place-items: center; text-align: center; }
+.hc-word { font: 900 2.6rem Georgia, serif; letter-spacing: 0.08em; padding: 0.4rem 1.2rem; border-radius: 12px; background: #1a1721; }
+.hc-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.hc-btn { padding: 0.65rem 1.2rem; border-radius: 10px; border: 2px solid rgba(255,255,255,0.28); font: 800 0.92rem ui-monospace, monospace; color: #fff; cursor: pointer; }
+.hc-bar { width: min(100%, 320px); height: 10px; border-radius: 999px; background: #262130; overflow: hidden; }
+.hc-fill { height: 100%; background: var(--rx-amber); transition: width 80ms linear; }
+
+@media (prefers-reduced-motion: reduce) {
+    .rx-deck *, .hc-fill { transition: none !important; animation: none !important; }
+}

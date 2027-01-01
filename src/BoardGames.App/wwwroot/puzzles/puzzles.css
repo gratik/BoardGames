@@ -92,3 +92,7 @@ body {
 .ng-clue { font: 800 0.74rem ui-monospace, monospace; color: #fde68a; display: grid; place-items: center; min-width: 34px; }
 .ng-cell { width: 42px; height: 42px; border-radius: 6px; border: 1.5px solid #475569; background: #1e293b; cursor: pointer; }
 .ng-cell.is-fill { background: #38bdf8; border-color: #e0f2fe; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

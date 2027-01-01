@@ -47,3 +47,7 @@ body {
     text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
     font: 700 0.86rem ui-monospace, monospace; color: #ffe9a8;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

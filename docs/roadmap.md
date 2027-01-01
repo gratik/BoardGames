@@ -102,3 +102,6 @@ All 5 Mini-Sports (`#205`–`#209`) are **complete** and recorded in [completed.
 
 ### World Classics & Abstracts *(new standalone shelf: `wwwroot/classics/`)*
 All 5 World Classics & Abstracts (`#179`–`#183`) are **complete** and recorded in [completed.md](completed.md).
+
+### Reflex, Cipher, Science & Carnival Shelves + Platform Polish (`#230`–`#253`)
+All 20 new games across `wwwroot/reflex/`, `wwwroot/cipher/`, `wwwroot/science/`, and `wwwroot/carnival/` (`#230`–`#249`) plus platform polish items (`#250`–`#253`) are **complete** and recorded in [completed.md](completed.md).

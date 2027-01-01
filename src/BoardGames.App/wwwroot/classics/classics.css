@@ -103,3 +103,7 @@ body {
 .sr-cell.is-p1 { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
 .sr-cell.is-p2 { background: #fee2e2; border-color: #b42318; color: #7f1d1d; }
 .sr-cell.is-sel { outline: 3px solid #fde047; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,87 @@
+/* Science & Nature Toybox — observatory slate, brass dials & oscilloscope phosphor */
+body { background: radial-gradient(circle at 50% 0%, #10253f 0%, #070d16 70%); color: #e2e8f0; }
+
+.sc-bench {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #2b4c73;
+    background: linear-gradient(180deg, #0d1b2c 0%, #09121e 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(125, 211, 252, 0.2);
+}
+
+.sc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.sc-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #7dd3fc; letter-spacing: 0.02em; }
+.sc-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.sc-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #30567f;
+    background: #060f1a;
+    color: #bae6fd;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.sc-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.sc-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #37618c;
+    background: #12263d;
+    color: #e0f2fe;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sc-btn:hover { border-color: #7dd3fc; }
+.sc-btn.is-active, .sc-btn.primary { background: #0ea5e9; border-color: #7dd3fc; color: #04101c; }
+
+.sc-stage {
+    min-height: 360px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid #24405f;
+    background: #050c14;
+    padding: 0.75rem;
+    overflow: hidden;
+}
+.sc-stage canvas { width: 100%; max-width: 520px; height: auto; border-radius: 8px; cursor: pointer; display: block; }
+
+.sc-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #bae6fd; }
+
+.sc-controls { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; margin-top: 0.6rem; width: 100%; }
+.sc-slider-lbl { display: flex; align-items: center; gap: 0.4rem; font-family: ui-monospace, monospace; font-size: 0.78rem; color: #93c5fd; }
+.sc-slider-lbl input[type="range"] { width: 120px; accent-color: #38bdf8; }
+
+.sc-el-card {
+    width: 152px;
+    padding: 1rem;
+    border-radius: 14px;
+    border: 2px solid #38bdf8;
+    background: linear-gradient(145deg, #0c233a, #071525);
+    text-align: center;
+    font-family: ui-monospace, monospace;
+}
+.sc-el-num { font-size: 0.88rem; color: #7dd3fc; text-align: left; }
+.sc-el-sym { font-size: 3.1rem; font-weight: 900; color: #f0f9ff; line-height: 1.1; margin: 0.15rem 0; }
+.sc-el-cat { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: #38bdf8; }
+.sc-choices { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.8rem; width: 100%; max-width: 340px; }
+
+.sc-mirror-grid { display: grid; grid-template-columns: repeat(5, 56px); gap: 4px; padding: 6px; border-radius: 10px; background: #091626; border: 1px solid #2b4c73; }
+.sc-cell {
+    width: 56px; height: 56px; border-radius: 6px; border: 1px solid #1f3957;
+    background: #0d2036; color: #fde68a; font-size: 1.4rem; font-weight: 800;
+    cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.sc-cell.is-lit { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.35); }
+.sc-cell.is-src { background: rgba(251, 191, 36, 0.25); border-color: #fbbf24; color: #fde68a; }
+.sc-cell.is-dst { background: rgba(52, 211, 153, 0.22); border-color: #34d399; color: #6ee7b7; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sc-btn, .sc-cell { transition: none; }
+}

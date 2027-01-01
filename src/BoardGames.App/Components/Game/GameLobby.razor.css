@@ -463,6 +463,10 @@
 .lobby-format-sports { background: rgba(16, 62, 38, 0.92); border-color: rgba(134, 239, 172, 0.55); color: #bbf7d0; }
 .lobby-format-puzzles { background: rgba(46, 26, 84, 0.92); border-color: rgba(196, 181, 253, 0.55); color: #ddd6fe; }
 .lobby-format-micro { background: rgba(11, 40, 18, 0.94); border-color: rgba(74, 222, 128, 0.65); color: #86efac; }
+.lobby-format-reflex { background: rgba(58, 22, 74, 0.94); border-color: rgba(216, 180, 254, 0.65); color: #f3e8ff; }
+.lobby-format-cipher { background: rgba(13, 39, 28, 0.94); border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+.lobby-format-science { background: rgba(10, 34, 62, 0.94); border-color: rgba(125, 211, 252, 0.65); color: #bae6fd; }
+.lobby-format-carnival { background: rgba(74, 18, 28, 0.94); border-color: rgba(253, 224, 71, 0.72); color: #fef08a; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

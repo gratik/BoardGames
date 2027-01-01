@@ -69,3 +69,7 @@ body {
     width: 72px; height: 72px; border-radius: 8px; background: #1b2f20;
     display: grid; place-items: center; font: 800 1.45rem ui-monospace, monospace; color: #0b140d;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
