@@ -688,3 +688,59 @@ html[data-reconnecting] #blazor-error-ui { display: none !important; }
 .install-app, .install-ios { display: none; margin: 0.75rem 0 0; font-size: var(--fs-sm); }
 .can-install .install-app { display: block; }
 .is-ios .install-ios { display: block; }
+
+/* Accessible 3px keyboard focus ring across light/dark/retro themes (B-404). */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Skip-to-game link for keyboard and screen-reader users (B-410). */
+.skip-link {
+    position: fixed;
+    top: -4rem;
+    left: 0.75rem;
+    z-index: 4000;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: 700 0.85rem var(--font-mono);
+    text-decoration: none;
+    box-shadow: var(--shadow-md);
+    transition: top 120ms ease;
+}
+.skip-link:focus {
+    top: 0.75rem;
+}
+
+/* Subtle offline pill when navigator reports offline / cached play (B-416). */
+#bg-offline-pill {
+    position: fixed;
+    left: 50%;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 3500;
+    padding: 0.32rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid #f59e0b;
+    background: #1c1917;
+    color: #fde68a;
+    font: 700 0.75rem var(--font-mono);
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+}
+
+/* Solid fallbacks when user prefers reduced transparency (B-409). */
+@media (prefers-reduced-transparency: reduce) {
+    .app-header {
+        background: #14171e;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    #boot-screen {
+        background: var(--bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}

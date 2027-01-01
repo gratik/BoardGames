@@ -373,7 +373,7 @@
                         <span class="lobby-card-art" aria-hidden="true">
                             @if (Shipped.Contains(game.Type))
                             {
-                                <img class="lobby-card-preview" width="640" height="400" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
+                                <img class="lobby-card-preview" width="640" height="400" src="@ShippedPath(game.Type)" loading="lazy" fetchpriority="low" decoding="async" alt="" />
                             }
                             else
                             {
@@ -426,7 +426,7 @@
                        style="--card-hue:@arcade.Hue"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
-                            <img class="lobby-card-preview" width="640" height="400" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
+                            <img class="lobby-card-preview" width="640" height="400" src="@arcade.Picture" loading="lazy" fetchpriority="low" decoding="async" alt="" />
                             <span class="lobby-format-badge lobby-format-@arcade.Folder">@arcade.BadgeLabel</span>
                         </span>
                         <span class="lobby-card-body">

@@ -382,8 +382,16 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 }
 
 /* Embed mode: zero nested scrollbars, full console + controls visible cleanly */
+html.is-embed { overflow-y: hidden; }
 html.is-embed body { min-height: 0; overflow-y: hidden; }
-html.is-embed main { padding: 0.45rem 0.85rem 1rem; }
+html.is-embed main { padding: 0.45rem 0.85rem max(1rem, env(safe-area-inset-bottom)); }
 html.is-embed .device { --screen: min(100%, 600px); }
 html.is-embed .device.is-tall { --screen: min(100%, 440px); }
+
+/* Safe-area bottom padding & crisp 3px focus rings on standalone controls (B-404, B-420). */
+main { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.back:focus-visible, .top-button:focus-visible, .pads button:focus-visible, .keys button:focus-visible {
+    outline: 3px solid var(--accent, #4ef0b5);
+    outline-offset: 2px;
+}
 

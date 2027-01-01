@@ -201,6 +201,8 @@
 }
 
 /* Embed mode: zero nested scrollbars, full CRT + controls visible cleanly */
+html.is-embed { overflow-y: hidden; }
+html.is-embed body { min-height: 0; overflow-y: hidden; }
 html.is-embed .vector-console { --display: min(72vw, 380px); }
 html.is-embed .screen-bezel { margin: 0.6rem auto; }
 html.is-embed .control-deck { padding: 0.7rem 1.1rem 0.9rem; }

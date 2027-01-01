@@ -233,3 +233,20 @@ test('all authored CSS stylesheets under wwwroot contain a prefers-reduced-motio
     walk(root);
     assert.deepEqual(missing, [], `Missing prefers-reduced-motion guard in: ${missing.join(', ')}`);
 });
+
+test('every standalone shelf main.js with mode toggles maintains aria-pressed state (B-434)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve('src/BoardGames.App/wwwroot');
+    const missing = [];
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const mainJs = path.join(root, entry.name, 'main.js');
+        if (!fs.existsSync(mainJs)) continue;
+        const src = fs.readFileSync(mainJs, 'utf8');
+        if (/#mode-a|#game-a/.test(src) && !src.includes('aria-pressed')) {
+            missing.push(`${entry.name}/main.js`);
+        }
+    }
+    assert.deepEqual(missing, [], `Missing aria-pressed updates on mode toggles in: ${missing.join(', ')}`);
+});

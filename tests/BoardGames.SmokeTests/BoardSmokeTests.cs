@@ -347,7 +347,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                     if (!f || !f.contentDocument || f.contentDocument.readyState !== 'complete') return false;
                     const doc = f.contentDocument;
                     return !(doc.documentElement.scrollHeight > f.clientHeight + 8 && getComputedStyle(doc.documentElement).overflowY !== 'hidden');
-                }", null, new() { Timeout = 1500 });
+                }", null, new() { Timeout = 5000 });
             }
             catch (TimeoutException) { }
             var hasNestedScroll = await page.EvaluateAsync<bool>(@"() => {

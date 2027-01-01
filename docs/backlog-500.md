@@ -475,27 +475,27 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-401` Add shared `audioBus.js` master gain node + soft compressor protecting ears across all 25 shelves.
 - [ ] `B-402` Add `aria-label` descriptions to every interactive SVG clock, dial, flag, and tile button.
 - [ ] `B-403` Add `role="status"` polite live announcements on score changes in all newer shelves.
-- [ ] `B-404` Add visible 3px `:focus-visible` keyboard rings matching theme contrast across all standalone CSS files.
+- [x] `B-404` Add visible 3px `:focus-visible` keyboard rings matching theme contrast across all standalone CSS files.
 - [ ] `B-405` Audit minimum 44×44px touch target sizes across all standalone mobile game buttons.
 - [ ] `B-406` Add optional vibration haptic feedback (`navigator.vibrate(12)`) on mobile button taps & wins.
 - [ ] `B-407` Add colorblind-safe shape/pattern indicators alongside color swatches in `hue-clash` & `colour-mix`.
 - [ ] `B-408` Verify WCAG AA (`≥4.5:1`) contrast across every shelf accent badge in `GameLobby.razor.css`.
-- [ ] `B-409` Add `prefers-reduced-transparency` solid fallback rules for modal backdrops.
-- [ ] `B-410` Add `skip-to-game` link at top of standalone shelf pages for keyboard/screen-reader users.
+- [x] `B-409` Add `prefers-reduced-transparency` solid fallback rules for modal backdrops.
+- [x] `B-410` Add `skip-to-game` link at top of standalone shelf pages for keyboard/screen-reader users.
 - [ ] `B-411` Add responsive `clamp()` font scaling inside all standalone studio headers.
-- [ ] `B-412` Lazy-decode lobby card `.webp` images with `fetchpriority="low"` below the fold.
-- [ ] `B-413` Add explicit `width="640" height="400"` attributes on `.lobby-card-preview` images (zero CLS!).
+- [x] `B-412` Lazy-decode lobby card `.webp` images with `fetchpriority="low"` below the fold.
+- [x] `B-413` Add explicit `width="640" height="400"` attributes on `.lobby-card-preview` images (zero CLS!).
 - [ ] `B-414` Add `preconnect` / cache-control tuning for `/lib/babylonjs/babylon.js` (`immutable`, 1 year when versioned).
 - [x] `B-415` Add `sw.js` stale-while-revalidate caching for standalone shelf JS/CSS/WebP assets (offline play!).
-- [ ] `B-416` Add offline indicator pill when service worker serves cached standalone game.
-- [ ] `B-417` Add "Install App" prompt card in Settings drawer when `beforeinstallprompt` fires.
+- [x] `B-416` Add offline indicator pill when service worker serves cached standalone game.
+- [x] `B-417` Add "Install App" prompt card in Settings drawer when `beforeinstallprompt` fires.
 - [x] `B-418` Add `touch-action: manipulation` on every arcade button eliminating 300ms mobile tap delay.
-- [ ] `B-419` Add overscroll-behavior containment on modals & drawers preventing accidental pull-to-refresh.
-- [ ] `B-420` Add safe-area inset padding (`env(safe-area-inset-bottom)`) on standalone mobile controls.
+- [x] `B-419` Add overscroll-behavior containment on modals & drawers preventing accidental pull-to-refresh.
+- [x] `B-420` Add safe-area inset padding (`env(safe-area-inset-bottom)`) on standalone mobile controls.
 - [ ] `B-421` Add landscape tablet dual-column layout for standalone games with side guide panel.
-- [ ] `B-422` Add automated Playwright check auditing zero horizontal overflow (`scrollWidth <= innerWidth`) across all 25 shelves on `375×812`.
+- [x] `B-422` Add automated Playwright check auditing zero horizontal overflow (`scrollWidth <= innerWidth`) across all 27 shelves on `375×812`.
 - [ ] `B-423` Add automated axe-core / contrast accessibility audit script in `tools/`.
-- [ ] `B-424` Add `content-visibility: auto` on off-screen `.lobby-card-wrap` rows for instant lobby scrolling at 383+ cards!
+- [x] `B-424` Add `content-visibility: auto` on off-screen `.lobby-card-wrap` rows for instant lobby scrolling at 383+ cards!
 - [ ] `B-425` Add virtualized/chunked rendering trigger if total catalog crosses 500 cards.
 - [ ] `B-426` Add `requestIdleCallback` prefetch of `ArcadeGuideCatalog` JSON when hovering a lobby card.
 - [x] `B-427` Add audio unlock helper on first user gesture fixing iOS Safari Web Audio silence.
@@ -503,9 +503,9 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-429` Add dyslexic-friendly sans/mono spacing toggle in Settings drawer.
 - [ ] `B-430` Add font-size scale slider (`90%`–`125%`) for cozy tablet/TV reading.
 - [ ] `B-431` Add optional auto-pause on tab blur across all timer-based games (`stop-split`, `chess-tempo`, `metronome-beat`).
-- [ ] `B-432` Add zero-error recovery wrapper around `localStorage` quota exceptions in `scores.js`.
+- [x] `B-432` Add zero-error recovery wrapper around `localStorage` quota exceptions in `scores.js`.
 - [ ] `B-433` Add `Backup & Restore Progress` export/import including all 25 standalone shelf high scores.
-- [ ] `B-434` Add `aria-pressed` state verification test across every Mode A / Mode B toggle.
+- [x] `B-434` Add `aria-pressed` state verification test across every Mode A / Mode B toggle.
 - [ ] `B-435` Add `lang` attribute consistency & UTF-8 symbol fallback checks for Unicode glyphs (`◆`, `△`, `▱`).
 - [ ] `B-436` Add crisp SVG favicon badge dynamically reflecting active Retro Tech OS accent colour.
 - [ ] `B-437` Add WebGL context-loss recovery toast & automatic 2D canvas fallback across `em3d-utils.js`.

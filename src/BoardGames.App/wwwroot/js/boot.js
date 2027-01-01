@@ -47,4 +47,27 @@ window.tttBoot = {
             navigator.serviceWorker.register('/sw.js').catch(() => { /* no worker: page loads as before */ });
         });
     }
+
+    // Subtle offline indicator pill for cached standalone arcade play (B-416).
+    const syncOfflinePill = () => {
+        const existing = document.getElementById('bg-offline-pill');
+        if (navigator.onLine) {
+            existing?.remove();
+            return;
+        }
+        if (existing || !document.body) return;
+        const pill = document.createElement('div');
+        pill.id = 'bg-offline-pill';
+        pill.setAttribute('role', 'status');
+        pill.setAttribute('aria-live', 'polite');
+        pill.textContent = 'Offline mode — playing from cache';
+        document.body.appendChild(pill);
+    };
+    window.addEventListener('online', syncOfflinePill);
+    window.addEventListener('offline', syncOfflinePill);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncOfflinePill, { once: true });
+    } else {
+        syncOfflinePill();
+    }
 })();

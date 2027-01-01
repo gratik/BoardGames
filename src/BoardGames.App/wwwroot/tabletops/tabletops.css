@@ -306,6 +306,8 @@
 }
 
 /* Embed mode: zero nested scrollbars, full cabinet + deck visible cleanly */
+html.is-embed { overflow-y: hidden; }
+html.is-embed body { min-height: 0; overflow-y: hidden; }
 html.is-embed .cabinet { --display: min(100%, 520px); }
 html.is-embed .hood { padding: 0.5rem 1rem 0.65rem; }
 html.is-embed .deck { padding: 0.7rem 1.15rem 0.85rem; }

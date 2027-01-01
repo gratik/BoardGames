@@ -10,6 +10,11 @@
     justify-content: center;
     z-index: 1000;
     backdrop-filter: blur(4px);
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .modal-backdrop { background: #0c0f15; backdrop-filter: none; }
 }
 
 .modal-content {
