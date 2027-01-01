@@ -124,7 +124,7 @@ jobs:
 
       - name: Upload smoke failure artifacts
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-results-shard-${{ matrix.share }}
           path: tests/BoardGames.SmokeTests/TestResults/**
