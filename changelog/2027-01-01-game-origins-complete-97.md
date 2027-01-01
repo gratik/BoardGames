@@ -1,0 +1,1 @@
+- Better: Completed the `#97` historical timeline audit with 5 more verified dates in `GameOrigins.cs` (`17 → 12` honestly undated oral/folk traditions): Anywoli (`1952`, Murray), Chamgonu (`1802`, *Mulbo*; archaeological slabs 10th c.), Argentine Truco (`1850`, 19th-c. Río de la Plata), Remi Etalat (`1945`, 1940s Romania), and Baloot (`1925`, 1920s–1930s Hejaz).
