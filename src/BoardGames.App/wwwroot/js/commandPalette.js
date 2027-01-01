@@ -139,6 +139,26 @@ window.bgPalette = (() => {
                 }
             } catch { /* ignore */ }
         },
+        /** Save/restore lobby scroll position across ArcadeCabinet visits (B-376) + View Transitions helper (B-393). */
+        saveLobbyScroll() {
+            try { sessionStorage.setItem('bg_lobby_scroll', String(window.scrollY || 0)); } catch { /* ignore */ }
+        },
+        restoreLobbyScroll() {
+            try {
+                const raw = sessionStorage.getItem('bg_lobby_scroll');
+                if (raw !== null) {
+                    const y = parseInt(raw, 10) || 0;
+                    if (y > 0) requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+                }
+            } catch { /* ignore */ }
+        },
+        transition(fn) {
+            if (typeof document.startViewTransition === 'function') {
+                document.startViewTransition(() => fn?.());
+            } else {
+                fn?.();
+            }
+        },
         /** Standalone arcade favourites & recently played persistence (B-532). */
         getArcadeLists() {
             const read = (k) => {

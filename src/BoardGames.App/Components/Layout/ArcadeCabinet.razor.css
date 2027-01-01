@@ -1,4 +1,5 @@
 .cabinet-shell {
+    view-transition-name: cabinet-stage;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

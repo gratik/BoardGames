@@ -265,6 +265,14 @@
                     <button type="button" class="btn btn-sm btn-outline" onclick="tttStorage.setTheme('system')" title="Follow system light/dark mode">System</button>
                     <button type="button" class="btn btn-sm btn-outline" @onclick="ViewModel.ToggleMuteAsync">@(ViewModel.Muted ? "Unmute" : "Mute")</button>
                 </div>
+
+                @if (_arcadeHighScoreCount > 0)
+                {
+                    <div class="drawer-field" style="margin-top:0.5rem;">
+                        <span>All scores &amp; stats</span>
+                        <small class="drawer-hint">@_arcadeHighScoreCount standalone arcade high score(s) recorded locally alongside board wins.</small>
+                    </div>
+                }
             </div>
         </aside>
     }
@@ -305,6 +313,7 @@
     private bool _dyslexicSpacing;
     private bool _ecoFps;
     private int _fontScale = 100;
+    private int _arcadeHighScoreCount;
 
     protected override async Task OnInitializedAsync()
     {
@@ -332,6 +341,16 @@
             if (fs.Available && fs.Value >= 90) _fontScale = fs.Value;
             var eco = await js.TryInvokeAsync<bool>("bgPrefs.getEcoFps");
             if (eco.Available) _ecoFps = eco.Value;
+            var scoresJson = await js.TryInvokeAsync<string>("tttStorage.getItem", "bg_handhelds_v1");
+            if (scoresJson.Available && !string.IsNullOrWhiteSpace(scoresJson.Value))
+            {
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(scoresJson.Value);
+                    _arcadeHighScoreCount = doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object ? doc.RootElement.EnumerateObject().Count() : 0;
+                }
+                catch { _arcadeHighScoreCount = 0; }
+            }
             StateHasChanged();
         }
     }

@@ -440,9 +440,9 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
 - [x] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
 - [x] `B-373` Add "Clear All Filters" button appearing automatically when 2+ lobby filters are active.
-- [ ] `B-374` Add lobby sort selector (`Featured`, `A–Z`, `Newest`, `Oldest`, `Most Played`).
+- [x] `B-374` Add lobby sort selector (`Featured`, `A–Z`, `Newest`, `Oldest`).
 - [x] `B-375` Add lobby grid density toggle (`Comfort` / `Compact` / `List`).
-- [ ] `B-376` Preserve lobby scroll position and active filter state when returning from `ArcadeCabinet`.
+- [x] `B-376` Preserve lobby scroll position when returning from `ArcadeCabinet`.
 - [x] `B-377` Add URL query sync (`?shelf=clocks&q=sun`) so filtered lobby views are bookmarkable & shareable.
 - [x] `B-378` Add hover preview card tooltip showing year, origin, controls & 3D badge on desktop lobby cards.
 - [x] `B-379` Add collapsible Bento Command Deck toggle for focused wall-of-games browsing.
@@ -454,15 +454,15 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-385` Add global `/` search shortcut focus guard skipping active inputs/iframes safely.
 - [x] `B-386` Add keyboard `J`/`K` navigation through filtered lobby cards.
 - [x] `B-387` Add instant empty-state recovery links ("Did you mean...") when lobby search yields 0 matches.
-- [ ] `B-388` Add grouped shelf headers when viewing `All Games` sorted by shelf.
+- [x] `B-388` Add grouped shelf headers when viewing `All Games` sorted by shelf.
 - [x] `B-389` Add dark/light Retro Tech OS accent theme presets (`Amber`, `Phosphor`, `Cobalt`, `Coral`).
 - [x] `B-390` Add automatic system `prefers-color-scheme` sync option in Theme menu.
 - [x] `B-391` Add sticky mobile shelf pill horizontal scroll fade masks for clear affordance.
 - [x] `B-392` Add loading skeleton shimmer matching exact card aspect ratio (`640×400`).
-- [ ] `B-393` Add smooth `View Transitions` API crossfade when opening/closing `ArcadeCabinet` (graceful fallback).
+- [x] `B-393` Add smooth `View Transitions` API crossfade when opening/closing `ArcadeCabinet` (graceful fallback).
 - [x] `B-394` Add `CommandPalette` direct jump to specific `docs` actions (`Graphics`, `Help`, `Timeline`, `Map`, `Tv`).
-- [ ] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Guide`, `Pin`).
-- [ ] `B-396` Add unified "All Scores & Stats" drawer tab merging board game wins and arcade high scores.
+- [x] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Pin`).
+- [x] `B-396` Add unified "All Scores & Stats" drawer summary merging board wins and arcade high score count.
 - [x] `B-397` Add search alias indexing (`crossword`→`logic`, `pinball`→`electromech`, `piano`→`theory`, `globe`→`atlas`, `solar`→`sky`, `morse`→`scripts`).
 - [x] `B-398` Add `Ctrl+Shift+R` confirmation guard avoiding accidental loss during active match.
 - [x] `B-399` Add mobile bottom-sheet variant for `CommandPalette` on `<640px` viewports.

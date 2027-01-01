@@ -280,6 +280,14 @@
                             <option value="@ease">@GameTraits.Name(ease)</option>
                         }
                     </select>
+                    <select class="lobby-trait @(_sort == "featured" ? null : "is-active")" aria-label="Sort games" @bind="_sort">
+                        <option value="featured">Sort: Featured</option>
+                        <option value="az">Sort: A–Z</option>
+                        <option value="newest">Sort: Newest</option>
+                        <option value="oldest">Sort: Oldest</option>
+                    </select>
+                    <button type="button" class="lobby-chip @(_grouped ? "is-active" : null)" aria-pressed="@(_grouped ? "true" : "false")"
+                            @onclick="() => _grouped = !_grouped" title="Group standalone games by shelf">@(_grouped ? "▤ Grouped" : "▦ Group by shelf")</button>
                     @if (Filtered)
                     {
                         <button class="lobby-clear" @onclick="ClearFilters">Clear · @ShownCount @(ShownCount == 1 ? "game" : "games")</button>
@@ -298,6 +306,14 @@
                     <button type="button" class="lobby-chip" @onclick="() => _compact = !_compact" aria-pressed="@(_compact ? "true" : "false")" title="Toggle compact grid density">@(_compact ? "▦ Comfort" : "▤ Compact")</button>
                     <button type="button" class="lobby-chip" @onclick="() => _deckCollapsed = !_deckCollapsed" aria-pressed="@(_deckCollapsed ? "true" : "false")" title="Collapse or expand featured deck">@(_deckCollapsed ? "▾ Show deck" : "▴ Hide deck")</button>
                     <button type="button" class="lobby-chip" disabled="@(ShownCount == 0)" @onclick="PickRandomFromFilteredAsync" title="Launch a random game from current filter">🎲 Random match</button>
+                    <select class="lobby-trait @(_sort == "featured" ? null : "is-active")" aria-label="Sort games" @bind="_sort">
+                        <option value="featured">Sort: Featured</option>
+                        <option value="az">Sort: A–Z</option>
+                        <option value="newest">Sort: Newest</option>
+                        <option value="oldest">Sort: Oldest</option>
+                    </select>
+                    <button type="button" class="lobby-chip @(_grouped ? "is-active" : null)" aria-pressed="@(_grouped ? "true" : "false")"
+                            @onclick="() => _grouped = !_grouped" title="Group standalone games by shelf">@(_grouped ? "▤ Grouped" : "▦ Group by shelf")</button>
                     @if (Filtered)
                     {
                         <button type="button" class="lobby-chip" @onclick="ClearFilters" title="Clear all active filters">✕ Clear</button>
@@ -364,9 +380,10 @@
         }
 
         <div class="lobby-grid @(_compact ? "is-compact" : null)" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
-            @for (int i = 0; i < GameCatalog.All.Count; i++)
+            @{ var orderedBoards = OrderedBoards(); }
+            @for (int i = 0; i < orderedBoards.Count; i++)
             {
-                var game = GameCatalog.All[i];
+                var game = orderedBoards[i];
                 bool current = game.Type == Current;
                 string spine = GameCategories.For(game.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
                 <div class="lobby-card-wrap" hidden="@(!Shown(game))">
@@ -415,12 +432,19 @@
                     }
                 </div>
             }
-            @foreach (var arcade in HandheldCatalog.Every)
+            @{ string? lastShelf = null; }
+            @foreach (var arcade in OrderedArcades())
             {
                 bool shown = ShownArcade(arcade);
                 var guideMeta = ArcadeGuideCatalog.Get(arcade.Id);
+                if (_grouped && shown && lastShelf != arcade.Folder)
+                {
+                    lastShelf = arcade.Folder;
+                    <h3 class="lobby-group-heading" style="grid-column:1 / -1;margin:0.7rem 0 0.1rem;font:800 0.78rem var(--font-mono);text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);border-bottom:1px solid var(--border);padding-bottom:0.2rem;">@ShelfCatalog.For(arcade.Folder).ChipLabel</h3>
+                }
                 string hoverTip = $"{arcade.Name} ({guideMeta.YearLabel}) · {guideMeta.Maker} · {(arcade.IsFull3D ? "Full 3D · " : arcade.HasShell3D ? "3D Shell · " : "")}{(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo")}";
-                <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)">
+                <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)"
+                     @oncontextmenu="(e) => OpenCardMenu(e, arcade)" @oncontextmenu:preventDefault="true">
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
@@ -445,6 +469,19 @@
                 </div>
             }
         </div>
+
+        @if (_ctxArcade is { } ctxItem)
+        {
+            <div style="position:fixed;inset:0;z-index:940;" @onclick="() => _ctxArcade = null">
+                <div role="menu" aria-label="@ctxItem.Name actions"
+                     style="@($"position:fixed;left:{_ctxX}px;top:{_ctxY}px;z-index:941;min-width:168px;padding:0.35rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:0.2rem;")"
+                     @onclick:stopPropagation="true">
+                    <button type="button" role="menuitem" class="btn btn-sm btn-ghost" style="justify-content:flex-start;" @onclick="async () => { _ctxArcade = null; await OpenArcadeAsync(ctxItem); }">▶ Open</button>
+                    <a role="menuitem" class="btn btn-sm btn-ghost" style="justify-content:flex-start;text-decoration:none;" href="@ctxItem.Url" target="_blank" rel="noopener noreferrer" @onclick="() => _ctxArcade = null">↗ Open in new tab</a>
+                    <button type="button" role="menuitem" class="btn btn-sm btn-ghost" style="justify-content:flex-start;" @onclick="async () => { _ctxArcade = null; await ToggleArcadeFavAsync(ctxItem.Id); }">@(_arcadeFavIds.Contains(ctxItem.Id) ? "☆ Unpin" : "★ Pin")</button>
+                </div>
+            </div>
+        }
 
         @if (ShowTransfer)
         {
@@ -573,7 +610,40 @@
     private int _seats, _time;
     private GameDescriptor? _pick;
     private Handheld? _arcadePick;
-    private bool _showMap, _showTimeline, _showHandhelds, _compact, _deckCollapsed;
+    private bool _showMap, _showTimeline, _showHandhelds, _compact, _deckCollapsed, _grouped;
+    private string _sort = "featured";
+    private Handheld? _ctxArcade;
+    private double _ctxX, _ctxY;
+
+    private void OpenCardMenu(MouseEventArgs e, Handheld arcade)
+    {
+        _ctxArcade = arcade;
+        _ctxX = Math.Max(8, e.ClientX);
+        _ctxY = Math.Max(8, e.ClientY);
+    }
+
+    private static int ArcadeSortYear(Handheld h)
+    {
+        var label = ArcadeGuideCatalog.Get(h.Id).YearLabel ?? "";
+        var digits = new string(label.Where(char.IsDigit).ToArray());
+        return digits.Length >= 4 && int.TryParse(digits[..4], out int y) ? y : 1985;
+    }
+
+    private List<GameDescriptor> OrderedBoards() => _sort switch
+    {
+        "az" => GameCatalog.All.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+        "newest" => GameCatalog.All.OrderByDescending(g => YearByGame.GetValueOrDefault(g.Type, -9999)).ThenBy(g => g.Name).ToList(),
+        "oldest" => GameCatalog.All.OrderBy(g => YearByGame.GetValueOrDefault(g.Type, 9999)).ThenBy(g => g.Name).ToList(),
+        _ => GameCatalog.All.ToList(),
+    };
+
+    private List<Handheld> OrderedArcades() => _sort switch
+    {
+        "az" => HandheldCatalog.Every.OrderBy(h => h.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+        "newest" => HandheldCatalog.Every.OrderByDescending(ArcadeSortYear).ThenBy(h => h.Name).ToList(),
+        "oldest" => HandheldCatalog.Every.OrderBy(ArcadeSortYear).ThenBy(h => h.Name).ToList(),
+        _ => _grouped ? HandheldCatalog.Every.OrderBy(h => h.Folder).ThenBy(h => h.Name).ToList() : HandheldCatalog.Every.ToList(),
+    };
 
     private async Task PickRandomFromFilteredAsync()
     {
@@ -686,6 +756,7 @@
     {
         try
         {
+            await JS.TryInvokeVoidAsync("bgPalette.saveLobbyScroll");
             var res = await JS.TryInvokeAsync<string[]>("bgPalette.recordArcadeRecent", h.Id);
             if (res.Available && res.Value is { } list) _arcadeRecent = ResolveArcades(list);
         }
@@ -795,6 +866,7 @@
         if (!firstRender) return;
         try
         {
+            await JS.TryInvokeVoidAsync("bgPalette.restoreLobbyScroll");
             var lists = await JS.TryInvokeAsync<ArcadeListsDto>("bgPalette.getArcadeLists");
             if (lists.Available && lists.Value is { } dto)
             {
