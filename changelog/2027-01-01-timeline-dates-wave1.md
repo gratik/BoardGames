@@ -1,0 +1,1 @@
+- Better: Added 4 more sourced timeline dates (`#97`, `GameOrigins.cs` & `GameSources.cs`), reducing undated entries from 28 to 24: **Nard** (c. 600 CE, *Wizarishn i Chatrang*), **Shatar** (1913, H. J. R. Murray), **Hasami Shogi** (1952, Murray via Ludii), and **Morabaraba** (1953, *Oxford English Dictionary*).

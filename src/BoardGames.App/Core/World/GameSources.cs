@@ -48,6 +48,10 @@ public static class GameSources
             [(GameType.Tika, null)] = new("R. H. Codrington, The Melanesians (1891), p. 340", "https://en.wikisource.org/wiki/The_Melanesians:_Studies_in_their_Anthropology_and_Folklore/Chapter_17"),
             [(GameType.Belot, null)] = new("Wikipedia: Belote", "https://en.wikipedia.org/wiki/Belote"),
             [(GameType.Kharbga, null)] = new("Wikipedia: Kharbga", "https://en.wikipedia.org/wiki/Kharbga"),
+            [(GameType.Backgammon, "Nard (Long Nardy)")] = new("Wikipedia: Backgammon", "https://en.wikipedia.org/wiki/Backgammon"),
+            [(GameType.Morabaraba, null)] = new("Oxford English Dictionary: morabaraba (1953)", "https://www.oed.com/dictionary/morabaraba_n"),
+            [(GameType.HasamiShogi, null)] = new("Ludii: Hasami Shogi", "https://ludii.games/details.php?keyword=Hasami%20Shogi"),
+            [(GameType.Shatar, null)] = new("Wikipedia: Shatar", "https://en.wikipedia.org/wiki/Shatar"),
         };
 
     /// <summary>The main source for each game.</summary>
