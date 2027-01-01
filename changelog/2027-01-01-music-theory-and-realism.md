@@ -1,0 +1,2 @@
+- New: **Music Theory & Ear Lab** shelf (`/theory/`): Interval Ear, Scale Builder (with rotatable 3D Babylon.js piano keyboard), Chord Spell, Clef Reader, and Tempo Match (**363 games across 21 shelves, 37 full-3D WebGL**).
+- Better: Added optional PCF soft shadow helper (`castShadow` / `addGround`) to `em3d-utils.js` and `detectWebGpu()` hardware probe to `js/board3d/capabilities.js`.

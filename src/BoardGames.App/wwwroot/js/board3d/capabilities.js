@@ -84,3 +84,17 @@ export function formatCapabilitySummary(caps) {
     const cores = caps.cores != null ? `${caps.cores}c` : 'n/a';
     return `${gl} (${kind}) · maxTex=${tex} · mem=${mem} · cpu=${cores} → ${caps.autoTier} (${caps.reason})`;
 }
+
+/** Probes browser WebGPU availability cleanly without throwing or requesting a heavy device upfront. */
+export async function detectWebGpu() {
+    if (typeof navigator === 'undefined' || !navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
+        return { supported: false, reason: 'navigator.gpu unavailable' };
+    }
+    try {
+        const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+        if (!adapter) return { supported: false, reason: 'no WebGPU adapter' };
+        return { supported: true, reason: 'hardware WebGPU adapter available' };
+    } catch (err) {
+        return { supported: false, reason: err?.message || 'WebGPU probe failed' };
+    }
+}

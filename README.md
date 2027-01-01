@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **358 classic board, card, dice, and retro electronic games across 20 standalone shelves** (**36 full-3D Babylon.js WebGL standalone titles** with interactive cabinet rotation, PBR materials, studio HDR reflections, manuals, tutorials, and history dates) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md).
+A collection of **363 classic board, card, dice, and retro electronic games across 21 standalone shelves** (**37 full-3D Babylon.js WebGL standalone titles** with interactive cabinet rotation, PBR materials, studio HDR reflections, manuals, tutorials, and history dates) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md).
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **358 integrated games in one unified lobby:**
+- **363 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)

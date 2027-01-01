@@ -121,6 +121,28 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     rim.position = new B.Vector3(-5, 6, 8);
     rim.intensity = usePbr ? 0.45 : 0.25;
 
+    // Optional soft PCF shadow generator on hardware GPUs for crisp grounded contact shading (#294).
+    let shadowGen = null;
+    if (usePbr && typeof B.ShadowGenerator === 'function') {
+        try {
+            shadowGen = new B.ShadowGenerator(1024, key);
+            shadowGen.usePercentageCloserFiltering = true;
+            shadowGen.filteringQuality = B.ShadowGenerator.QUALITY_MEDIUM;
+            shadowGen.setDarkness(0.35);
+        } catch { shadowGen = null; }
+    }
+
+    const addGround = (y = -1.6, size = 28) => {
+        const g = B.MeshBuilder.CreateGround('studio-ground', { width: size, height: size }, scene);
+        g.position.y = y;
+        const gm = usePbr ? new B.PBRMaterial('ground-mat', scene) : new B.StandardMaterial('ground-mat', scene);
+        if (usePbr) { gm.albedoColor = new B.Color3(0.06, 0.055, 0.05); gm.metallic = 0.05; gm.roughness = 0.88; }
+        else { gm.diffuseColor = new B.Color3(0.06, 0.055, 0.05); }
+        g.material = gm;
+        g.receiveShadows = !!shadowGen;
+        return g;
+    };
+
     const texCache = {};
 
     const mat = (name, hex, opts = {}) => {
@@ -197,7 +219,8 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     applyView();
 
     return {
-        B, engine, scene, cam, mat, box, cyl,
+        B, engine, scene, cam, mat, box, cyl, addGround,
+        castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
         get cameraName() { return views[viewIdx].name; },
         cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(); return views[viewIdx].name; },
         resetCamera() { applyView(); },

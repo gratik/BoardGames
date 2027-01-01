@@ -35,6 +35,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "terminal" => "Term",
         "studio" => "Art",
         "atlas" => "Map",
+        "theory" => "Ear",
         _ => "LCD",
     };
 
@@ -60,6 +61,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "terminal" => "Retro terminal",
         "studio" => "Art & optical studio",
         "atlas" => "World atlas",
+        "theory" => "Music theory",
         _ => "Handheld",
     };
 
@@ -89,6 +91,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "terminal" => "terminal typing teletype vt100 word fall key chord unix shell command hex stream crt amber",
             "studio" => "studio art pixel mosaic lite brite pegs spirograph gear symmetry tile color colour mix rgb bauhaus optical",
             "atlas" => "atlas world map geography flag capital time zone utc meridian globe latitude continent",
+            "theory" => "music theory ear training interval scale piano keyboard chord triad clef staff treble metronome bpm tempo",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -411,7 +414,17 @@ public static class HandheldCatalog
         new("latitude-dial", "Latitude Dial", "Slide the brass pointer along our rotatable 3D globe to place each world city near its true latitude!", "atlas"),
     ];
 
-    /// <summary>All electronic games across all 20 standalone shelves.</summary>
+    /// <summary>Music theory &amp; ear-training studio (Interval Ear, Scale Builder, Chord Spell, Clef Reader, Tempo Match).</summary>
+    public static IReadOnlyList<Handheld> Theory { get; } =
+    [
+        new("interval-ear", "Interval Ear", "Listen closely to two synthesized tones from C4 and identify the exact musical interval!", "theory"),
+        new("scale-builder", "Scale Builder", "Light up the matching ebony-and-ivory keys on a rotatable 3D piano to spell classic scales & triads!", "theory"),
+        new("chord-spell", "Chord Spell", "Audition glowing three- and four-note synth chords and identify their harmonic colour!", "theory"),
+        new("clef-reader", "Clef Reader", "Sight-read glowing ink notes across a crisp parchment five-line treble staff!", "theory"),
+        new("tempo-match", "Tempo Match", "Listen to the steady brass metronome tick and slide the BPM dial right onto its true tempo!", "theory"),
+    ];
+
+    /// <summary>All electronic games across all 21 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory];
 }

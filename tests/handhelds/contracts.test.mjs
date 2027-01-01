@@ -23,6 +23,7 @@ import { GAMES as NAV } from '../../src/BoardGames.App/wwwroot/nav/games.js';
 import { GAMES as TERMINAL } from '../../src/BoardGames.App/wwwroot/terminal/games.js';
 import { GAMES as STUDIO } from '../../src/BoardGames.App/wwwroot/studio/games.js';
 import { GAMES as ATLAS } from '../../src/BoardGames.App/wwwroot/atlas/games.js';
+import { GAMES as THEORY } from '../../src/BoardGames.App/wwwroot/theory/games.js';
 
 const CMD_ARITY = {
     M: 2, L: 2, T: 2,
@@ -162,7 +163,7 @@ test('electromech cabinets satisfy metadata contracts', () => {
     }
 });
 
-test('all 16 newer standalone shelves satisfy metadata and uniqueness contracts', () => {
+test('all 17 newer standalone shelves satisfy metadata and uniqueness contracts', () => {
     const shelves = {
         logic: LOGIC,
         parlour: PARLOUR,
@@ -180,6 +181,7 @@ test('all 16 newer standalone shelves satisfy metadata and uniqueness contracts'
         terminal: TERMINAL,
         studio: STUDIO,
         atlas: ATLAS,
+        theory: THEORY,
     };
     const globalIds = new Set([...HANDHELDS, ...TABLETOPS, ...VECTREX, ...ELECTROMECH].map((g) => g.id));
     for (const [label, games] of Object.entries(shelves)) {

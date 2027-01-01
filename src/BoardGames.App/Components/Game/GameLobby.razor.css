@@ -471,6 +471,7 @@
 .lobby-format-terminal { background: rgba(34, 22, 6, 0.94); border-color: rgba(251, 191, 36, 0.72); color: #fde68a; }
 .lobby-format-studio { background: rgba(46, 20, 74, 0.94); border-color: rgba(244, 114, 182, 0.7); color: #fbcfe8; }
 .lobby-format-atlas { background: rgba(14, 48, 66, 0.94); border-color: rgba(212, 166, 74, 0.72); color: #f6d98e; }
+.lobby-format-theory { background: rgba(46, 30, 18, 0.94); border-color: rgba(245, 208, 115, 0.72); color: #fde68a; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

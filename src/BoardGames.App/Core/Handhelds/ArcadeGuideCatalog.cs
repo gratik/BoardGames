@@ -16,7 +16,7 @@ public sealed record ArcadeGuide(
 
 /// <summary>
 /// Single source of truth for manuals, historical release dates, origin notes, and interactive
-/// tutorials across all 182 standalone electronic games across 20 shelves.
+/// tutorials across all 187 standalone electronic games across 21 shelves.
 /// </summary>
 public static class ArcadeGuideCatalog
 {
@@ -82,6 +82,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "theory" => ["Turn Sound on to audition intervals, chords, staff notes, and metronome grooves.", "On Scale Builder, click keys directly on the rotatable 3D piano (right-drag or 🔄 Rotate spins it 360°)."],
             "atlas" => ["Click answer choices or slide the latitude dial on the rotatable 3D brass globe.", "Right-drag or click 🔄 Rotate to spin the 3D globe 360°; press R to reset view."],
             "studio" => ["Click grid cells, colour swatches, or drag studio sliders directly to craft each pattern.", "Switch Mode A / Mode B for extra sprites, palettes, or gear tooth ratios."],
             "terminal" => ["Type commands, press lit home-row keys, or pick shell/hex buttons straight on the amber terminal.", "Switch Mode A / Mode B for faster drops, full sprints, or 8-bit hex bytes."],
@@ -181,6 +182,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Music Theory & Ear Training Lab ────────────────────────────
+            Build("interval-ear", "Solfege & Ear Training", 1025, "Music Theory & Ear Lab", "Guido d’Arezzo (Italy, c. 1025)",
+                "Devised by Benedictine monk Guido d’Arezzo around 1025, solmization syllables gave singers a universal ear-training framework for recognizing intervals between pitches.",
+                "Listen closely to each synthesized interval played from C4 and identify its exact distance.",
+                ["Click ▶ Play Interval to hear both notes, then pick the matching interval name."]),
+            Build("scale-builder", "Cristofori Pianoforte", 1700, "Music Theory & Ear Lab", "Bartolomeo Cristofori (Florence, 1700)",
+                "Built in Florence around 1700 by Bartolomeo Cristofori, the hammered pianoforte revolutionized keyboard expression and became the essential workbench for studying scales and triads.",
+                "Light up every key belonging to the requested triad or pentatonic scale on the rotatable 3D piano.",
+                ["Click keys directly on the 3D piano (or below); right-drag or 🔄 Rotate spins the keyboard 360°."]),
+            Build("chord-spell", "Rameau Harmony Theory", 1722, "Music Theory & Ear Lab", "Jean-Philippe Rameau (Paris, 1722)",
+                "Jean-Philippe Rameau’s landmark 1722 *Treatise on Harmony* codified triads, inversions, and chord functions that underpin classical and modern popular music alike.",
+                "Audition glowing synthesized chords and identify whether each is Major, Minor, Diminished, or Dominant 7th.",
+                ["Click ▶ Strum Chord, then choose the matching harmonic quality."]),
+            Build("clef-reader", "Five-Line Musical Staff", 1200, "Music Theory & Ear Lab", "Medieval European Notation Tradition",
+                "Evolving out of eleventh-century neumes into the standardized five-line staff by the thirteenth century, written music allowed melodies to cross continents intact.",
+                "Sight-read each notehead plotted on the parchment treble staff and click its matching letter name.",
+                ["Read the ink notehead on the treble staff and tap C–B below."]),
+            Build("tempo-match", "Mälzel Metronome", 1815, "Music Theory & Ear Lab", "Johann Nepomuk Mälzel (Vienna, 1815)",
+                "Patented by Johann Mälzel in 1815 and eagerly adopted by Beethoven, the clockwork metronome standardized exact beats-per-minute tempos across orchestras and practice rooms.",
+                "Listen to the pulsing metronome ticks and slide the brass BPM dial onto the matching tempo.",
+                ["Click ▶ Hear Pulse, drag the BPM slider (60–160), then click Lock BPM."]),
 
             // ── 5 World Atlas Desk ───────────────────────────────────────────
             Build("flag-match", "World Flag Atlas", 1794, "World Atlas Desk", "Historic Vexillology Lineage",

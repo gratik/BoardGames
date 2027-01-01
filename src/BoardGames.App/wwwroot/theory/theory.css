@@ -1,0 +1,76 @@
+/* Music Theory & Ear Lab — warm ebony & ivory conservatory wood with brass trim */
+body { background: radial-gradient(circle at 50% 0%, #2c1e16 0%, #0f0a07 75%); color: #f8f1e4; }
+
+.th-studio {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #b58c44;
+    background: linear-gradient(180deg, #211711 0%, #120c09 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(251, 211, 128, 0.22);
+}
+
+.th-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.th-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #f7d88b; letter-spacing: 0.02em; }
+.th-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.th-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #967032;
+    background: #0d0806;
+    color: #fde68a;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.th-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.th-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #8a6932;
+    background: #2e2017;
+    color: #f8f1e4;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.th-btn:hover { border-color: #f7d88b; }
+.th-btn.is-active, .th-btn.primary { background: #c99a3e; border-color: #fde68a; color: #160f08; }
+
+.th-stage {
+    position: relative;
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #594126;
+    background: #0d0907;
+    padding: 0.9rem;
+    overflow: hidden;
+}
+.th-stage .claw3d-canvas { width: 100%; max-width: 540px; height: 280px; border-radius: 8px; cursor: pointer; display: block; }
+.th-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
+
+.th-prompt { font-family: Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #faf3e3; text-align: center; }
+.th-choices { display: grid; grid-template-columns: repeat(2, minmax(128px, 1fr)); gap: 0.5rem; width: 100%; max-width: 360px; }
+.th-keys { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+.th-key {
+    min-width: 40px; height: 54px; border-radius: 4px 4px 8px 8px;
+    border: 1px solid #8a7e6b; background: linear-gradient(180deg, #fffdf7, #ebe3d0);
+    color: #1c1610; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    box-shadow: 0 3px 0 #6e6353;
+}
+.th-key.is-on { background: linear-gradient(180deg, #fde047, #d97706); border-color: #fef08a; color: #1a1104; }
+.th-staff { width: 320px; height: 118px; border-radius: 10px; background: #faf4e6; padding: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+.th-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; }
+.th-slider { display: flex; align-items: center; gap: 0.45rem; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #f7d88b; }
+.th-slider input[type="range"] { width: 160px; accent-color: #d4a64a; }
+
+canvas[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

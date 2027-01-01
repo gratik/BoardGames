@@ -120,3 +120,10 @@ All 10 upgrades across Science, Nav, and Reflex (`#269`–`#278`) are **complete
 
 ### Seamless Embeds, 3D Engine Evaluation, PBR Orbit & World Atlas Desk (`#284`–`#293`)
 All 10 items (`#284`–`#293`) are **complete** — zero nested vertical scrolling, interactive 360° cabinet rotation + PBR HDR IBL across all 36 standalone 3D games, `docs/3d-engine-evaluation.md`, and the 5-game `/atlas/` shelf (358 games across 20 shelves) recorded in [completed.md](completed.md).
+
+### Music Theory Lab, PCF Shadows & WebGPU Probe (`#294`, `#297`–`#303`)
+All 5 Music Theory games (`wwwroot/theory/`), rotatable 3D piano keyboard (`scale-builder3d.js`), PCF shadow helper (`em3d-utils.js`), and `detectWebGpu()` probe (`capabilities.js`) are **complete** (363 games, 21 shelves, 37 full-3D WebGL standalone games!) and recorded in [completed.md](completed.md).
+
+### Pending Enhancements
+- [ ] [#295](https://github.com/gratik/BoardGames/issues/295) **Rotatable 3D cabinet showcase viewer** for Handhelds & Tabletops (optional `🧊 3D Shell` button).
+- [ ] [#296](https://github.com/gratik/BoardGames/issues/296) **Automated Playwright regression check** for zero nested iframe scrolling across all embedded shelves.
