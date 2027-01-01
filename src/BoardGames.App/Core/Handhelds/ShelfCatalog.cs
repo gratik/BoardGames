@@ -32,7 +32,7 @@ public static class ShelfCatalog
         new("electromech", "Electromech", "EM", "Electromechanical", "cabinets", false, 28,
             "electromechanical coin-op cabinet pinball brass arcade", () => HandheldCatalog.Electromech),
         new("logic", "Word & logic", "Logic", "Word & logic", "puzzles", false, 185,
-            "word logic solitaire puzzle desk", () => HandheldCatalog.Logic),
+            "word logic crossword solitaire puzzle desk", () => HandheldCatalog.Logic),
         new("parlour", "Parlour & pub", "Pub", "Parlour dexterity", "cabinets", false, 44,
             "parlour pub table dexterity flick slide toss", () => HandheldCatalog.Parlour),
         new("paper", "Pen & paper", "Paper", "Pen & paper", "puzzles", false, 205,

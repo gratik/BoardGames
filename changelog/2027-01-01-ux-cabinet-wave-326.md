@@ -1,0 +1,3 @@
+- New: Upgraded `ArcadeCabinet` with breadcrumbs (`<Shelf> / <Game>`), a quick-jump shelf `<select>` dropdown (`B-370`, `B-381`), and a theater-mode toggle (`Alt+F` / `⛶`, `B-383`).
+- New: Upgraded `GameLobby` with a `Comfort` / `Compact` grid density toggle (`B-375`), one-click `Clear` pill when filters are active (`B-373`), empty-state recovery quick links (`B-387`), and `crossword` alias indexing in `ShelfCatalog` (`B-397`).
+- Better: Reconciled verified already-implemented `#326` checkboxes (`B-361`, `B-363`, `B-364`, `B-367`, `B-368`, `B-377`, `B-378`, `B-382`, `B-385`, `B-400`) in `docs/backlog-500.md`.

@@ -295,6 +295,11 @@
                     <button type="button" class="lobby-chip @(_wing == "hardware" ? "is-active" : null)" @onclick='() => JumpWing("hardware")'>🕹️ Retro <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "hardware" && FitsArcade(h))</span></button>
                     <button type="button" class="lobby-chip @(_wing == "cabinets" ? "is-active" : null)" @onclick='() => JumpWing("cabinets")'>⚙️ 3D Cabinets <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "cabinets" && FitsArcade(h))</span></button>
                     <button type="button" class="lobby-chip @(_wing == "labs" ? "is-active" : null)" @onclick='() => JumpWing("labs")'>🏛️ Labs <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "labs" && FitsArcade(h))</span></button>
+                    <button type="button" class="lobby-chip" @onclick="() => _compact = !_compact" aria-pressed="@(_compact ? "true" : "false")" title="Toggle compact grid density">@(_compact ? "▦ Comfort" : "▤ Compact")</button>
+                    @if (Filtered)
+                    {
+                        <button type="button" class="lobby-chip" @onclick="ClearFilters" title="Clear all active filters">✕ Clear</button>
+                    }
                 </div>
 
                 <details class="shelf-drawer" open="@(_category is not null || _arcadeFilter is not null)">
@@ -343,12 +348,20 @@
             }
             @if (ShownCount == 0)
             {
-                <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
-                    <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
+                <div class="lobby-no-match" role="status">
+                    <p>No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
+                        <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
+                    <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.35rem;">
+                        <button type="button" class="lobby-chip" @onclick='() => { ClearFilters(); _only3D = true; }'>Try Full 3D</button>
+                        <button type="button" class="lobby-chip" @onclick='() => JumpArcade("micro8")'>Try 8-Bit Museum</button>
+                        <button type="button" class="lobby-chip" @onclick='() => JumpArcade("sky")'>Try Sky Observatory</button>
+                        <button type="button" class="lobby-chip" @onclick='() => JumpArcade("scripts")'>Try Ancient Writing</button>
+                    </div>
+                </div>
             }
         }
 
-        <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
+        <div class="lobby-grid @(_compact ? "is-compact" : null)" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
             @for (int i = 0; i < GameCatalog.All.Count; i++)
             {
                 var game = GameCatalog.All[i];
@@ -558,7 +571,7 @@
     private int _seats, _time;
     private GameDescriptor? _pick;
     private Handheld? _arcadePick;
-    private bool _showMap, _showTimeline, _showHandhelds;
+    private bool _showMap, _showTimeline, _showHandhelds, _compact;
     private List<Handheld> _arcadeFavs = [];
     private List<Handheld> _arcadeRecent = [];
     private HashSet<string> _arcadeFavIds = new(StringComparer.Ordinal);

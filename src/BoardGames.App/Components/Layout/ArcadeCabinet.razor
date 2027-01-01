@@ -2,21 +2,29 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @* Unified 80s/90s console cabinet wrapper keeping standalone LCD, VFD, and Vectrex games inside the app shell. *@
-<section class="cabinet-shell" aria-label="@($"{Game.Name} console cabinet")" @onkeydown="OnKeyDown">
+<section class="cabinet-shell @(_theater ? "is-theater" : null)" aria-label="@($"{Game.Name} console cabinet")" @onkeydown="OnKeyDown">
     <div class="cabinet-bar">
         <button @ref="_backBtn" type="button" class="cab-btn cab-back" @onclick="OnClose" title="Back to deck (Alt+B)">
             ← Deck
         </button>
         <div class="cabinet-meta">
             <span class="cab-chip cab-chip-@Game.Folder">@Game.BadgeLabel</span>
+            <span class="cabinet-crumb" aria-label="Breadcrumb">@ShelfLabel /</span>
             <strong class="cabinet-name">@Game.Name</strong>
+            <select class="cab-jump" aria-label="Jump to game on this shelf" value="@Game.Id" @onchange="OnJumpSelect">
+                @foreach (var item in Shelf)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </select>
             <span class="cabinet-index">@ShelfPosition</span>
             <span class="cabinet-sub">@Game.KindLabel · @(Game.SupportsTwoPlayers ? "1–2 players" : "Solo")</span>
         </div>
         <div class="cabinet-actions">
-            <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge (Alt+[)" aria-label="Previous game">◀</button>
+            <button type="button" class="cab-btn" @onclick="Prev" title="Previous cartridge (Alt+[ / Alt+←)" aria-label="Previous game">◀</button>
             <button type="button" class="cab-btn" @onclick="Random" title="Random cartridge (Alt+R)" aria-label="Random game">🎲</button>
-            <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge (Alt+])" aria-label="Next game">▶</button>
+            <button type="button" class="cab-btn" @onclick="Next" title="Next cartridge (Alt+] / Alt+→)" aria-label="Next game">▶</button>
+            <button type="button" class="cab-btn" @onclick="() => _theater = !_theater" title="Theater mode (Alt+F)" aria-label="Toggle theater mode">@(_theater ? "🗗" : "⛶")</button>
             <button type="button" class="cab-btn" @onclick="() => _showGuide = true" title="Manual, History &amp; Tutorial (Alt+G)" aria-label="Game guide">📖 Guide</button>
             <button type="button" class="cab-btn cab-copy" @onclick="CopyLinkAsync" title="Copy shareable link" aria-label="Copy link">@(_copied ? "Copied!" : "Link")</button>
             <a class="cab-btn" href="@Game.Url" target="_top" rel="noopener noreferrer" title="Open standalone page" aria-label="Open fullscreen">↗</a>
@@ -43,6 +51,16 @@
     private string? _focusedId;
     private bool _copied;
     private bool _showGuide;
+    private bool _theater;
+
+    private string ShelfLabel => ShelfCatalog.For(Game.Folder).ChipLabel;
+
+    private Task OnJumpSelect(ChangeEventArgs e)
+    {
+        var id = e.Value?.ToString();
+        var match = Shelf.FirstOrDefault(x => x.Id == id);
+        return match is not null ? OnSwitch.InvokeAsync(match) : Task.CompletedTask;
+    }
 
     private string EmbedUrl => BuildEmbedUrl(Game.Url);
 
@@ -135,10 +153,17 @@
         {
             "b" => OnClose.InvokeAsync(),
             "g" => OpenGuide(),
+            "f" => ToggleTheater(),
             "[" or "arrowleft" => Prev(),
             "]" or "arrowright" => Next(),
             "r" => Random(),
             _ => Task.CompletedTask,
         };
+    }
+
+    private Task ToggleTheater()
+    {
+        _theater = !_theater;
+        return Task.CompletedTask;
     }
 }

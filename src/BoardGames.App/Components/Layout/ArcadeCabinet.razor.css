@@ -144,7 +144,30 @@
     background: transparent;
 }
 
+.cabinet-crumb {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.cab-jump {
+    max-width: 170px;
+    padding: 0.16rem 0.35rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+}
+
+.cabinet-shell.is-theater { max-width: 100%; }
+.cabinet-shell.is-theater .cabinet-meta .cabinet-sub,
+.cabinet-shell.is-theater .cabinet-crumb,
+.cabinet-shell.is-theater .cab-jump { display: none; }
+
 @media (max-width: 640px) {
-    .cabinet-sub, .cabinet-index { display: none; }
+    .cabinet-sub, .cabinet-index, .cabinet-crumb, .cab-jump { display: none; }
     .cabinet-frame { min-height: 460px; }
 }

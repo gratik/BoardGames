@@ -427,33 +427,33 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 
 ## 9. Search, Help, Command Palette & Navigation UX (`B-361`–`B-400`)
 
-- [ ] `B-361` Include **all 207+ standalone games** inside `HelpDialog.razor` sidebar search (unified with the 176 board games!).
+- [x] `B-361` Include **all 207+ standalone games** inside `HelpDialog.razor` sidebar search (unified with the 176 board games!).
 - [ ] `B-362` Add typo-tolerant trigram/edit-distance-1 fallback matching to `CommandPalette.razor`.
-- [ ] `B-363` Add `@3d` magic filter prefix to `CommandPalette.razor` listing every full-3D game.
-- [ ] `B-364` Add `@duel` magic filter prefix to `CommandPalette.razor` listing every 2-player game.
+- [x] `B-363` Add `@3d` magic filter prefix to `CommandPalette.razor` listing every full-3D game.
+- [x] `B-364` Add `@duel` magic filter prefix to `CommandPalette.razor` listing every 2-player game.
 - [ ] `B-365` Add `@new` magic filter prefix to `CommandPalette.razor` highlighting newest shelves.
 - [ ] `B-366` Add `CommandPalette` recent-queries & recently-launched memory (`localStorage`).
-- [ ] `B-367` Add favorite/star pin toggle directly on every unified lobby card & Command Palette item.
-- [ ] `B-368` Add "Pinned Favorites" compact shelf row at top of lobby when user has starred games.
+- [x] `B-367` Add favorite/star pin toggle directly on every unified lobby card & Command Palette item.
+- [x] `B-368` Add "Pinned Favorites" compact shelf row at top of lobby when user has starred games.
 - [ ] `B-369` Add "Continue Playing" resume strip showing last 3 played games (board + standalone).
-- [ ] `B-370` Add shelf dropdown quick-jump selector inside `ArcadeCabinet.razor` top bar.
+- [x] `B-370` Add shelf dropdown quick-jump selector inside `ArcadeCabinet.razor` top bar.
 - [x] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
 - [x] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
-- [ ] `B-373` Add "Clear All Filters" button appearing automatically when 2+ lobby filters are active.
+- [x] `B-373` Add "Clear All Filters" button appearing automatically when 2+ lobby filters are active.
 - [ ] `B-374` Add lobby sort selector (`Featured`, `A–Z`, `Newest`, `Oldest`, `Most Played`).
-- [ ] `B-375` Add lobby grid density toggle (`Comfort` / `Compact` / `List`).
+- [x] `B-375` Add lobby grid density toggle (`Comfort` / `Compact` / `List`).
 - [ ] `B-376` Preserve lobby scroll position and active filter state when returning from `ArcadeCabinet`.
-- [ ] `B-377` Add URL query sync (`?shelf=clocks&q=sun`) so filtered lobby views are bookmarkable & shareable.
-- [ ] `B-378` Add hover preview card tooltip showing year, origin, controls & 3D badge on desktop lobby cards.
+- [x] `B-377` Add URL query sync (`?shelf=clocks&q=sun`) so filtered lobby views are bookmarkable & shareable.
+- [x] `B-378` Add hover preview card tooltip showing year, origin, controls & 3D badge on desktop lobby cards.
 - [ ] `B-379` Add collapsible Bento Command Deck toggle for focused wall-of-games browsing.
 - [ ] `B-380` Add smooth shelf filter count transitions avoiding layout shift (CLS = 0).
-- [ ] `B-381` Add breadcrumbs (`Home / Clocks & Timers / Sundial Shadow`) inside `ArcadeCabinet.razor`.
-- [ ] `B-382` Add "Copy Share Link" toast feedback button inside `ArcadeCabinet.razor` (`/?arcade=<id>`).
-- [ ] `B-383` Add fullscreen theater toggle (`F`) inside `ArcadeCabinet.razor` hiding top chrome cleanly.
+- [x] `B-381` Add breadcrumbs (`Home / Clocks & Timers / Sundial Shadow`) inside `ArcadeCabinet.razor`.
+- [x] `B-382` Add "Copy Share Link" toast feedback button inside `ArcadeCabinet.razor` (`/?arcade=<id>`).
+- [x] `B-383` Add fullscreen theater toggle (`F`) inside `ArcadeCabinet.razor` hiding top chrome cleanly.
 - [ ] `B-384` Add compact `Random from Current Filter` button next to Surprise Me.
-- [ ] `B-385` Add global `/` search shortcut focus guard skipping active inputs/iframes safely.
+- [x] `B-385` Add global `/` search shortcut focus guard skipping active inputs/iframes safely.
 - [ ] `B-386` Add keyboard `J`/`K` navigation through filtered lobby cards.
-- [ ] `B-387` Add instant empty-state recovery links ("Did you mean...") when lobby search yields 0 matches.
+- [x] `B-387` Add instant empty-state recovery links ("Did you mean...") when lobby search yields 0 matches.
 - [ ] `B-388` Add grouped shelf headers when viewing `All Games` sorted by shelf.
 - [ ] `B-389` Add dark/light Retro Tech OS accent theme presets (`Amber`, `Phosphor`, `Cobalt`, `Coral`).
 - [ ] `B-390` Add automatic system `prefers-color-scheme` sync option in Theme menu.
@@ -463,10 +463,10 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-394` Add `CommandPalette` direct jump to specific `docs` actions (`Graphics`, `Help`, `Timeline`, `Map`, `Tv`).
 - [ ] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Guide`, `Pin`).
 - [ ] `B-396` Add unified "All Scores & Stats" drawer tab merging board game wins and arcade high scores.
-- [ ] `B-397` Add search alias indexing (`crossword`→`logic`, `pinball`→`electromech`, `piano`→`theory`, `globe`→`atlas`, `solar`→`sky`, `morse`→`scripts`).
+- [x] `B-397` Add search alias indexing (`crossword`→`logic`, `pinball`→`electromech`, `piano`→`theory`, `globe`→`atlas`, `solar`→`sky`, `morse`→`scripts`).
 - [ ] `B-398` Add `Ctrl+Shift+R` confirmation guard avoiding accidental loss during active match.
 - [ ] `B-399` Add mobile bottom-sheet variant for `CommandPalette` on `<640px` viewports.
-- [ ] `B-400` Add automated test verifying every single shelf chip count equals the rendered matching card count.
+- [x] `B-400` Add automated test verifying every single shelf chip count equals the rendered matching card count.
 
 ---
 
