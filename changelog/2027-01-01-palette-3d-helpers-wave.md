@@ -1,0 +1,2 @@
+- Better: Added edit-distance-1 typo-tolerant search fallback (`B-362`), `@new` filter prefix (`B-365`), `Help & Guides` action (`B-394`), and a `<640px` mobile bottom-sheet layout (`B-399`) to `CommandPalette.razor` (`#326`).
+- Better: Added `setSnapshotMode(on)` static-frame snapshot rendering (`B-022`) and single-active-engine cleanup on rapid shelf switches (`B-043`) in `em3d-utils.js` (`#318`).

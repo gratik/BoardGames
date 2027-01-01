@@ -60,6 +60,11 @@ function pbrProfile(name, hex) {
 
 export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.02]) {
     const B = await loadBabylon();
+    // Dispose any lingering previous engine on rapid shelf switches to avoid WebGL context-limit warnings (B-043).
+    if (window.__bgActiveEmEngine && typeof window.__bgActiveEmEngine.dispose === 'function') {
+        try { window.__bgActiveEmEngine.dispose(); } catch { /* already disposed */ }
+        window.__bgActiveEmEngine = null;
+    }
     const glCanvas = document.createElement('canvas');
     glCanvas.className = 'claw3d-canvas';
     glCanvas.setAttribute('aria-label', 'Interactive 3D cabinet (drag to rotate, scroll to zoom, R to reset)');
@@ -84,6 +89,7 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     container.appendChild(orbitHud);
 
     const engine = new B.Engine(glCanvas, true, { preserveDrawingBuffer: true, stencil: false, antialias: true });
+    window.__bgActiveEmEngine = engine;
     const scene = new B.Scene(engine);
     scene.clearColor = new B.Color4(clearHex[0], clearHex[1], clearHex[2], 1);
 
@@ -509,9 +515,17 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         else if (fps > 50 && currentScale > 1) { currentScale = 1; engine.setHardwareScalingLevel(currentScale); }
     };
 
+    const setSnapshotMode = (on) => {
+        // Optional snapshot rendering for static/idle frames on capable Babylon engines (B-022).
+        if (typeof engine.snapshotRenderingMode === 'number' && typeof B.Constants?.SNAPSHOTRENDERING_STANDARD === 'number') {
+            engine.snapshotRenderingMode = B.Constants.SNAPSHOTRENDERING_STANDARD;
+            engine.snapshotRendering = Boolean(on);
+        }
+    };
+
     return {
         B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque, addGlassCover, addLedBeacon, createCoinMesh, addScrewCorners, addContactShadow,
-        createPawnMesh, createSpurGear, createDialRing, createPrismMesh, createCoiledCord, addSkyboxDome, addDustMotes, setLightRig, enableGlow, adaptScaling,
+        createPawnMesh, createSpurGear, createDialRing, createPrismMesh, createCoiledCord, addSkyboxDome, addDustMotes, setLightRig, enableGlow, adaptScaling, setSnapshotMode,
         isTabVisible() { return typeof document === 'undefined' || !document.hidden; },
         isInViewport() { return inViewport; },
         castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
@@ -534,6 +548,7 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
             });
             orbitHud.remove();
             scene.dispose();
+            if (window.__bgActiveEmEngine === engine) window.__bgActiveEmEngine = null;
             engine.dispose();
             glCanvas.remove();
         },

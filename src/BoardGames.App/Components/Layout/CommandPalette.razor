@@ -38,7 +38,7 @@
             <div class="cmd-foot">
                 <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
                 <span><kbd>Enter</kbd> Launch</span>
-                <span><kbd>@@3d</kbd> <kbd>@@duel</kbd> <kbd>@@labs</kbd> <kbd>@@shelf</kbd> Filter</span>
+                <span><kbd>@@3d</kbd> <kbd>@@duel</kbd> <kbd>@@labs</kbd> <kbd>@@new</kbd> <kbd>@@shelf</kbd> Filter</span>
                 <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> Anytime</span>
             </div>
         </div>
@@ -89,6 +89,7 @@
         if (string.IsNullOrWhiteSpace(query)) return 10;
         var tokens = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var hay = $"{title} {meta} {extra}";
+        var hayWords = hay.Split([' ', '-', '·', ':', ',', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
         int score = 0;
         foreach (var tok in tokens)
         {
@@ -96,9 +97,26 @@
             else if (title.StartsWith(tok, StringComparison.OrdinalIgnoreCase)) score += 80;
             else if (title.Contains(tok, StringComparison.OrdinalIgnoreCase)) score += 45;
             else if (hay.Contains(tok, StringComparison.OrdinalIgnoreCase)) score += 20;
+            else if (tok.Length >= 4 && hayWords.Any(w => IsEditDistanceOne(tok, w))) score += 12; // B-362 typo-tolerant fallback
             else return -1;
         }
         return score;
+    }
+
+    private static bool IsEditDistanceOne(string a, string b)
+    {
+        if (Math.Abs(a.Length - b.Length) > 1) return false;
+        int i = 0, j = 0, diffs = 0;
+        while (i < a.Length && j < b.Length)
+        {
+            if (char.ToLowerInvariant(a[i]) == char.ToLowerInvariant(b[j])) { i++; j++; continue; }
+            if (++diffs > 1) return false;
+            if (a.Length > b.Length) i++;
+            else if (b.Length > a.Length) j++;
+            else { i++; j++; }
+        }
+        if (i < a.Length || j < b.Length) diffs++;
+        return diffs == 1;
     }
 
     private List<CmdItem> Filtered(out int totalMatches)
@@ -159,6 +177,7 @@
         AddAction("Browse 8-Bit Computer Museum", "6 rotatable 3D systems + histories: BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, C64, Amstrad CPC 464", "bbc micro oric atmos zx spectrum atari 800xl commodore c64 amstrad cpc 464 8-bit museum computer retro", "shelf:micro8");
         AddAction("Browse Text Adventures", "6 original interactive fiction homages (1976–1987): Lantern Hollow, Brass Postbox, Abbey of Bells, Orbital Parcel, Glass Bog, Station Signal", "text adventure interactive fiction parser z-machine pdp-10 story lantern hollow brass postbox abbey bells orbital parcel glass bog station signal", "shelf:textadv");
         AddAction("Open Encyclopedia of Games", "10 cited genre histories with diagrams, timelines, sources & playable links", "encyclopedia wiki research history lore sources citations diagrams timeline archive", "encyclopedia");
+        AddAction("Help & Guides", "Rules, manuals & history", "help manual guide docs", "help");
         AddAction("World Map", "196 countries", "world map atlas geography", "map");
         AddAction("Historical Timeline", "3000 BCE → Today", "timeline history era", "timeline");
         AddAction("CvC TV", "Watch computers play", "cvc tv watch ai", "tv");
@@ -187,6 +206,7 @@
             if (shelfFilter == "3d") { if (!h.IsFull3D) continue; }
             else if (shelfFilter == "duel") { if (!h.SupportsTwoPlayers) continue; }
             else if (shelfFilter == "labs") { if (h.Wing != "labs") continue; }
+            else if (shelfFilter == "new") { if (h.Folder is not ("sky" or "scripts" or "micro8" or "textadv")) continue; } // B-365 newest shelves
             else if (shelfFilter is not null && !h.Folder.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase) && !h.BadgeLabel.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase)) continue;
             string players = h.SupportsTwoPlayers ? "1–2P" : "Solo";
             int s = MatchScore(q, h.Name, $"{h.KindLabel} · {players}", $"{h.BadgeLabel} {h.Folder} {h.Wing} {(h.IsFull3D ? "3d webgl" : "")} arcade {h.Tagline}");

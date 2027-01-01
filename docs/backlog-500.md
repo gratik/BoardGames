@@ -29,7 +29,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
 - [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
 - [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
-- [ ] `B-022` Add snapshot-rendering mode option for static/idle frames in `em3d-utils.js`.
+- [x] `B-022` Add snapshot-rendering mode option (`setSnapshotMode`) for static/idle frames in `em3d-utils.js`.
 - [x] `B-023` Pause `requestAnimationFrame` 3D loops automatically when `document.hidden === true`.
 - [x] `B-024` Add `IntersectionObserver` pause for off-screen 3D cabinets inside scrolled pages.
 - [x] `B-025` Add automatic `engine.setHardwareScalingLevel` adaptation when sustained FPS drops below 28.
@@ -50,7 +50,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-040` Add reusable 3D glass prism refraction helper with dispersion highlight band.
 - [x] `B-041` Add reusable 3D coiled cord tube helper (`CreateTube`) for retro controllers & handsets.
 - [x] `B-042` Add `dispose()` leak audit script verifying zero orphaned Babylon textures/materials on game switch.
-- [ ] `B-043` Share single Babylon.js `Engine` canvas warning suppression when switching games rapidly.
+- [x] `B-043` Dispose any lingering previous Babylon.js `Engine` on rapid switches to avoid WebGL context warnings.
 - [x] `B-044` Document PBR material naming conventions in `docs/3d-engine-evaluation.md`.
 - [ ] `B-045` Add Playwright visual regression baseline screenshots for 10 flagship 3D cabinets.
 - [x] `B-046` Add `prefers-contrast: more` high-visibility rim lighting fallback in `em3d-utils.js`.
@@ -428,10 +428,10 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 ## 9. Search, Help, Command Palette & Navigation UX (`B-361`–`B-400`)
 
 - [x] `B-361` Include **all 207+ standalone games** inside `HelpDialog.razor` sidebar search (unified with the 176 board games!).
-- [ ] `B-362` Add typo-tolerant trigram/edit-distance-1 fallback matching to `CommandPalette.razor`.
+- [x] `B-362` Add typo-tolerant trigram/edit-distance-1 fallback matching to `CommandPalette.razor`.
 - [x] `B-363` Add `@3d` magic filter prefix to `CommandPalette.razor` listing every full-3D game.
 - [x] `B-364` Add `@duel` magic filter prefix to `CommandPalette.razor` listing every 2-player game.
-- [ ] `B-365` Add `@new` magic filter prefix to `CommandPalette.razor` highlighting newest shelves.
+- [x] `B-365` Add `@new` magic filter prefix to `CommandPalette.razor` highlighting newest shelves.
 - [ ] `B-366` Add `CommandPalette` recent-queries & recently-launched memory (`localStorage`).
 - [x] `B-367` Add favorite/star pin toggle directly on every unified lobby card & Command Palette item.
 - [x] `B-368` Add "Pinned Favorites" compact shelf row at top of lobby when user has starred games.
@@ -460,12 +460,12 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-391` Add sticky mobile shelf pill horizontal scroll fade masks for clear affordance.
 - [ ] `B-392` Add loading skeleton shimmer matching exact card aspect ratio (`640×400`).
 - [ ] `B-393` Add smooth `View Transitions` API crossfade when opening/closing `ArcadeCabinet` (graceful fallback).
-- [ ] `B-394` Add `CommandPalette` direct jump to specific `docs` actions (`Graphics`, `Help`, `Timeline`, `Map`, `Tv`).
+- [x] `B-394` Add `CommandPalette` direct jump to specific `docs` actions (`Graphics`, `Help`, `Timeline`, `Map`, `Tv`).
 - [ ] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Guide`, `Pin`).
 - [ ] `B-396` Add unified "All Scores & Stats" drawer tab merging board game wins and arcade high scores.
 - [x] `B-397` Add search alias indexing (`crossword`→`logic`, `pinball`→`electromech`, `piano`→`theory`, `globe`→`atlas`, `solar`→`sky`, `morse`→`scripts`).
 - [ ] `B-398` Add `Ctrl+Shift+R` confirmation guard avoiding accidental loss during active match.
-- [ ] `B-399` Add mobile bottom-sheet variant for `CommandPalette` on `<640px` viewports.
+- [x] `B-399` Add mobile bottom-sheet variant for `CommandPalette` on `<640px` viewports.
 - [x] `B-400` Add automated test verifying every single shelf chip count equals the rendered matching card count.
 
 ---

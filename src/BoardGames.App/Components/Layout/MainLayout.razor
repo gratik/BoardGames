@@ -409,6 +409,9 @@
                 else
                     await ViewModel.OpenGameAsync(GameCatalog.All[System.Random.Shared.Next(GameCatalog.All.Count)].Type);
                 break;
+            case "help":
+                ViewModel.ToggleHelp();
+                break;
             case "map":
             case "timeline":
                 await ViewModel.OpenLobbyAsync();
