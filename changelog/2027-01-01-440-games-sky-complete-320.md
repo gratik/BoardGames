@@ -1,0 +1,2 @@
+- New: Completed **all 30/30 items** in `#320` (`B-081`–`B-110`, Astronomy & Sky Observatory `/sky/`, now **17 playable games** and **440 total games** across 27 shelves!) with **Saros Gear**, **Astrolabe Dial**, **Star Spectrum**, **Eclipse Line**, **Parallax Arc**, **Comet Tail**, **Pulsar Map**, **Transit Dip**, and **Sidereal Bridge**.
+- Better: Added Northern/Southern hemisphere flip + radial terminator glow to `moon-phase` (`B-094`, `B-110`) and a live tilting brass balance beam SVG to `planet-weight` (`B-097`).

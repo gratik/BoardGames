@@ -111,23 +111,23 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-091` Capture 5 distinct `.webp` previews for `/sky/` and verify SHA-256 uniqueness.
 - [x] `B-092` Add Saturn ring mesh & Galilean moons orbiting Jupiter inside `orrery3d.js`.
 - [x] `B-093` Add brass hand-crank animation driving gear ratios proportionally in `orrery3d.js`.
-- [ ] `B-094` Add 3D terminator shadow sphere mode for `moon-phase`.
+- [x] `B-094` Add 3D terminator shadow sphere mode for `moon-phase`.
 - [x] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
 - [x] `B-096` Add live animated meteor streak canvas to `meteor-shower`.
-- [ ] `B-097` Add 3D brass balance beam scale comparison to `planet-weight`.
+- [x] `B-097` Add 3D brass balance beam scale comparison to `planet-weight`.
 - [x] `B-098` Add Messier deep-sky object catalog quiz (`messier-log`).
 - [x] `B-099` Add Kepler's Third Law orbital period estimator (`kepler-ratio`).
 - [x] `B-100` Add refracting brass telescope eyepiece inversion challenge (`lens-focus`).
-- [ ] `B-101` Add Antikythera eclipse prediction Saros wheel mini-game (`saros-gear`).
-- [ ] `B-102` Add astrolabe altitude-to-hour brass rete puzzle (`astrolabe-dial`).
-- [ ] `B-103` Add spectral star class O-B-A-F-G-K-M colour temperature match (`star-spectrum`).
-- [ ] `B-104` Add solar/lunar eclipse alignment geometry game (`eclipse-line`).
-- [ ] `B-105` Add binary star parallax distance estimator (`parallax-arc`).
-- [ ] `B-106` Add comet tail solar-wind direction puzzle (`comet-tail`).
-- [ ] `B-107` Add Voyager Golden Record pulsar map angle matcher (`pulsar-map`).
-- [ ] `B-108` Add exoplanet transit light-curve dip detector (`transit-dip`).
-- [ ] `B-109` Add sundial-to-sidereal-time conversion bonus bridge linking `/clocks/` and `/sky/`.
-- [ ] `B-110` Add seasonal sky hemisphere toggle (Northern / Southern sky charts).
+- [x] `B-101` Add Antikythera eclipse prediction Saros wheel mini-game (`saros-gear`).
+- [x] `B-102` Add astrolabe altitude-to-hour brass rete puzzle (`astrolabe-dial`).
+- [x] `B-103` Add spectral star class O-B-A-F-G-K-M colour temperature match (`star-spectrum`).
+- [x] `B-104` Add solar/lunar eclipse alignment geometry game (`eclipse-line`).
+- [x] `B-105` Add binary star parallax distance estimator (`parallax-arc`).
+- [x] `B-106` Add comet tail solar-wind direction puzzle (`comet-tail`).
+- [x] `B-107` Add Voyager Golden Record pulsar map angle matcher (`pulsar-map`).
+- [x] `B-108` Add exoplanet transit light-curve dip detector (`transit-dip`).
+- [x] `B-109` Add sundial-to-sidereal-time conversion bonus bridge linking `/clocks/` and `/sky/`.
+- [x] `B-110` Add seasonal sky hemisphere toggle (Northern / Southern sky charts).
 
 ---
 

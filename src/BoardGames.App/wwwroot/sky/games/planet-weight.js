@@ -52,13 +52,25 @@ export function createPlanetWeight({ mode = 'a' } = {}) {
             out.textContent = `${guess} kg`;
             const rng = document.createElement('input');
             rng.type = 'range'; rng.min = '5'; rng.max = '150'; rng.value = String(guess);
-            rng.addEventListener('input', () => { guess = Number(rng.value); out.textContent = `${guess} kg`; });
+            const scaleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            scaleSvg.setAttribute('viewBox', '0 0 220 74'); scaleSvg.setAttribute('width', '220'); scaleSvg.setAttribute('height', '74');
+            const drawBeam = () => {
+                const tilt = Math.max(-18, Math.min(18, ((guess - cur.base) / cur.base) * 20));
+                scaleSvg.innerHTML = `<polygon points="100,66 120,66 110,40" fill="#b4832c"/>
+                    <g transform="translate(110 40) rotate(${tilt.toFixed(1)})">
+                        <rect x="-76" y="-3" width="152" height="6" rx="3" fill="#eab308"/>
+                        <circle cx="-68" cy="-10" r="9" fill="#93c5fd"/><text x="-68" y="-22" text-anchor="middle" font-size="9" fill="#cbd5e1">Earth</text>
+                        <circle cx="68" cy="-10" r="9" fill="#fde68a"/><text x="68" y="-22" text-anchor="middle" font-size="9" fill="#fde68a">${cur.name}</text>
+                    </g>`;
+            };
+            drawBeam();
+            rng.addEventListener('input', () => { guess = Number(rng.value); out.textContent = `${guess} kg`; drawBeam(); });
             wrap.append(rng, out);
             const btn = document.createElement('button');
             btn.type = 'button'; btn.className = 'sk-btn primary'; btn.textContent = '⚖ Weigh Sample';
             btn.disabled = over;
             btn.addEventListener('click', () => { playChime?.(500, 0.14); this.lock(); redraw(); });
-            host.append(title, sub, wrap, btn);
+            host.append(title, scaleSvg, sub, wrap, btn);
         },
     };
 }

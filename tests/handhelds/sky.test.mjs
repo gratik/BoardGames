@@ -8,8 +8,8 @@ function byId(id) {
     return g;
 }
 
-test('sky catalog has all 8 astronomy games with metadata', () => {
-    assert.equal(GAMES.length, 8);
+test('sky catalog has all 17 astronomy games with metadata', () => {
+    assert.equal(GAMES.length, 17);
     for (const g of GAMES) {
         assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
@@ -63,4 +63,27 @@ test('lens-focus validates refractor magnification ratios', () => {
     const lf = byId('lens-focus').create({ mode: 'a' });
     assert.equal(lf.guess(`${lf.current.mag}×`), true);
     assert.equal(lf.score, 125);
+});
+
+test('remaining #320 games and moon-phase hemisphere flip work', () => {
+    const mp = byId('moon-phase').create({ mode: 'a' });
+    assert.equal(mp.hemisphere, 'north');
+    mp.toggleHemisphere();
+    assert.equal(mp.hemisphere, 'south');
+
+    for (const [id, fn] of [
+        ['saros-gear', (g) => g.guess(g.current.ans)],
+        ['astrolabe-dial', (g) => g.guess(g.current.ans)],
+        ['star-spectrum', (g) => g.guess(g.current.cls)],
+        ['eclipse-line', (g) => g.guess(g.current.ans)],
+        ['parallax-arc', (g) => g.guess(g.current.d)],
+        ['comet-tail', (g) => g.guess(g.current.ans)],
+        ['pulsar-map', (g) => g.guess(g.current.ans)],
+        ['transit-dip', (g) => g.guess(g.current.dip)],
+        ['sidereal-bridge', (g) => g.guess(g.current.ans)],
+    ]) {
+        const g = byId(id).create({ mode: 'a' });
+        assert.equal(fn(g), true, `${id} should accept its exact answer`);
+        assert.ok(g.score > 0, `${id} should score`);
+    }
 });

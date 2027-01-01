@@ -417,6 +417,15 @@ public static class HandheldCatalog
         new("messier-log", "Messier Catalog", "Identify iconic nebulae, clusters, and galaxies from Charles Messier’s 1774 deep-sky list.", "sky"),
         new("kepler-ratio", "Kepler’s Law", "Calculate planetary orbital periods from semi-major axis distance using P² = a³.", "sky"),
         new("lens-focus", "Lens & Focus", "Compute refracting telescope magnification from objective and eyepiece focal lengths.", "sky"),
+        new("saros-gear", "Saros Gear", "Predict repeating solar and lunar eclipses using the 18-year Antikythera Saros wheel.", "sky"),
+        new("astrolabe-dial", "Astrolabe Dial", "Read star altitude angles from the brass alidade rule of a classic mariner’s astrolabe.", "sky"),
+        new("star-spectrum", "Star Spectrum", "Match glowing blue, yellow, orange, and red stars to the O-B-A-F-G-K-M spectral scale.", "sky"),
+        new("eclipse-line", "Eclipse Line", "Spot solar eclipses, lunar eclipses, and quarter alignments in Sun–Earth–Moon geometry.", "sky"),
+        new("parallax-arc", "Parallax Arc", "Measure star distances in parsecs from tiny parallax angles (d = 1 / p).", "sky"),
+        new("comet-tail", "Comet Tail", "Point the glowing comet ion tail directly away from the blowing solar wind.", "sky"),
+        new("pulsar-map", "Pulsar Map", "Decode the 1977 Voyager Golden Record 14-pulsar galactic triangulation diagram.", "sky"),
+        new("transit-dip", "Transit Dip", "Detect orbiting exoplanets by spotting U-shaped dips in starlight photometer curves.", "sky"),
+        new("sidereal-bridge", "Sidereal Bridge", "Convert between mean solar sundial time (24h 00m) and star-fixed sidereal time (23h 56m).", "sky"),
     ];
 
     /// <summary>8-bit home microcomputer history museum (BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, Commodore 64, Amstrad CPC 464).</summary>
