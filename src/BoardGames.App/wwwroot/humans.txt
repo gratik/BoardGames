@@ -1,0 +1,5 @@
+/* Board Games OS — Living Encyclopedia & Playable Arcade */
+Platform: .NET 11 / Blazor Server / Babylon.js 9
+Catalog: 401 playable games across 27 standalone shelves
+Research: Encyclopedia of Games & Play (/encyclopedia/)
+Standards: Clean-room original open-source tributes (zero copyrighted ROMs or trademarks)

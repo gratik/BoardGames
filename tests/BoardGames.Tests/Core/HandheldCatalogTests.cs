@@ -174,9 +174,20 @@ public class HandheldCatalogTests
         {
             Assert.Contains(id, allIds);
         }
-        Assert.Equal(46, HandheldCatalog.Full3DIds.Count);
-        Assert.Equal(98, HandheldCatalog.Every.Count(h => h.HasShell3D));
+        Assert.Equal(52, HandheldCatalog.Full3DIds.Count);
+        Assert.Equal(104, HandheldCatalog.Every.Count(h => h.HasShell3D));
         Assert.Equal(61, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
+    }
+
+    [Fact]
+    public void PreviewImages_StayUnderSizeBudget()
+    {
+        // Automated preview weight guard (B-485): keep every card thumbnail lean (<120 KB).
+        foreach (var game in HandheldCatalog.Every)
+        {
+            var len = new FileInfo(Path.Combine(WebRoot(), game.Picture)).Length;
+            Assert.True(len < 120 * 1024, $"{game.Picture} exceeds 120 KB ({len} bytes)");
+        }
     }
 
     [Fact]

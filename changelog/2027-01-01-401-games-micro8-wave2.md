@@ -1,0 +1,2 @@
+- New: Crossed the 400-game milestone with 6 more original open-source 8-Bit Computer History Museum games (401 total, 2 per system): Teletext Quiz (BBC Micro), Atmos Echo (Oric Atmos), Chalk Knight (ZX Spectrum), Mesa Rescue (Atari 800XL), Synth Bounce (Commodore 64), and Crate Lift (Amstrad CPC 464).
+- Better: Added `humans.txt`, `/.well-known/security.txt`, and an automated `<120 KB` preview `.webp` size budget check in `HandheldCatalogTests`.

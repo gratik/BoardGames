@@ -19,7 +19,7 @@ export const SYSTEMS = [
         flagship: 'star-courier',
         history: 'Commissioned for the BBC Computer Literacy Project and unveiled in December 1981, Acorn’s BBC Micro became the backbone of British school computing throughout the 1980s. Its unusually fast 2 MHz 6502A, crisp BBC BASIC with inline assembler, and generous expansion ports inspired a generation of programmers — and helped fund Acorn’s creation of the ARM processor architecture found in billions of modern devices.',
         legacy: 'Launched BBC BASIC, inline 6502 assembly in schools, Mode 7 teletext graphics, and early British wireframe 3D space trading games.',
-        planned: ['Star Courier (playable)', 'Acorn Chasm', 'Teletext Quiz', 'Owl Cipher', 'Vectra Pod'],
+        planned: ['Star Courier (playable)', 'Teletext Quiz (playable)', 'Acorn Chasm', 'Owl Cipher', 'Vectra Pod'],
     },
     {
         id: 'oric',
@@ -38,7 +38,7 @@ export const SYSTEMS = [
         flagship: 'canyon-glider',
         history: 'Building on 1982’s Oric-1, Tangerine launched the dramatic crimson-and-black Oric Atmos in early 1984 with a vastly improved full-travel keyboard, updated BASIC ROM, and built-in GI AY-3-8912 sound synthesizer. Though overshadowed in Britain by the ZX Spectrum and C64, the Atmos achieved a fiercely loyal following in France, where enthusiasts kept publishing games and magazines for decades.',
         legacy: 'Celebrated for bold industrial design, crisp AY-3-8912 sound effects, and clever serial-attribute colour palettes.',
-        planned: ['Canyon Glider (playable)', 'Redline Drift', 'Lantern Vault', 'Atmos Echo', 'Spire Jump'],
+        planned: ['Canyon Glider (playable)', 'Atmos Echo (playable)', 'Redline Drift', 'Lantern Vault', 'Spire Jump'],
     },
     {
         id: 'spectrum',
@@ -57,7 +57,7 @@ export const SYSTEMS = [
         flagship: 'lamp-runner',
         history: 'Released in April 1982 at a breakthrough £175 price for the 48K model, Clive Sinclair’s compact rubber-keyed micro democratized bedroom coding across Europe. Its quirky 8×8 attribute cells produced the unmistakable "colour clash" aesthetic, while thousands of small independent studios shipped inventive platformers, isometric adventures, and arcade hits on cassette tape.',
         legacy: 'Iconic 4-stripe rainbow corner flash, unmistakable loading-stripe border tones, and the spark behind Britain’s bedroom-coding boom.',
-        planned: ['Lamp Runner (playable)', 'Jet Packyard', 'Clash Match', 'Byte Maze', 'Chalk Knight'],
+        planned: ['Lamp Runner (playable)', 'Chalk Knight (playable)', 'Jet Packyard', 'Clash Match', 'Byte Maze'],
     },
     {
         id: 'atari800xl',
@@ -76,7 +76,7 @@ export const SYSTEMS = [
         flagship: 'ore-burrow',
         history: 'Introduced in late 1983 as the flagship of Atari’s refined XL line, the 800XL dressed custom ANTIC, GTIA, and POKEY co-processors inside a sleek cream-and-espresso ribbed wedge with brushed silver function keys. Built-in Atari BASIC, hardware scrolling, Display List Interrupts, and four-channel POKEY audio made it an arcade powerhouse at home.',
         legacy: 'Renowned for vibrant rainbow palettes, silky hardware scrolling, and unmistakable metallic POKEY arpeggios.',
-        planned: ['Ore Burrow (playable)', 'Canyon Wing', 'Star Ridge', 'Pokey Drop', 'Mesa Rescue'],
+        planned: ['Ore Burrow (playable)', 'Mesa Rescue (playable)', 'Canyon Wing', 'Star Ridge', 'Pokey Drop'],
     },
     {
         id: 'c64',
@@ -95,7 +95,7 @@ export const SYSTEMS = [
         flagship: 'sky-bastion',
         history: 'Launched in August 1982 inside the iconic thick beige "breadbin" casing, the Commodore 64 paired 64 KB of RAM with two legendary custom chips: the VIC-II (smooth hardware sprites and scrolling) and Bob Yannes’s MOS 6581 SID synthesizer. Selling over 12–17 million units, it remains the single best-selling home computer model of all time and birthed the global demoscene.',
         legacy: 'Defined 8-bit chiptune music via the analog-filtered SID chip, vibrant hardware sprites, and international coding culture.',
-        planned: ['Sky Bastion (playable)', 'Sid Runner', 'Reef Patrol', 'Breadbin Maze', 'Synth Bounce'],
+        planned: ['Sky Bastion (playable)', 'Synth Bounce (playable)', 'Sid Runner', 'Reef Patrol', 'Breadbin Maze'],
     },
     {
         id: 'amstrad',
@@ -114,7 +114,7 @@ export const SYSTEMS = [
         flagship: 'chalk-trail',
         history: 'Launched in 1984 as a complete "plug in and go" package, Alan Sugar’s Amstrad CPC 464 built the cassette deck right beside a rainbow-keyed slab keyboard and powered the whole machine directly from its matching GT65 green-screen or CTM640 colour monitor. Families loved needing only one mains socket, and crisp Mode 1 four-colour games shone brightly across Europe.',
         legacy: 'Unforgettable primary-coloured keycaps, built-in tape deck, all-in-one monitor power, and sharp Mode 1 arcade aesthetics.',
-        planned: ['Chalk Trail (playable)', 'Tape Sprint', 'Harbour Dash', 'Green Phosphor', 'Crate Lift'],
+        planned: ['Chalk Trail (playable)', 'Crate Lift (playable)', 'Tape Sprint', 'Harbour Dash', 'Green Phosphor'],
     },
 ];
 

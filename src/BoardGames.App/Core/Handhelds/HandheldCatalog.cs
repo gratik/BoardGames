@@ -507,6 +507,12 @@ public static class HandheldCatalog
         new("ore-burrow", "Ore Burrow", "Atari 800XL style: dig amber soil tunnels and harvest gems beneath tumbling boulders.", "micro8"),
         new("sky-bastion", "Sky Bastion", "Commodore 64 style: defend the indigo raster horizon with sprite turret fire.", "micro8"),
         new("chalk-trail", "Chalk Trail", "Amstrad CPC 464 style: paint every Mode-1 green phosphor grid cell while evading chasers.", "micro8"),
+        new("teletext-quiz", "Teletext Quiz", "BBC Micro Mode-7 style: blocky primary-colour teletext trivia speed round.", "micro8"),
+        new("atmos-echo", "Atmos Echo", "Oric Atmos style: repeat bright AY-3-8912 three-channel chord sequences.", "micro8"),
+        new("chalk-knight", "Chalk Knight", "ZX Spectrum style: leap in L-shaped knight hops to light every bright attribute square.", "micro8"),
+        new("mesa-rescue", "Mesa Rescue", "Atari 800XL style: feather your retro thrusters onto a golden sunset canyon pad.", "micro8"),
+        new("synth-bounce", "Synth Bounce", "Commodore 64 style: paddle-bounce an arpeggio orb through indigo raster blocks.", "micro8"),
+        new("crate-lift", "Crate Lift", "Amstrad CPC 464 style: slide yellow warehouse crates onto GT65 green phosphor goal pads.", "micro8"),
     ];
 
     /// <summary>All 46 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
@@ -529,8 +535,9 @@ public static class HandheldCatalog
         "whirl-stop", "stack-tower",
         // Featured 3D labs (5)
         "latitude-dial", "scale-builder", "sundial-arc", "cuneiform-clay", "orrery-planets",
-        // 8-Bit Computer History Museum 3D hardware models (6)
+        // 8-Bit Computer History Museum 3D hardware models (12)
         "star-courier", "canyon-glider", "lamp-runner", "ore-burrow", "sky-bastion", "chalk-trail",
+        "teletext-quiz", "atmos-echo", "chalk-knight", "mesa-rescue", "synth-bounce", "crate-lift",
     };
 
     /// <summary>Interactive fiction &amp; text adventure archive (Lantern Hollow, Brass Postbox, Abbey of Bells, Orbital Parcel, Glass Bog, Station Signal).</summary>

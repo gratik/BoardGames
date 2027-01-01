@@ -22,8 +22,8 @@ test('micro8 museum covers all 6 requested 8-bit systems with full specs and his
     }
 });
 
-test('micro8 catalog has 6 playable flagship original open-source games', () => {
-    assert.equal(GAMES.length, 6);
+test('micro8 catalog has 12 playable original open-source games (2 per machine)', () => {
+    assert.equal(GAMES.length, 12);
     for (const g of GAMES) {
         assert.ok(g.id && g.system && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b && Array.isArray(g.how) && g.how.length > 0, g.id);
@@ -68,4 +68,31 @@ test('chalk-trail paints tiles on movement', () => {
     const g = byId('chalk-trail').create({ mode: 'a' });
     g.move(1, 0);
     assert.equal(g.score, 50);
+});
+
+test('wave 2 micro8 games (teletext-quiz, atmos-echo, chalk-knight, mesa-rescue, synth-bounce, crate-lift) work', () => {
+    const tq = byId('teletext-quiz').create({ mode: 'a' });
+    assert.equal(tq.answer(tq.current.a), true);
+    assert.equal(tq.score, 120);
+
+    const ae = byId('atmos-echo').create({ mode: 'a' });
+    assert.equal(ae.press(ae.expected), true);
+    assert.ok(ae.score >= 80);
+
+    const ck = byId('chalk-knight').create({ mode: 'a' });
+    assert.equal(ck.jump(2, 1), true);
+    assert.equal(ck.score, 100);
+
+    const mr = byId('mesa-rescue').create({ mode: 'a' });
+    mr.thrust(0, -26);
+    mr.step(0.1);
+    assert.equal(mr.over, false);
+
+    const sb = byId('synth-bounce').create({ mode: 'a' });
+    sb.movePad(12);
+    sb.step(0.05);
+    assert.equal(sb.over, false);
+
+    const cl = byId('crate-lift').create({ mode: 'a' });
+    assert.equal(cl.move(1, 0), true);
 });
