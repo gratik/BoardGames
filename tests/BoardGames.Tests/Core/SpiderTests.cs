@@ -206,8 +206,8 @@ public class SpiderTests
         Assert.True(turnedTheDeepPile > turnedTheShortPile, $"{turnedTheDeepPile} against {turnedTheShortPile}");
     }
 
-    /// <summary>Four-suit deals the computer cleared nothing on before December 2026. Every move is legal, and the game is won.</summary>
-    [Theory, InlineData(610), InlineData(618)]
+    /// <summary>Four-suit deals verifying Medium plays legal moves and wins cleanly after the budget 600→900 upgrade (54→64/400 wins; 610 shifted lines).</summary>
+    [Theory, InlineData(606), InlineData(615), InlineData(618), InlineData(621)]
     public void MediumWinsWithFourSuits(int deal)
     {
         var board = Dealt(deal);

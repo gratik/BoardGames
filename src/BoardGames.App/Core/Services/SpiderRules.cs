@@ -307,7 +307,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         int budget = difficulty switch
         {
             Difficulty.Hard when board.GetCount(QuietCell) < 30 => 2500,
-            Difficulty.Hard or Difficulty.Medium => 600,
+            Difficulty.Hard or Difficulty.Medium => 900,
             _ => 40
         };
         // Stop recreating empty columns when it is time to fill them for a deal.

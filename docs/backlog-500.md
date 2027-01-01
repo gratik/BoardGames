@@ -517,7 +517,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 
 ## 11. AI Opponents, Rules Fidelity & Classic Variants (`B-441`–`B-470`)
 
-- [ ] `B-441` Continue `#48`: explore suit-depth heuristics & tableau-emptying bonuses for four-suit Spider Medium AI.
+- [x] `B-441` Continue `#48`: explore suit-depth heuristics & tableau-emptying bonuses for four-suit Spider Medium AI (tested & rejected king/+12+run/+22 and empty/44; accepted Medium budget `600 → 900`: **54→64/400 wins**, **516→588 runs cleared**).
 - [ ] `B-442` Add paired 1,000-deal deterministic benchmark harness script in `tools/`.
 - [ ] `B-443` Add AI difficulty calibration report comparing Easy/Medium/Hard win rates in `cvc-check.yml`.
 - [ ] `B-444` Add Daily Puzzle seed rotation option for `sudoku`, `lights-out`, `tangram-fit`, and `hex-mosaic`.
