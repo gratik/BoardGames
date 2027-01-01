@@ -1,0 +1,1 @@
+- New: **All 5 Retro Boardwalk Carnival booths upgraded to 3D Babylon.js WebGL** (Lucky Duck Pond, Balloon Wall, High Striker, Three Shells, and Plate Toss) with 3D mesh picking, 3 camera views (`V`), and automatic 2D fallback — 25 standalone games are now full 3D!

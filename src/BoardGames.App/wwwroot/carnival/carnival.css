@@ -49,6 +49,7 @@ body { background: radial-gradient(circle at 50% 0%, #3d121d 0%, #16070b 75%); c
 .cv-btn.is-active, .cv-btn.primary { background: #f59e0b; border-color: #fef08a; color: #2b0d14; }
 
 .cv-stage {
+    position: relative;
     min-height: 360px;
     display: grid;
     place-items: center;
@@ -59,6 +60,8 @@ body { background: radial-gradient(circle at 50% 0%, #3d121d 0%, #16070b 75%); c
     overflow: hidden;
 }
 .cv-stage canvas { width: 100%; max-width: 520px; height: auto; border-radius: 8px; cursor: crosshair; display: block; }
+.cv-stage .claw3d-canvas { width: 100%; max-width: 560px; height: 340px; border-radius: 8px; cursor: pointer; display: block; }
+.cv-stage:has(.claw3d-canvas) .cv-shells { display: none; }
 .cv-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
 
 .cv-shells { display: flex; gap: 1.4rem; justify-content: center; align-items: flex-end; padding: 1.4rem 0.5rem; }

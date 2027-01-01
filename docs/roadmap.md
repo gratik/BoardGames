@@ -110,4 +110,4 @@ All 20 new games across `wwwroot/reflex/`, `wwwroot/cipher/`, `wwwroot/science/`
 All 10 new games across `wwwroot/nav/` (`#259`–`#263`) and `wwwroot/terminal/` (`#264`–`#268`) are **complete** and recorded in [completed.md](completed.md).
 
 ### 3D WebGL Boardwalk Carnival Upgrades (`#254`–`#258`)
-- [ ] [#254](https://github.com/gratik/BoardGames/issues/254)–[#258](https://github.com/gratik/BoardGames/issues/258) **Upgrade all 5 Boardwalk Carnival booths to 3D Babylon.js WebGL** (`duck-pond3d.js`, `balloon-dart3d.js`, `high-striker3d.js`, `shell-shuffle3d.js`, `coin-toss3d.js`).
+All 5 Boardwalk Carnival booths (`#254`–`#258`) are **complete** in full 3D Babylon.js WebGL and recorded in [completed.md](completed.md).
