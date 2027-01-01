@@ -246,14 +246,23 @@
 
                 <div class="drawer-field drawer-accent">
                     <span>Accent colour</span>
-                    <label class="accent-picker" title="Accent color" style="--swatch:@_accent">
-                        <Icon Name="palette" />
-                        <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
-                    </label>
+                    <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+                        @foreach (var (label, hex) in AccentPresets)
+                        {
+                            <button type="button" class="btn btn-sm" title="@label" aria-label="@($"{label} accent preset")"
+                                    style="width:1.45rem;height:1.45rem;padding:0;border-radius:999px;background:@hex;border:2px solid @(_accent == hex ? "var(--text-primary)" : "transparent");"
+                                    @onclick="() => ApplyAccentPresetAsync(hex)"></button>
+                        }
+                        <label class="accent-picker" title="Custom accent color" style="--swatch:@_accent">
+                            <Icon Name="palette" />
+                            <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
+                        </label>
+                    </div>
                 </div>
 
                 <div class="drawer-quick-row">
                     <button type="button" class="btn btn-sm btn-outline" onclick="tttStorage.toggleTheme()">Theme</button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="tttStorage.setTheme('system')" title="Follow system light/dark mode">System</button>
                     <button type="button" class="btn btn-sm btn-outline" @onclick="ViewModel.ToggleMuteAsync">@(ViewModel.Muted ? "Unmute" : "Mute")</button>
                 </div>
             </div>
@@ -273,6 +282,21 @@
                 OnAction="HandlePaletteActionAsync" />
 
 @code {
+    private static readonly (string Label, string Hex)[] AccentPresets =
+    [
+        ("Coral", "#d94e1f"),
+        ("Phosphor", "#0c7d61"),
+        ("Cobalt", "#2563eb"),
+        ("Amber", "#d97706"),
+    ];
+
+    private async Task ApplyAccentPresetAsync(string hex)
+    {
+        _accent = hex;
+        await Storage.WriteAsync("ttt_accent", hex);
+        await js.TryInvokeVoidAsync("tttStorage.setAccent", hex);
+    }
+
     private string _accent = "#d94e1f";
     private bool _settingsOpen;
     private bool _paletteOpen;

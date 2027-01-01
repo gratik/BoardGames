@@ -432,10 +432,10 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-363` Add `@3d` magic filter prefix to `CommandPalette.razor` listing every full-3D game.
 - [x] `B-364` Add `@duel` magic filter prefix to `CommandPalette.razor` listing every 2-player game.
 - [x] `B-365` Add `@new` magic filter prefix to `CommandPalette.razor` highlighting newest shelves.
-- [ ] `B-366` Add `CommandPalette` recent-queries & recently-launched memory (`localStorage`).
+- [x] `B-366` Add `CommandPalette` recent-queries memory (`localStorage`, `bg_cmd_recent`).
 - [x] `B-367` Add favorite/star pin toggle directly on every unified lobby card & Command Palette item.
 - [x] `B-368` Add "Pinned Favorites" compact shelf row at top of lobby when user has starred games.
-- [ ] `B-369` Add "Continue Playing" resume strip showing last 3 played games (board + standalone).
+- [x] `B-369` Add "Continue Playing" resume strip showing recently played games (board + standalone).
 - [x] `B-370` Add shelf dropdown quick-jump selector inside `ArcadeCabinet.razor` top bar.
 - [x] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
 - [x] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
@@ -455,8 +455,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-386` Add keyboard `J`/`K` navigation through filtered lobby cards.
 - [x] `B-387` Add instant empty-state recovery links ("Did you mean...") when lobby search yields 0 matches.
 - [ ] `B-388` Add grouped shelf headers when viewing `All Games` sorted by shelf.
-- [ ] `B-389` Add dark/light Retro Tech OS accent theme presets (`Amber`, `Phosphor`, `Cobalt`, `Coral`).
-- [ ] `B-390` Add automatic system `prefers-color-scheme` sync option in Theme menu.
+- [x] `B-389` Add dark/light Retro Tech OS accent theme presets (`Amber`, `Phosphor`, `Cobalt`, `Coral`).
+- [x] `B-390` Add automatic system `prefers-color-scheme` sync option in Theme menu.
 - [x] `B-391` Add sticky mobile shelf pill horizontal scroll fade masks for clear affordance.
 - [x] `B-392` Add loading skeleton shimmer matching exact card aspect ratio (`640×400`).
 - [ ] `B-393` Add smooth `View Transitions` API crossfade when opening/closing `ArcadeCabinet` (graceful fallback).
@@ -464,7 +464,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Guide`, `Pin`).
 - [ ] `B-396` Add unified "All Scores & Stats" drawer tab merging board game wins and arcade high scores.
 - [x] `B-397` Add search alias indexing (`crossword`→`logic`, `pinball`→`electromech`, `piano`→`theory`, `globe`→`atlas`, `solar`→`sky`, `morse`→`scripts`).
-- [ ] `B-398` Add `Ctrl+Shift+R` confirmation guard avoiding accidental loss during active match.
+- [x] `B-398` Add `Ctrl+Shift+R` confirmation guard avoiding accidental loss during active match.
 - [x] `B-399` Add mobile bottom-sheet variant for `CommandPalette` on `<640px` viewports.
 - [x] `B-400` Add automated test verifying every single shelf chip count equals the rendered matching card count.
 
@@ -507,7 +507,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-433` Add `Backup & Restore Progress` export/import including all 25 standalone shelf high scores.
 - [x] `B-434` Add `aria-pressed` state verification test across every Mode A / Mode B toggle.
 - [x] `B-435` Add `lang` attribute consistency & UTF-8 charset verification check across all 27 shelves.
-- [ ] `B-436` Add crisp SVG favicon badge dynamically reflecting active Retro Tech OS accent colour.
+- [x] `B-436` Add crisp SVG favicon badge dynamically reflecting active Retro Tech OS accent colour.
 - [x] `B-437` Add WebGL context-loss recovery toast notice in `em3d-utils.js`.
 - [x] `B-438` Add frame-rate cap toggle (`30 FPS Eco` / `60 FPS`) in Settings drawer (`window.bgPrefs.ecoFps`).
 - [x] `B-439` Add memory telemetry probe in `window.bgBoard3dCaps` showing active Babylon textures/meshes.

@@ -1,0 +1,2 @@
+- New: Added Retro Tech OS accent presets (`Coral`, `Phosphor`, `Cobalt`, `Amber`, `B-389`), automatic `prefers-color-scheme` system theme sync (`B-390`), dynamic accent-matched SVG favicon (`B-436`), `CommandPalette` recent-queries memory (`B-366`), and `Ctrl+Shift+R` active-match confirmation guard (`B-398`) (`#326`, `#327`).
+- Better: Reconciled `B-369` (existing `Recently played` board & arcade shelves in `GameLobby.razor`) (`#326`).

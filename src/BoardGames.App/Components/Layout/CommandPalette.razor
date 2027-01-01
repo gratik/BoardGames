@@ -15,6 +15,16 @@
                 <span class="cmd-count" aria-live="polite">@totalMatches found</span>
                 <button type="button" class="cmd-esc" @onclick="Close" aria-label="Close launcher">ESC</button>
             </div>
+            @if (string.IsNullOrWhiteSpace(_query) && _recentQueries.Count > 0)
+            {
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;padding:0.45rem 0.9rem;border-bottom:1px solid var(--border);background:var(--surface);">
+                    @foreach (var rq in _recentQueries)
+                    {
+                        var captured = rq;
+                        <button type="button" class="cmd-esc" @onclick="() => _query = captured" title="Recent search">@captured</button>
+                    }
+                </div>
+            }
             <div id="cmd-palette-list" class="cmd-list" role="listbox" aria-label="Search results">
                 @for (int i = 0; i < items.Count; i++)
                 {
@@ -57,6 +67,16 @@
     private DotNetObjectReference<CommandPalette>? _ref;
     private string _query = "";
     private int _activeIndex;
+    private List<string> _recentQueries = [];
+
+    private void RememberQuery(string q)
+    {
+        var trimmed = q.Trim();
+        if (trimmed.Length < 2) return;
+        _recentQueries.RemoveAll(x => string.Equals(x, trimmed, StringComparison.OrdinalIgnoreCase));
+        _recentQueries.Insert(0, trimmed);
+        if (_recentQueries.Count > 5) _recentQueries.RemoveRange(5, _recentQueries.Count - 5);
+    }
 
     private sealed record CmdItem(string Kind, string Badge, string Title, string Meta, int Score, GameType? Board = null, Handheld? Arcade = null, string? Action = null);
 
@@ -66,6 +86,12 @@
         {
             _ref = DotNetObjectReference.Create(this);
             await JS.TryInvokeVoidAsync("bgPalette.attach", _ref);
+            var saved = await JS.TryInvokeAsync<string>("tttStorage.getItem", "bg_cmd_recent");
+            if (saved.Available && !string.IsNullOrWhiteSpace(saved.Value))
+            {
+                try { _recentQueries = System.Text.Json.JsonSerializer.Deserialize<List<string>>(saved.Value) ?? []; }
+                catch { _recentQueries = []; }
+            }
         }
         if (IsOpen)
         {
@@ -246,6 +272,8 @@
 
     private async Task RunAsync(CmdItem item)
     {
+        RememberQuery(_query);
+        await JS.TryInvokeVoidAsync("tttStorage.setItem", "bg_cmd_recent", System.Text.Json.JsonSerializer.Serialize(_recentQueries));
         await Close();
         _query = "";
         if (item.Board is { } b) await OnPickBoard.InvokeAsync(b);

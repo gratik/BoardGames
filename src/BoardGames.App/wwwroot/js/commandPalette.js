@@ -16,6 +16,11 @@ window.bgPalette = (() => {
                     dotNetRef.invokeMethodAsync('OpenFromShortcut');
                     return;
                 }
+                // Guard accidental hard reload during an active match (B-398).
+                if (e.ctrlKey && e.shiftKey && key === 'r' && document.querySelector('.in-game')) {
+                    if (!window.confirm('Hard reload and leave the active game?')) e.preventDefault();
+                    return;
+                }
                 // J/K keyboard stepping through visible lobby cards (B-386).
                 if (!e.ctrlKey && !e.metaKey && !e.altKey && !inField && (key === 'j' || key === 'k')) {
                     const cards = [...document.querySelectorAll('#lobby-all .lobby-card-wrap:not([hidden]) .lobby-card')];
