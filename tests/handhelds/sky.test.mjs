@@ -8,8 +8,8 @@ function byId(id) {
     return g;
 }
 
-test('sky catalog has all 5 astronomy games with metadata', () => {
-    assert.equal(GAMES.length, 5);
+test('sky catalog has all 7 astronomy games with metadata', () => {
+    assert.equal(GAMES.length, 7);
     for (const g of GAMES) {
         assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
@@ -48,4 +48,13 @@ test('planet-weight awards 250 on exact surface gravity match', () => {
     g.guess = g.answer;
     assert.equal(g.lock(), 250);
     assert.equal(g.score, 250);
+});
+
+test('messier-log and kepler-ratio validate deep-sky types and orbital periods', () => {
+    const ml = byId('messier-log').create({ mode: 'a' });
+    assert.equal(ml.guess(ml.current.kind), true);
+    assert.equal(ml.score, 125);
+    const kr = byId('kepler-ratio').create({ mode: 'b' });
+    assert.equal(kr.guess(kr.current.answer), true);
+    assert.equal(kr.score, 200);
 });

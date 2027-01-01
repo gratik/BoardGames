@@ -358,6 +358,14 @@ public static class ArcadeGuideCatalog
                 "Carved primarily along straight diagonals so wood and granite wouldn’t split along grain lines, the 24-letter Elder Futhark spread from Denmark and Sweden across early medieval Europe.",
                 "Match each carved Nordic granite rune to its phonetic name and poetic gloss.",
                 ["Read the rune carved in stone and pick its matching phonetic name."]),
+            Build("cartouche-read", "Champollion Hieroglyph Key", 1822, "Ancient Writing & Codes", "Jean-François Champollion (France/Egypt, 1822)",
+                "Framed inside protective oval rope rings called cartouches, royal names allowed Jean-François Champollion to unlock Egyptian phonetic hieroglyphs in 1822 using the Rosetta Stone.",
+                "Read each carved Egyptian hieroglyph inside the sandstone cartouche.",
+                ["Inspect the carved sign (and optional phonetic hint) and pick its matching meaning."]),
+            Build("maya-glyph", "Classic Maya Vigesimal Numerals", 350, "Ancient Writing & Codes", "Classic Maya Mathematicians (c. 4th c. CE)",
+                "Centuries before Europe adopted zero, Classic Maya astronomers carved base-20 positional numerals using dots (1), horizontal stone bars (5), and a graceful cowrie shell glyph (0).",
+                "Decode all six carved Maya stone bar-and-dot numerals accurately.",
+                ["Count bars (5 each), dots (1 each), or shell (0) from bottom to top."], yearLabel: "c. 350 CE"),
 
             // ── 5 Astronomy & Sky Observatory ────────────────────────────────
             Build("orrery-planets", "Graham Brass Orrery", 1713, "Astronomy & Sky Observatory", "George Graham & Charles Boyle (London, 1713)",
@@ -380,6 +388,14 @@ public static class ArcadeGuideCatalog
                 "Isaac Newton’s 1687 *Principia* unified falling apples and orbiting moons under universal gravitation, letting astronomers compute surface weight on every planet from mass and radius.",
                 "Slide the brass pointer to estimate how heavy an Earth mass feels on the Moon, Mars, Mercury, and Jupiter.",
                 ["Drag the kilogram slider to your estimate, then click Weigh Sample."]),
+            Build("messier-log", "Messier Deep-Sky Catalog", 1774, "Astronomy & Sky Observatory", "Charles Messier (Paris Observatory, 1774)",
+                "Compiling fuzzy patches so comet hunters wouldn’t mistake them for new comets, French astronomer Charles Messier assembled 110 iconic nebulae, star clusters, and galaxies.",
+                "Inspect each eyepiece sketch and classify six famous Messier deep-sky wonders.",
+                ["Check the eyepiece image and constellation clue, then choose the astrophysical object type."]),
+            Build("kepler-ratio", "Kepler’s Third Law", 1619, "Astronomy & Sky Observatory", "Johannes Kepler (Linz, 1619)",
+                "Published in *Harmonices Mundi* (1619), Johannes Kepler’s Third Law proved that every planet’s orbital period squared equals its mean orbital distance cubed (P² = a³).",
+                "Calculate planetary orbital periods in Earth years from semi-major axis distance a (AU).",
+                ["Use P = √(a³) mentally to pick the matching orbital period in Earth years."]),
 
             // ── 5 Vintage Clocks & Precision Timers ──────────────────────────
             Build("analog-read", "European Turret Clock", 1580, "Vintage Clocks & Timers", "Renaissance Horology Tradition",

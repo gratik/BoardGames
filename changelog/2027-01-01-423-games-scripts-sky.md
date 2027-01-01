@@ -1,0 +1,2 @@
+- New: Expanded `/scripts/` (`#319`) and `/sky/` (`#320`) with 4 new original playable games — **Cartouche Reader** (`cartouche-read`, `B-069`), **Maya Numerals** (`maya-glyph`, `B-070`), **Messier Catalog** (`messier-log`, `B-098`), and **Kepler’s Law** (`kepler-ratio`, `B-099`) — taking the unified catalog to **423 games** across 27 shelves.
+- New: Added verified guides, histories, tutorials, Node unit tests, unique `.webp` previews, and synchronized README, architecture docs, manifest, and OpenGraph counts.

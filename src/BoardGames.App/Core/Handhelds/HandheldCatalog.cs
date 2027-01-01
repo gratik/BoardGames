@@ -395,6 +395,8 @@ public static class HandheldCatalog
         new("braille-cell", "Braille Cell", "Decode classic six-dot raised tactile Braille letter cells.", "scripts"),
         new("semaphore-arms", "Semaphore Flags", "Read classic twin-arm maritime optical telegraph flag angles.", "scripts"),
         new("rune-stone", "Rune Stone", "Decode carved straight-stroke Elder Futhark runes etched in Nordic granite.", "scripts"),
+        new("cartouche-read", "Cartouche Reader", "Read phonetic Egyptian hieroglyphs framed inside carved sandstone royal cartouches.", "scripts"),
+        new("maya-glyph", "Maya Numerals", "Decode Classic Maya vigesimal carved stone shell, dot, and bar numerals.", "scripts"),
     ];
 
     /// <summary>Astronomy &amp; sky observatory (Brass Orrery, Lunar Phase Dial, Equinox Tilt, Meteor Calendar, Gravity Scale).</summary>
@@ -405,6 +407,8 @@ public static class HandheldCatalog
         new("equinox-tilt", "Equinox Tilt", "Match Earth’s 23.4° axial tilt to the four annual solstices and equinoxes.", "sky"),
         new("meteor-shower", "Meteor Calendar", "Match iconic annual meteor showers and parent comets to their peak month.", "sky"),
         new("planet-weight", "Gravity Scale", "Slide the brass balance pointer to weigh Earth samples under alien surface gravity.", "sky"),
+        new("messier-log", "Messier Catalog", "Identify iconic nebulae, clusters, and galaxies from Charles Messier’s 1774 deep-sky list.", "sky"),
+        new("kepler-ratio", "Kepler’s Law", "Calculate planetary orbital periods from semi-major axis distance using P² = a³.", "sky"),
     ];
 
     /// <summary>8-bit home microcomputer history museum (BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, Commodore 64, Amstrad CPC 464).</summary>

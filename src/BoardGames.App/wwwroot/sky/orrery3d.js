@@ -57,9 +57,9 @@ export async function mountOrrery3D(container) {
     const ring = B.MeshBuilder.CreateTorus('highlight-ring', { diameter: 0.72, thickness: 0.055, tessellation: 32 }, scene);
     ring.material = mat('gold-ring', '#fef08a', { emissive: '#fbbf24' });
 
-    // Side brass hand-crank driving the planetary gear train (B-093).
+    // Side brass hand-crank positioned outside Saturn's outer orbit (B-093).
     const crankPivot = new B.TransformNode('orrery-crank', scene);
-    crankPivot.position.set(3.55, -1.15, 0);
+    crankPivot.position.set(5.15, -0.95, 0);
     const shaft = cyl('crank-shaft', 0.14, 0.75, 0.35, 0, 0, mat('brass-shaft', '#b08434'), crankPivot, 14);
     shaft.rotation.z = Math.PI / 2;
     const arm = ctx.box('crank-arm', 0.08, 0.72, 0.12, 0.74, 0.32, 0, mat('brass-arm', '#c89b3c'), crankPivot);

@@ -81,8 +81,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-066` Add carved granite normal map lighting to `tablet3d.js` cuneiform wedge impressions.
 - [ ] `B-067` Add Sumerian base-60 sexagesimal number challenge mode to `cuneiform-clay`.
 - [ ] `B-068` Add Ogham notched-edge wood branch mode to `rune-stone`.
-- [ ] `B-069` Add Egyptian hieroglyph phonetic cartouche game idea (`cartouche-read`).
-- [ ] `B-070` Add Mayan vigesimal dot-bar calendar numeral game idea (`maya-glyph`).
+- [x] `B-069` Add Egyptian hieroglyph phonetic cartouche game idea (`cartouche-read`).
+- [x] `B-070` Add Mayan vigesimal dot-bar calendar numeral game idea (`maya-glyph`).
 - [ ] `B-071` Add Greek Attic/Ionic numeral decoder game idea (`attic-num`).
 - [ ] `B-072` Add Phoenician maritime abjad trade-tablet game idea (`phoenician-log`).
 - [ ] `B-073` Add Linear B palace inventory tally game idea (`linear-tally`).
@@ -115,8 +115,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
 - [x] `B-096` Add live animated meteor streak canvas to `meteor-shower`.
 - [ ] `B-097` Add 3D brass balance beam scale comparison to `planet-weight`.
-- [ ] `B-098` Add Messier deep-sky object catalog quiz (`messier-log`).
-- [ ] `B-099` Add Kepler's Third Law orbital period estimator (`kepler-ratio`).
+- [x] `B-098` Add Messier deep-sky object catalog quiz (`messier-log`).
+- [x] `B-099` Add Kepler's Third Law orbital period estimator (`kepler-ratio`).
 - [ ] `B-100` Add refracting brass telescope eyepiece inversion challenge (`lens-focus`).
 - [ ] `B-101` Add Antikythera eclipse prediction Saros wheel mini-game (`saros-gear`).
 - [ ] `B-102` Add astrolabe altitude-to-hour brass rete puzzle (`astrolabe-dial`).

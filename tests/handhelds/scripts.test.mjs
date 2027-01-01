@@ -8,8 +8,8 @@ function byId(id) {
     return g;
 }
 
-test('scripts catalog has all 5 ancient writing & code games with metadata', () => {
-    assert.equal(GAMES.length, 5);
+test('scripts catalog has all 7 ancient writing & code games with metadata', () => {
+    assert.equal(GAMES.length, 7);
     for (const g of GAMES) {
         assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
@@ -51,4 +51,13 @@ test('rune-stone checks Elder Futhark phonetic names', () => {
     const g = byId('rune-stone').create({ mode: 'a' });
     assert.equal(g.guess(g.current.name), true);
     assert.equal(g.score, 120);
+});
+
+test('cartouche-read and maya-glyph validate hieroglyph and base-20 stone readings', () => {
+    const cr = byId('cartouche-read').create({ mode: 'a' });
+    assert.equal(cr.guess(cr.current.name), true);
+    assert.equal(cr.score, 120);
+    const mg = byId('maya-glyph').create({ mode: 'b' });
+    assert.equal(mg.guess(mg.current.value), true);
+    assert.equal(mg.score, 160);
 });
