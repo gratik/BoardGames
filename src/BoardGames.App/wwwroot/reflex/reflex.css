@@ -37,10 +37,12 @@ body {
 .rx-btn[aria-pressed="true"], .rx-btn.primary { background: var(--rx-amber); color: #1a1204; border-color: #fde68a; }
 
 .rx-stage {
+    position: relative;
     padding: 0.9rem; border-radius: 12px; border: 2px solid #09070b; background: var(--rx-panel);
     min-height: 290px; display: grid; place-items: center;
 }
 .rx-stage canvas { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.rx-stage .claw3d-canvas { width: 100%; max-width: 540px; height: 320px; border-radius: 8px; cursor: pointer; display: block; }
 .rx-status {
     text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
     font: 700 0.86rem ui-monospace, monospace; color: var(--rx-amber);

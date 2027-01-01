@@ -11,6 +11,8 @@ const def = GAMES.find((g) => g.id === wanted) ?? GAMES[0];
 let mode = 'a';
 let game = null;
 let raf = null;
+let view3d = null;
+let mount3dToken = 0;
 
 function say(t) { $('#status').textContent = t; }
 
@@ -30,9 +32,21 @@ function redraw() {
     sync();
 }
 
+function dispose3d() {
+    mount3dToken++;
+    if (view3d) { view3d.dispose(); view3d = null; }
+    const cb = $('#btn-cam'); if (cb) cb.hidden = true;
+}
+
+const LOADERS = {
+    'whirl-stop': (host) => import('./whirl-stop3d.js').then((m) => m.mountWhirlStop3D(host)),
+    'stack-tower': (host) => import('./stack-tower3d.js').then((m) => m.mountStackTower3D(host)),
+};
+
 function start(nextMode = mode) {
     game?.stop?.();
     if (raf) { cancelAnimationFrame(raf); raf = null; }
+    dispose3d();
     mode = nextMode;
     game = def.create({ mode });
     if (game.draw) {
@@ -43,13 +57,26 @@ function start(nextMode = mode) {
         stage.appendChild(canvas);
         const ctx = canvas.getContext('2d');
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); game.act?.(); sync(); });
+
+        const token = ++mount3dToken;
+        LOADERS[def.id]?.(stage).then((r) => {
+            if (token !== mount3dToken) { r.dispose(); return; }
+            view3d = r;
+            canvas.hidden = true;
+            stage.querySelector('.claw3d-canvas')?.addEventListener('pointerdown', (e) => { e.preventDefault(); game.act?.(); sync(); });
+            const cb = $('#btn-cam');
+            cb.hidden = false;
+            cb.textContent = `🎥 ${view3d.cameraName}`;
+        }).catch(() => { /* Graceful 2D fallback */ });
+
         let last = 0;
         const loop = (ts) => {
             if (!last) last = ts;
             const dt = Math.min(0.04, (ts - last) / 1000); last = ts;
             game.tick(dt);
             if (game.sounds?.length) for (const s of game.sounds.splice(0)) beep(s === 'hit' ? 760 : s === 'miss' ? 220 : 520, 0.05);
-            game.draw(ctx, canvas.width, canvas.height);
+            if (view3d) view3d.render(game);
+            else game.draw(ctx, canvas.width, canvas.height);
             sync();
             raf = requestAnimationFrame(loop);
         };
@@ -77,9 +104,13 @@ function setup() {
     $('#mode-a').addEventListener('click', () => start('a'));
     $('#mode-b').addEventListener('click', () => start('b'));
     $('#new-game').addEventListener('click', () => start(mode));
+    $('#btn-cam').addEventListener('click', () => {
+        if (view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`;
+    });
     $('#sound').addEventListener('click', () => { setMuted(!muted()); sync(); });
     window.addEventListener('keydown', (e) => {
         if (e.key === ' ' && game?.act) { e.preventDefault(); game.act(); sync(); }
+        else if (e.key.toLowerCase() === 'v' && view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`;
     });
     start('a');
     mountArcadeGuide(def.id, $('.notes'));

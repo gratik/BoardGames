@@ -116,4 +116,4 @@ All 5 Boardwalk Carnival booths (`#254`–`#258`) are **complete** in full 3D Ba
 All 5 studio toys (`#279`–`#283`) are **complete** and recorded in [completed.md](completed.md).
 
 ### Next 3D WebGL Upgrades (`#269`–`#278`)
-- [ ] [#269](https://github.com/gratik/BoardGames/issues/269)–[#278](https://github.com/gratik/BoardGames/issues/278) **10 more 3D Babylon.js WebGL upgrades** across Science (`Orbit Sling`, `Prism Ray`, `Scope Tuner`, `Constellation`), Nav (`Compass Rose`, `Sonar Ping`, `Tide Clock`, `Horizon Gauge`), and Reflex (`Cyclone Stop`, `Stack Tower`).
+All 10 upgrades across Science, Nav, and Reflex (`#269`–`#278`) are **complete** in full 3D Babylon.js WebGL (35 full-3D standalone games total!) and recorded in [completed.md](completed.md).

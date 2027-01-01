@@ -1,0 +1,1 @@
+- New: **10 more games upgraded to 3D Babylon.js WebGL** — Orbit Sling, Prism Ray, Scope Tuner, Constellation, Compass Rose, Sonar Ping, Tide Clock, Horizon Gauge, Cyclone Stop, and Stack Tower — bringing the library to **35 full-3D standalone WebGL games** with 3 camera views (`V`) and automatic 2D fallback!

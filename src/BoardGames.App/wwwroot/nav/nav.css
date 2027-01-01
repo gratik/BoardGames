@@ -41,6 +41,7 @@ body { background: radial-gradient(circle at 50% 0%, #0e293d 0%, #050e17 75%); c
 .nv-btn.is-active, .nv-btn.primary { background: #d4a64a; border-color: #fde68a; color: #161108; }
 
 .nv-stage {
+    position: relative;
     min-height: 360px;
     display: grid;
     place-items: center;
@@ -51,6 +52,7 @@ body { background: radial-gradient(circle at 50% 0%, #0e293d 0%, #050e17 75%); c
     overflow: hidden;
 }
 .nv-stage canvas { width: 100%; max-width: 520px; height: auto; border-radius: 8px; cursor: crosshair; display: block; }
+.nv-stage .claw3d-canvas { width: 100%; max-width: 560px; height: 340px; border-radius: 8px; cursor: pointer; display: block; }
 .nv-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
 
 .nv-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; margin-top: 0.65rem; }

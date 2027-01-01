@@ -11,6 +11,8 @@ let soundOn = true;
 let audioCtx = null;
 let rafId = null;
 let lastTs = 0;
+let view3d = null;
+let mount3dToken = 0;
 
 function readBest() {
     try { return Number(localStorage.getItem(bestKey) || '0'); } catch { return 0; }
@@ -47,6 +49,7 @@ const stageEl = document.getElementById('stage');
 const modeA = document.getElementById('mode-a');
 const modeB = document.getElementById('mode-b');
 const newBtn = document.getElementById('new-game');
+const camBtn = document.getElementById('btn-cam');
 const soundBtn = document.getElementById('sound');
 
 document.title = `${gameDef.name} · Nautical & Aviation Instruments`;
@@ -79,20 +82,37 @@ function stopLoop() {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
 }
 
+function dispose3d() {
+    mount3dToken++;
+    if (view3d) { view3d.dispose(); view3d = null; }
+    camBtn.hidden = true;
+}
+
+const LOADERS = {
+    'compass-rose': (host) => import('./compass-rose3d.js').then((m) => m.mountCompassRose3D(host)),
+    'sonar-ping': (host) => import('./sonar-ping3d.js').then((m) => m.mountSonarPing3D(host, (idx) => {
+        const c = state?.contacts?.[idx];
+        if (c && state.click) { beep(state.click(c.x, c.y) ? 880 : 240, 0.05); syncHud(); }
+    })),
+    'tide-clock': (host) => import('./tide-clock3d.js').then((m) => m.mountTideClock3D(host)),
+    'horizon-gauge': (host) => import('./horizon-gauge3d.js').then((m) => m.mountHorizonGauge3D(host)),
+};
+
 function startGame(nextMode = mode) {
     stopLoop();
+    dispose3d();
     if (state?.stop) state.stop();
     mode = nextMode;
     state = gameDef.create({ mode });
+    stageEl.innerHTML = '';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 360;
+    const ctx = canvas.getContext('2d');
 
     if (typeof state.draw === 'function') {
-        stageEl.innerHTML = '';
-        const canvas = document.createElement('canvas');
-        canvas.width = 480;
-        canvas.height = 360;
-        const ctx = canvas.getContext('2d');
         stageEl.appendChild(canvas);
-
         canvas.addEventListener('click', (e) => {
             if (typeof state.click === 'function') {
                 const r = canvas.getBoundingClientRect();
@@ -103,28 +123,45 @@ function startGame(nextMode = mode) {
             beep(700, 0.05);
             syncHud();
         });
-
         if (typeof state.mountControls === 'function') state.mountControls(stageEl, { onChange: syncHud, beep });
-
-        lastTs = performance.now();
-        const frame = (ts) => {
-            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-            lastTs = ts;
-            if (typeof state.tick === 'function') state.tick(dt);
-            state.draw(ctx, canvas.width, canvas.height);
-            syncHud();
-            rafId = requestAnimationFrame(frame);
-        };
-        rafId = requestAnimationFrame(frame);
     } else {
         redraw();
     }
+
+    const token = ++mount3dToken;
+    LOADERS[gameDef.id]?.(stageEl).then((r) => {
+        if (token !== mount3dToken) { r.dispose(); return; }
+        view3d = r;
+        canvas.hidden = true;
+        if (gameDef.id === 'tide-clock') {
+            stageEl.querySelector('.claw3d-canvas')?.addEventListener('click', () => {
+                if (state?.act) { state.act(); beep(820, 0.05); syncHud(); }
+            });
+        }
+        camBtn.hidden = false;
+        camBtn.textContent = `🎥 ${view3d.cameraName}`;
+    }).catch(() => { /* Graceful 2D fallback */ });
+
+    lastTs = performance.now();
+    const frame = (ts) => {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        if (typeof state?.tick === 'function') state.tick(dt);
+        if (view3d) view3d.render(state);
+        else if (typeof state?.draw === 'function') state.draw(ctx, canvas.width, canvas.height);
+        syncHud();
+        rafId = requestAnimationFrame(frame);
+    };
+    rafId = requestAnimationFrame(frame);
     syncHud();
 }
 
 modeA.addEventListener('click', () => startGame('a'));
 modeB.addEventListener('click', () => startGame('b'));
 newBtn.addEventListener('click', () => startGame(mode));
+camBtn.addEventListener('click', () => {
+    if (view3d) camBtn.textContent = `🎥 ${view3d.cycleCamera()}`;
+});
 soundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? 'Sound' : 'Muted';
@@ -134,6 +171,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' && typeof state?.steer === 'function') { e.preventDefault(); state.steer(-1); }
     else if (e.code === 'ArrowRight' && typeof state?.steer === 'function') { e.preventDefault(); state.steer(1); }
     else if (e.code === 'Space' && typeof state?.act === 'function') { e.preventDefault(); state.act(); beep(760, 0.05); syncHud(); }
+    else if (e.key.toLowerCase() === 'v' && view3d) camBtn.textContent = `🎥 ${view3d.cycleCamera()}`;
 });
 
 startGame('a');
