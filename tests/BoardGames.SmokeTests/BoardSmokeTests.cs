@@ -315,6 +315,34 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
     [Fact]
     [Trait("Category", "Smoke")]
+    public async Task EmbeddedArcade_HasNoNestedVerticalScrollbar()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 720 } });
+        foreach (var id in new[] { "flying-lessons", "lantern-deep", "star-sapper" })
+        {
+            await page.GotoAsync($"{_baseUrl}/?arcade={id}");
+            await page.Locator("#arcade-cabinet-frame").WaitForAsync();
+            await page.WaitForTimeoutAsync(1200);
+            var hasNestedScroll = await page.EvaluateAsync<bool>(@"() => {
+                const f = document.getElementById('arcade-cabinet-frame');
+                if (!f || !f.contentDocument) return true;
+                const doc = f.contentDocument;
+                return doc.documentElement.scrollHeight > f.clientHeight + 8 && getComputedStyle(doc.documentElement).overflowY !== 'hidden';
+            }");
+            Assert.False(hasNestedScroll, $"Embedded arcade '{id}' has a nested vertical scrollbar.");
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
     public async Task KeyboardOnly_CanStartGame_AndPlayFirstMove()
     {
         using var playwright = await Playwright.CreateAsync();

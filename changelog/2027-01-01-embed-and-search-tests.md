@@ -1,0 +1,1 @@
+- Better: Added automated Playwright regression check ensuring embedded handheld, tabletop, and Vectrex cabinets never display nested vertical scrollbars, plus unit verification that all 187 standalone games are uniquely indexed and searchable by name, badge, family, and history date.

@@ -126,4 +126,4 @@ All 5 Music Theory games (`wwwroot/theory/`), rotatable 3D piano keyboard (`scal
 
 ### Pending Enhancements
 - [x] [#295](https://github.com/gratik/BoardGames/issues/295) **Rotatable 3D cabinet showcase viewer** for Handhelds & Tabletops (`🧊 3D Shell` button, completed and recorded in [completed.md](completed.md)).
-- [ ] [#296](https://github.com/gratik/BoardGames/issues/296) **Automated Playwright regression check** for zero nested iframe scrolling across all embedded shelves.
+- [x] [#296](https://github.com/gratik/BoardGames/issues/296) **Automated Playwright regression check** for zero nested iframe scrolling & search/history completeness (completed and recorded in [completed.md](completed.md)).

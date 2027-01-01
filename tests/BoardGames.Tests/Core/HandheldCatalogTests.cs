@@ -141,4 +141,19 @@ public class HandheldCatalogTests
             Assert.True(guide.TutorialSteps.Count >= 3, $"{game.Id}: needs at least 3 tutorial steps");
         }
     }
+
+    [Fact]
+    public void EveryElectronicGame_HasUniqueId_SearchableByNameAndFamily_AndValidYear()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var game in HandheldCatalog.Every)
+        {
+            Assert.True(seen.Add(game.Id), $"Duplicate game id: {game.Id}");
+            Assert.True(game.Matches(game.Name), $"{game.Id} should match its own Name");
+            Assert.True(game.Matches(game.BadgeLabel), $"{game.Id} should match its BadgeLabel");
+            Assert.True(game.Matches(game.KindLabel.Split(' ')[0]), $"{game.Id} should match its KindLabel");
+            var guide = ArcadeGuideCatalog.Get(game.Id);
+            Assert.False(string.IsNullOrWhiteSpace(guide.YearLabel), $"{game.Id}: missing YearLabel");
+        }
+    }
 }
