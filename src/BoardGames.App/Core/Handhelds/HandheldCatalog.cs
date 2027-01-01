@@ -397,6 +397,8 @@ public static class HandheldCatalog
         new("rune-stone", "Rune Stone", "Decode carved straight-stroke Elder Futhark runes etched in Nordic granite.", "scripts"),
         new("cartouche-read", "Cartouche Reader", "Read phonetic Egyptian hieroglyphs framed inside carved sandstone royal cartouches.", "scripts"),
         new("maya-glyph", "Maya Numerals", "Decode Classic Maya vigesimal carved stone shell, dot, and bar numerals.", "scripts"),
+        new("attic-num", "Attic Numerals", "Read Classical Athenian acrophonic stone numeral inscriptions (Π, Δ, Η, Χ).", "scripts"),
+        new("phoenician-log", "Phoenician Log", "Read ancient Phoenician merchant abjad signs that evolved into our modern alphabet.", "scripts"),
     ];
 
     /// <summary>Astronomy &amp; sky observatory (Brass Orrery, Lunar Phase Dial, Equinox Tilt, Meteor Calendar, Gravity Scale).</summary>
@@ -409,6 +411,7 @@ public static class HandheldCatalog
         new("planet-weight", "Gravity Scale", "Slide the brass balance pointer to weigh Earth samples under alien surface gravity.", "sky"),
         new("messier-log", "Messier Catalog", "Identify iconic nebulae, clusters, and galaxies from Charles Messier’s 1774 deep-sky list.", "sky"),
         new("kepler-ratio", "Kepler’s Law", "Calculate planetary orbital periods from semi-major axis distance using P² = a³.", "sky"),
+        new("lens-focus", "Lens & Focus", "Compute refracting telescope magnification from objective and eyepiece focal lengths.", "sky"),
     ];
 
     /// <summary>8-bit home microcomputer history museum (BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, Commodore 64, Amstrad CPC 464).</summary>

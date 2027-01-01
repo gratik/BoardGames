@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **423 classic board, card, dice, retro arcade, 8-bit museum, and interactive fiction games across 27 standalone shelves** — paired with the cited **[Encyclopedia of Games & Play](/encyclopedia/)**, **70 full-3D Babylon.js WebGL standalone titles**, and **122 rotatable 3D console/computer models** — built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [591-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
+A collection of **426 classic board, card, dice, retro arcade, 8-bit museum, and interactive fiction games across 27 standalone shelves** — paired with the cited **[Encyclopedia of Games & Play](/encyclopedia/)**, **70 full-3D Babylon.js WebGL standalone titles**, and **122 rotatable 3D console/computer models** — built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [591-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **423 integrated games in one unified lobby:**
+- **426 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)
@@ -28,8 +28,8 @@ Then open the URL printed in the terminal.
   - **5** 8-bit micro classics (`HandheldCatalog.Micro`)
   - **5** Vintage clocks & precision timers (`HandheldCatalog.Clocks`, including rotatable 3D brass sundial)
   - **5** Geometric craft & tangram puzzles (`HandheldCatalog.Craft`)
-  - **7** Ancient writing & codes (`HandheldCatalog.Scripts`, including rotatable 3D clay cuneiform tablet, Egyptian cartouches & Maya numerals)
-  - **7** Astronomy & sky observatory (`HandheldCatalog.Sky`, including rotatable 3D brass solar system orrery, Messier catalog & Kepler's Law)
+  - **9** Ancient writing & codes (`HandheldCatalog.Scripts`, incl. 3D cuneiform tablet, cartouches, Maya, Attic & Phoenician)
+  - **8** Astronomy & sky observatory (`HandheldCatalog.Sky`, incl. 3D brass orrery, Messier, Kepler & telescope optics)
   - **30** 8-Bit Computer History Museum original games (`HandheldCatalog.Micro8`, all 5 playable per machine: rotatable 3D BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, C64 & Amstrad CPC 464)
   - **6** Interactive Fiction & Text Adventure homages (`HandheldCatalog.TextAdv`, 1976–1987 eras with original platforms & verb-noun parser)
 - **80s/90s Retro Tech OS shell:** Putty-beige light & graphite-phosphor dark themes, Bento Command Deck, Era Ribbon (`Ancient` → `1990+`), global Command Palette (`Ctrl+K` / `Cmd+K` / `/`), unified `ArcadeCabinet` wrapper (`/?arcade=<id>`), slide-over `#settings-drawer`, and sticky mobile thumb bar.

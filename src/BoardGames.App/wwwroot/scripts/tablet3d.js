@@ -10,10 +10,11 @@ export async function mountTablet3D(container) {
     const ctx = await createEMScene(container, views, [0.07, 0.05, 0.03]);
     const { B, scene, mat, box } = ctx;
     ctx.addGround?.(-2.1, 24);
+    ctx.addContactShadow?.(5.6, -2.08, 0.42);
 
-    const clay = box('wood-tablet', 4.6, 3.3, 0.52, 0, 0.15, 0, mat('wood-clay', '#b07b55'));
+    const clay = box('slate-tablet', 4.6, 3.3, 0.52, 0, 0.15, 0, mat('slate-clay', '#b07b55'));
     ctx.castShadow?.(clay);
-    box('clay-border', 4.2, 2.9, 0.06, 0, 0.15, -0.27, mat('felt-recess', '#8c5d3c'));
+    box('slate-border', 4.2, 2.9, 0.06, 0, 0.15, -0.27, mat('slate-recess', '#8c5d3c'));
 
     // Dynamic inscription wedges painted crisply via DynamicTexture
     const dt = new B.DynamicTexture('cuneiform-tex', { width: 512, height: 340 }, scene, true);

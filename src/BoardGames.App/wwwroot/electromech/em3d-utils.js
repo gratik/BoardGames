@@ -295,8 +295,30 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         return coin;
     };
 
+    const addScrewCorners = (w, d, y, z = 0, parent = null) => {
+        const screwMat = mat('brass-screw', '#c89b3c');
+        const hw = w / 2 - 0.16, hd = d / 2 - 0.16;
+        return [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]].map(([sx, sz], i) => {
+            const s = cyl(`screw-${i}`, 0.12, 0.04, sx, y, z + sz, screwMat, parent, 10);
+            return s;
+        });
+    };
+
+    const addContactShadow = (diameter = 4.2, y = -1.58, alpha = 0.36) => {
+        const disc = B.MeshBuilder.CreateDisc('contact-shadow', { radius: diameter / 2, tessellation: 32 }, scene);
+        disc.rotation.x = Math.PI / 2;
+        disc.position.y = y;
+        const sm = new B.StandardMaterial('contact-shadow-mat', scene);
+        sm.diffuseColor = new B.Color3(0, 0, 0);
+        sm.specularColor = new B.Color3(0, 0, 0);
+        sm.alpha = alpha;
+        disc.material = sm;
+        disc.isPickable = false;
+        return disc;
+    };
+
     return {
-        B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque, addGlassCover, addLedBeacon, createCoinMesh,
+        B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque, addGlassCover, addLedBeacon, createCoinMesh, addScrewCorners, addContactShadow,
         isTabVisible() { return typeof document === 'undefined' || !document.hidden; },
         castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
         get cameraName() { return views[viewIdx].name; },

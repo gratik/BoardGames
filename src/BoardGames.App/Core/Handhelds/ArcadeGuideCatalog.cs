@@ -366,6 +366,14 @@ public static class ArcadeGuideCatalog
                 "Centuries before Europe adopted zero, Classic Maya astronomers carved base-20 positional numerals using dots (1), horizontal stone bars (5), and a graceful cowrie shell glyph (0).",
                 "Decode all six carved Maya stone bar-and-dot numerals accurately.",
                 ["Count bars (5 each), dots (1 each), or shell (0) from bottom to top."], yearLabel: "c. 350 CE"),
+            Build("attic-num", "Greek Attic Numerals", -450, "Ancient Writing & Codes", "Classical Athens (c. 450 BCE)",
+                "Carved across Athenian marble decrees and temple inventories before Ionic alphabetic numerals took over, Attic acrophonic numerals reused initial letters for 5 (Π), 10 (Δ), 100 (Η), and 1000 (Χ).",
+                "Translate all six Athenian marble acrophonic numerals accurately.",
+                ["Sum left to right using Ι=1, Π=5, Δ=10, Η=100, and Χ=1000."], yearLabel: "c. 450 BCE"),
+            Build("phoenician-log", "Phoenician Abjad Script", -1050, "Ancient Writing & Codes", "Tyre & Byblos Merchants (c. 1050 BCE)",
+                "Spreading across Mediterranean trade ports around 1050 BCE, the compact 22-letter Phoenician abjad gave birth directly to the Greek, Etruscan, Latin, Hebrew, and Arabic alphabets.",
+                "Identify all six carved Phoenician trade-tablet signs by their pictogram name.",
+                ["Match each carved mark to its original Phoenician object name."], yearLabel: "c. 1050 BCE"),
 
             // ── 5 Astronomy & Sky Observatory ────────────────────────────────
             Build("orrery-planets", "Graham Brass Orrery", 1713, "Astronomy & Sky Observatory", "George Graham & Charles Boyle (London, 1713)",
@@ -396,6 +404,10 @@ public static class ArcadeGuideCatalog
                 "Published in *Harmonices Mundi* (1619), Johannes Kepler’s Third Law proved that every planet’s orbital period squared equals its mean orbital distance cubed (P² = a³).",
                 "Calculate planetary orbital periods in Earth years from semi-major axis distance a (AU).",
                 ["Use P = √(a³) mentally to pick the matching orbital period in Earth years."]),
+            Build("lens-focus", "Refracting Telescope Optics", 1611, "Astronomy & Sky Observatory", "Hans Lippershey / Galileo / Johannes Kepler (1608–1611)",
+                "Building on Lippershey’s 1608 spyglass and Galileo’s 1609 lunar sketches, Johannes Kepler’s 1611 twin-convex design widened the telescope’s field of view by trading an upright image for magnification equal to f_obj ÷ f_eye.",
+                "Compute refracting telescope magnification across five brass tubes.",
+                ["Divide objective focal length (f_obj) by eyepiece focal length (f_eye)."]),
 
             // ── 5 Vintage Clocks & Precision Timers ──────────────────────────
             Build("analog-read", "European Turret Clock", 1580, "Vintage Clocks & Timers", "Renaissance Horology Tradition",

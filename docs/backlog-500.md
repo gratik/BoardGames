@@ -22,11 +22,11 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-012` Add reusable `addGlassCover()` refractive acrylic dome/pane helper to `em3d-utils.js`.
 - [x] `B-013` Add reusable `addBrassPlaque(text)` engraved DynamicTexture nameplate helper.
 - [x] `B-014` Add reusable `addLedBeacon(color)` glowing jewel indicator light helper.
-- [ ] `B-015` Add reusable `addScrewCorners()` brass corner fastener instancing helper.
+- [x] `B-015` Add reusable `addScrewCorners()` brass corner fastener instancing helper.
 - [ ] `B-016` Add camera preset transition easing (smooth lerp) when pressing `V` or `R`.
 - [ ] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
 - [x] `B-018` Add double-click/double-tap camera reset shortcut inside 3D stages.
-- [ ] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
+- [x] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
 - [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
 - [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
 - [ ] `B-022` Add snapshot-rendering mode option for static/idle frames in `em3d-utils.js`.
@@ -78,13 +78,13 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-063` Add live Web Audio telegraph sidetone oscillator modulation & WPM speed slider to `morse-key`.
 - [x] `B-064` Add full alphabet reference drawer inside `braille-cell`.
 - [ ] `B-065` Add animated Chappe wooden rooftop semaphore tower mode to `semaphore-arms`.
-- [ ] `B-066` Add carved granite normal map lighting to `tablet3d.js` cuneiform wedge impressions.
+- [x] `B-066` Add carved granite normal map lighting to `tablet3d.js` cuneiform wedge impressions.
 - [ ] `B-067` Add Sumerian base-60 sexagesimal number challenge mode to `cuneiform-clay`.
 - [ ] `B-068` Add Ogham notched-edge wood branch mode to `rune-stone`.
 - [x] `B-069` Add Egyptian hieroglyph phonetic cartouche game idea (`cartouche-read`).
 - [x] `B-070` Add Mayan vigesimal dot-bar calendar numeral game idea (`maya-glyph`).
-- [ ] `B-071` Add Greek Attic/Ionic numeral decoder game idea (`attic-num`).
-- [ ] `B-072` Add Phoenician maritime abjad trade-tablet game idea (`phoenician-log`).
+- [x] `B-071` Add Greek Attic/Ionic numeral decoder game idea (`attic-num`).
+- [x] `B-072` Add Phoenician maritime abjad trade-tablet game idea (`phoenician-log`).
 - [ ] `B-073` Add Linear B palace inventory tally game idea (`linear-tally`).
 - [ ] `B-074` Add NATO phonetic alphabet voice-readout drill (`nato-spell`).
 - [ ] `B-075` Add 19th-century polygraph Pigpen cipher engraving game (`pigpen-cut`).
@@ -117,7 +117,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-097` Add 3D brass balance beam scale comparison to `planet-weight`.
 - [x] `B-098` Add Messier deep-sky object catalog quiz (`messier-log`).
 - [x] `B-099` Add Kepler's Third Law orbital period estimator (`kepler-ratio`).
-- [ ] `B-100` Add refracting brass telescope eyepiece inversion challenge (`lens-focus`).
+- [x] `B-100` Add refracting brass telescope eyepiece inversion challenge (`lens-focus`).
 - [ ] `B-101` Add Antikythera eclipse prediction Saros wheel mini-game (`saros-gear`).
 - [ ] `B-102` Add astrolabe altitude-to-hour brass rete puzzle (`astrolabe-dial`).
 - [ ] `B-103` Add spectral star class O-B-A-F-G-K-M colour temperature match (`star-spectrum`).

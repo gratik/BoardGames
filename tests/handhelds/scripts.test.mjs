@@ -8,8 +8,8 @@ function byId(id) {
     return g;
 }
 
-test('scripts catalog has all 7 ancient writing & code games with metadata', () => {
-    assert.equal(GAMES.length, 7);
+test('scripts catalog has all 9 ancient writing & code games with metadata', () => {
+    assert.equal(GAMES.length, 9);
     for (const g of GAMES) {
         assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
@@ -60,4 +60,13 @@ test('cartouche-read and maya-glyph validate hieroglyph and base-20 stone readin
     const mg = byId('maya-glyph').create({ mode: 'b' });
     assert.equal(mg.guess(mg.current.value), true);
     assert.equal(mg.score, 160);
+});
+
+test('attic-num and phoenician-log validate acrophonic numbers and abjad names', () => {
+    const an = byId('attic-num').create({ mode: 'a' });
+    assert.equal(an.guess(an.current.value), true);
+    assert.equal(an.score, 120);
+    const pl = byId('phoenician-log').create({ mode: 'b' });
+    assert.equal(pl.guess(pl.current.name), true);
+    assert.equal(pl.score, 160);
 });

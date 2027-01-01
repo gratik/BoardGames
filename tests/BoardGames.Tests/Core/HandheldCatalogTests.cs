@@ -176,7 +176,7 @@ public class HandheldCatalogTests
         }
         Assert.Equal(70, HandheldCatalog.Full3DIds.Count);
         Assert.Equal(122, HandheldCatalog.Every.Count(h => h.HasShell3D));
-        Assert.Equal(65, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
+        Assert.Equal(68, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
     }
 
     [Fact]
