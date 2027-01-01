@@ -445,20 +445,20 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-376` Preserve lobby scroll position and active filter state when returning from `ArcadeCabinet`.
 - [x] `B-377` Add URL query sync (`?shelf=clocks&q=sun`) so filtered lobby views are bookmarkable & shareable.
 - [x] `B-378` Add hover preview card tooltip showing year, origin, controls & 3D badge on desktop lobby cards.
-- [ ] `B-379` Add collapsible Bento Command Deck toggle for focused wall-of-games browsing.
-- [ ] `B-380` Add smooth shelf filter count transitions avoiding layout shift (CLS = 0).
+- [x] `B-379` Add collapsible Bento Command Deck toggle for focused wall-of-games browsing.
+- [x] `B-380` Add smooth shelf filter count transitions avoiding layout shift (CLS = 0, `tabular-nums`).
 - [x] `B-381` Add breadcrumbs (`Home / Clocks & Timers / Sundial Shadow`) inside `ArcadeCabinet.razor`.
 - [x] `B-382` Add "Copy Share Link" toast feedback button inside `ArcadeCabinet.razor` (`/?arcade=<id>`).
 - [x] `B-383` Add fullscreen theater toggle (`F`) inside `ArcadeCabinet.razor` hiding top chrome cleanly.
-- [ ] `B-384` Add compact `Random from Current Filter` button next to Surprise Me.
+- [x] `B-384` Add compact `Random from Current Filter` button next to Surprise Me.
 - [x] `B-385` Add global `/` search shortcut focus guard skipping active inputs/iframes safely.
-- [ ] `B-386` Add keyboard `J`/`K` navigation through filtered lobby cards.
+- [x] `B-386` Add keyboard `J`/`K` navigation through filtered lobby cards.
 - [x] `B-387` Add instant empty-state recovery links ("Did you mean...") when lobby search yields 0 matches.
 - [ ] `B-388` Add grouped shelf headers when viewing `All Games` sorted by shelf.
 - [ ] `B-389` Add dark/light Retro Tech OS accent theme presets (`Amber`, `Phosphor`, `Cobalt`, `Coral`).
 - [ ] `B-390` Add automatic system `prefers-color-scheme` sync option in Theme menu.
-- [ ] `B-391` Add sticky mobile shelf pill horizontal scroll fade masks for clear affordance.
-- [ ] `B-392` Add loading skeleton shimmer matching exact card aspect ratio (`640×400`).
+- [x] `B-391` Add sticky mobile shelf pill horizontal scroll fade masks for clear affordance.
+- [x] `B-392` Add loading skeleton shimmer matching exact card aspect ratio (`640×400`).
 - [ ] `B-393` Add smooth `View Transitions` API crossfade when opening/closing `ArcadeCabinet` (graceful fallback).
 - [x] `B-394` Add `CommandPalette` direct jump to specific `docs` actions (`Graphics`, `Help`, `Timeline`, `Map`, `Tv`).
 - [ ] `B-395` Add right-click context menu on lobby cards (`Open`, `Open in new tab`, `Guide`, `Pin`).

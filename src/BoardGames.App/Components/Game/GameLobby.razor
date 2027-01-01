@@ -41,7 +41,7 @@
 
     <section class="lobby" aria-labelledby="lobby-title">
         @* ─── Asymmetric Retro Bento Command Deck ─── *@
-        <div class="bento-deck">
+        <div class="bento-deck" hidden="@_deckCollapsed">
             <article class="bento-spotlight" aria-label="Featured pick">
                 @{ var spot = CurrentSpotlight; }
                 @if (spot.Arcade is { } spotArcade)
@@ -296,6 +296,8 @@
                     <button type="button" class="lobby-chip @(_wing == "cabinets" ? "is-active" : null)" @onclick='() => JumpWing("cabinets")'>⚙️ 3D Cabinets <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "cabinets" && FitsArcade(h))</span></button>
                     <button type="button" class="lobby-chip @(_wing == "labs" ? "is-active" : null)" @onclick='() => JumpWing("labs")'>🏛️ Labs <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "labs" && FitsArcade(h))</span></button>
                     <button type="button" class="lobby-chip" @onclick="() => _compact = !_compact" aria-pressed="@(_compact ? "true" : "false")" title="Toggle compact grid density">@(_compact ? "▦ Comfort" : "▤ Compact")</button>
+                    <button type="button" class="lobby-chip" @onclick="() => _deckCollapsed = !_deckCollapsed" aria-pressed="@(_deckCollapsed ? "true" : "false")" title="Collapse or expand featured deck">@(_deckCollapsed ? "▾ Show deck" : "▴ Hide deck")</button>
+                    <button type="button" class="lobby-chip" disabled="@(ShownCount == 0)" @onclick="PickRandomFromFilteredAsync" title="Launch a random game from current filter">🎲 Random match</button>
                     @if (Filtered)
                     {
                         <button type="button" class="lobby-chip" @onclick="ClearFilters" title="Clear all active filters">✕ Clear</button>
@@ -571,7 +573,18 @@
     private int _seats, _time;
     private GameDescriptor? _pick;
     private Handheld? _arcadePick;
-    private bool _showMap, _showTimeline, _showHandhelds, _compact;
+    private bool _showMap, _showTimeline, _showHandhelds, _compact, _deckCollapsed;
+
+    private async Task PickRandomFromFilteredAsync()
+    {
+        var boards = GameCatalog.All.Where(Shown).ToList();
+        var arcades = HandheldCatalog.Every.Where(ShownArcade).ToList();
+        int total = boards.Count + arcades.Count;
+        if (total == 0) return;
+        int idx = System.Random.Shared.Next(total);
+        if (idx < boards.Count) await PickAsync(boards[idx]);
+        else await OpenArcadeAsync(arcades[idx - boards.Count]);
+    }
     private List<Handheld> _arcadeFavs = [];
     private List<Handheld> _arcadeRecent = [];
     private HashSet<string> _arcadeFavIds = new(StringComparer.Ordinal);

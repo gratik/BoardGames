@@ -14,6 +14,18 @@ window.bgPalette = (() => {
                 if (isCmdK || isSlash) {
                     e.preventDefault();
                     dotNetRef.invokeMethodAsync('OpenFromShortcut');
+                    return;
+                }
+                // J/K keyboard stepping through visible lobby cards (B-386).
+                if (!e.ctrlKey && !e.metaKey && !e.altKey && !inField && (key === 'j' || key === 'k')) {
+                    const cards = [...document.querySelectorAll('#lobby-all .lobby-card-wrap:not([hidden]) .lobby-card')];
+                    if (cards.length === 0) return;
+                    const idx = cards.indexOf(document.activeElement);
+                    const next = key === 'j'
+                        ? (idx < 0 ? 0 : (idx + 1) % cards.length)
+                        : (idx < 0 ? cards.length - 1 : (idx - 1 + cards.length) % cards.length);
+                    cards[next].focus();
+                    cards[next].scrollIntoView({ block: 'nearest' });
                 }
             };
             window.addEventListener('keydown', handler);
