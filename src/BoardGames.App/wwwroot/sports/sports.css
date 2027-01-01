@@ -38,9 +38,11 @@ body {
 }
 .sp-btn:hover { background: #26553a; }
 .sp-btn[aria-pressed="true"], .sp-btn.primary { background: linear-gradient(180deg, #ffe299, #cf9829); color: #261404; }
+.sp-btn[hidden] { display: none !important; }
 
-.sp-stage { border-radius: 14px; border: 3px solid var(--sp-brass); overflow: hidden; background: #0c1a12; touch-action: none; }
+.sp-stage { position: relative; border-radius: 14px; border: 3px solid var(--sp-brass); overflow: hidden; background: #0c1a12; touch-action: none; }
 .sp-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; cursor: crosshair; }
+.sp-stage canvas[hidden] { display: none !important; }
 .sp-status {
     text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
     font: 700 0.86rem ui-monospace, monospace; color: #ffe9a8;

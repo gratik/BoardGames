@@ -15,6 +15,7 @@ let mode = 'a';
 let game = null;
 let drag = null;
 let lastTs = 0;
+let view3d = null;
 
 function say(t) { $('#status').textContent = t; }
 
@@ -37,7 +38,7 @@ function start(nextMode = mode) {
 }
 
 function pt(e) {
-    const r = canvas.getBoundingClientRect();
+    const r = $('.sp-stage').getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * canvas.width, ((e.clientY - r.top) / r.height) * canvas.height];
 }
 
@@ -48,7 +49,8 @@ function frame(ts) {
     if (game) {
         game.tick(dt);
         if (game.sounds?.length) for (const s of game.sounds.splice(0)) playChime(s);
-        game.draw(ctx, canvas.width, canvas.height, drag);
+        if (view3d) view3d.render(game);
+        else game.draw(ctx, canvas.width, canvas.height, drag);
         if (game.message) say(game.message);
         refresh();
     }
@@ -75,30 +77,52 @@ function setup() {
     $('#new-game').addEventListener('click', () => start(mode));
     $('#sound').addEventListener('click', () => { setMuted(!muted()); refresh(); });
 
-    canvas.addEventListener('pointerdown', (e) => {
-        if (!game || game.over) return;
+    const stage = $('.sp-stage');
+    stage.addEventListener('pointerdown', (e) => {
+        if (!game || game.over || e.target.closest('button')) return;
         e.preventDefault();
         const [x, y] = pt(e);
         if (game.tap) { game.tap(x, y); return; }
-        canvas.setPointerCapture(e.pointerId);
+        stage.setPointerCapture(e.pointerId);
         drag = { sx: x, sy: y, x, y };
     });
-    canvas.addEventListener('pointermove', (e) => {
+    stage.addEventListener('pointermove', (e) => {
         const [x, y] = pt(e);
         if (game?.movePointer) game.movePointer(x, y);
         if (drag) { drag.x = x; drag.y = y; }
     });
-    canvas.addEventListener('pointerup', (e) => {
+    stage.addEventListener('pointerup', (e) => {
         if (!drag) return;
         const [x, y] = pt(e);
         const d = drag; drag = null;
         const dx = d.sx - x, dy = d.sy - y;
         if (Math.hypot(dx, dy) > 8) game.shoot?.(d.sx, d.sy, dx, dy);
     });
-    canvas.addEventListener('pointercancel', () => { drag = null; });
+    stage.addEventListener('pointercancel', () => { drag = null; });
     window.addEventListener('keydown', (e) => {
         if (e.key === ' ' && game?.tap) { e.preventDefault(); game.tap(260, 260); }
+        if (e.key.toLowerCase() === 'v' && view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`;
     });
+
+    const loaders = {
+        'table-golf': () => import('./table-golf3d.js').then((m) => m.mountGolf3D(stage)),
+        'pub-darts': () => import('./pub-darts3d.js').then((m) => m.mountDarts3D(stage)),
+        'diner-skittles': () => import('./diner-skittles3d.js').then((m) => m.mountSkittles3D(stage)),
+        'ring-toss': () => import('./ring-toss3d.js').then((m) => m.mountRing3D(stage)),
+        'derby-hooves': () => import('./derby-hooves3d.js').then((m) => m.mountDerby3D(stage)),
+    };
+    const load = loaders[def.id]?.();
+    if (load) {
+        load.then((r) => {
+            view3d = r;
+            canvas.hidden = true;
+            window.dispatchEvent(new Event('resize'));
+            const cb = $('#btn-cam');
+            cb.hidden = false;
+            cb.textContent = `🎥 ${view3d.cameraName}`;
+            cb.addEventListener('click', () => { cb.textContent = `🎥 ${view3d.cycleCamera()}`; });
+        }).catch(() => { /* Graceful 2D fallback */ });
+    }
 
     start('a');
     mountArcadeGuide(def.id, $('.notes'));

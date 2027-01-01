@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2027-01-01
+
+- [x] **All 5 Pub & Boardwalk Mini-Sports upgraded to 3D Babylon.js WebGL** (2027-01-01, [#225](https://github.com/gratik/BoardGames/issues/225)–[#229](https://github.com/gratik/BoardGames/issues/229)). Added lazy-loaded WebGL renderers for **Table Golf** (`table-golf3d.js`), **Pub Darts** (`pub-darts3d.js` with DynamicTexture 20-sector sisal dartboard & 3D darts), **Diner Skittles** (`diner-skittles3d.js`), **Ring Toss** (`ring-toss3d.js`), and **Derby Hooves** (`derby-hooves3d.js`) — now **20** standalone games across EM, Parlour, and Mini-Sports play in full 3D WebGL with 3 camera views (`V`) and automatic 2D fallback.
+
 ## 2026-12-31
 
 - [x] **8-Bit Micro Classics shelf (5 new games, 318 total!)** (2026-12-31, [#220](https://github.com/gratik/BoardGames/issues/220)–[#224](https://github.com/gratik/BoardGames/issues/224)). Built standalone putty-beige/green-phosphor CRT shelf `wwwroot/micro/` with **Brick Wall**, **Serpent Grid**, **Block Drop**, **Doubles 2048**, and **Twin Paddle** (dual W/S & ↑/↓ 2P Local), complete with manuals/history (`ArcadeGuideCatalog.cs`), lobby counter/chip/command-palette wiring, `/sitemap.xml` route, visually verified `.webp` previews, and `tests/handhelds/micro.test.mjs`.
