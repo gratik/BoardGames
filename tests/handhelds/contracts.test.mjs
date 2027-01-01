@@ -270,3 +270,21 @@ test('docs/backlog-500.md keeps unique sequential B-xxx IDs (B-518)', async () =
     }
     assert.deepEqual(gaps, [], `Non-sequential backlog IDs: ${gaps.join(', ')}`);
 });
+
+test('all 27 standalone shelf index.html pages declare lang="en" and UTF-8 charset (B-435)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve('src/BoardGames.App/wwwroot');
+    const shelves = [
+        'handhelds', 'tabletops', 'vectrex', 'electromech',
+        'logic', 'parlour', 'paper', 'synth', 'classics', 'sports', 'puzzles', 'micro',
+        'reflex', 'cipher', 'science', 'carnival', 'nav', 'terminal', 'studio',
+        'atlas', 'theory', 'clocks', 'craft', 'scripts', 'sky', 'micro8', 'textadv',
+    ];
+    const bad = [];
+    for (const s of shelves) {
+        const html = fs.readFileSync(path.join(root, s, 'index.html'), 'utf8');
+        if (!/<html[^>]*\blang="en"/i.test(html) || !/<meta[^>]*charset="utf-8"/i.test(html)) bad.push(s);
+    }
+    assert.deepEqual(bad, [], `Missing lang="en" or UTF-8 charset in: ${bad.join(', ')}`);
+});

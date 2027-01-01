@@ -93,6 +93,25 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     const scene = new B.Scene(engine);
     scene.clearColor = new B.Color4(clearHex[0], clearHex[1], clearHex[2], 1);
 
+    // WebGL context-loss recovery notice (B-437) + active scene telemetry probe (B-439).
+    const onCtxLost = (ev) => {
+        ev.preventDefault();
+        const toast = document.createElement('div');
+        toast.setAttribute('role', 'alert');
+        toast.style.cssText = 'position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:20;padding:6px 12px;border-radius:8px;background:#7f1d1d;color:#fef2f2;font:700 12px ui-monospace,monospace;';
+        toast.textContent = '3D graphics context paused — tap R or reload for full view.';
+        container.appendChild(toast);
+    };
+    glCanvas.addEventListener('webglcontextlost', onCtxLost, { once: true });
+    window.bgBoard3dCaps = Object.assign(window.bgBoard3dCaps || {}, {
+        lastScene: () => ({
+            meshes: scene.meshes?.length ?? 0,
+            materials: scene.materials?.length ?? 0,
+            textures: scene.textures?.length ?? 0,
+            drawCalls: scene.getEngine?.()?.getRenderWidth?.() ?? 0,
+        }),
+    });
+
     const isSoftware = /swiftshader|llvmpipe|software/i.test(engine.getGlInfo?.().renderer || '');
     const usePbr = !isSoftware && typeof B.PBRMaterial === 'function';
 

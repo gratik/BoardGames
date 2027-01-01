@@ -211,6 +211,21 @@
                             <span>Prefer WebGPU (experimental)</span>
                         </label>
                     }
+                    <label class="drawer-toggle" style="margin-top:0.35rem;">
+                        <input type="checkbox" checked="@_ecoFps" @onchange="HandleEcoFpsToggled" />
+                        <span>30 FPS Eco mode</span>
+                    </label>
+                </div>
+
+                <div class="drawer-field">
+                    <label class="drawer-toggle">
+                        <input type="checkbox" checked="@_dyslexicSpacing" @onchange="HandleDyslexicToggled" />
+                        <span>Relaxed reading spacing</span>
+                    </label>
+                    <label class="drawer-field" style="margin-top:0.35rem;">
+                        <span>Text scale (@_fontScale%)</span>
+                        <input type="range" min="90" max="125" step="5" value="@_fontScale" @onchange="HandleFontScaleChanged" />
+                    </label>
                 </div>
 
                 @if (ViewModel.Is3DSupported)
@@ -263,6 +278,9 @@
     private bool _paletteOpen;
     private bool _webGpuSupported;
     private bool _preferWebGpu;
+    private bool _dyslexicSpacing;
+    private bool _ecoFps;
+    private int _fontScale = 100;
 
     protected override async Task OnInitializedAsync()
     {
@@ -283,8 +301,14 @@
                 _webGpuSupported = true;
                 var pref = await js.TryInvokeAsync<bool>("bgWebGpu.getPreferred");
                 _preferWebGpu = pref.Available && pref.Value;
-                StateHasChanged();
             }
+            var dys = await js.TryInvokeAsync<bool>("bgPrefs.getDyslexic");
+            if (dys.Available) _dyslexicSpacing = dys.Value;
+            var fs = await js.TryInvokeAsync<int>("bgPrefs.getFontScale");
+            if (fs.Available && fs.Value >= 90) _fontScale = fs.Value;
+            var eco = await js.TryInvokeAsync<bool>("bgPrefs.getEcoFps");
+            if (eco.Available) _ecoFps = eco.Value;
+            StateHasChanged();
         }
     }
 
@@ -292,6 +316,27 @@
     {
         _preferWebGpu = e.Value is true;
         await js.TryInvokeVoidAsync("bgWebGpu.setPreferred", _preferWebGpu);
+    }
+
+    private async Task HandleDyslexicToggled(ChangeEventArgs e)
+    {
+        _dyslexicSpacing = e.Value is true;
+        await js.TryInvokeVoidAsync("bgPrefs.setDyslexic", _dyslexicSpacing);
+    }
+
+    private async Task HandleEcoFpsToggled(ChangeEventArgs e)
+    {
+        _ecoFps = e.Value is true;
+        await js.TryInvokeVoidAsync("bgPrefs.setEcoFps", _ecoFps);
+    }
+
+    private async Task HandleFontScaleChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var pct))
+        {
+            _fontScale = Math.Clamp(pct, 90, 125);
+            await js.TryInvokeVoidAsync("bgPrefs.setFontScale", _fontScale);
+        }
     }
 
     public void Dispose()

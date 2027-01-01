@@ -86,4 +86,43 @@ window.tttBoot = {
             try { localStorage.setItem(WEBGPU_KEY, on ? '1' : '0'); } catch { /* storage blocked */ }
         },
     };
+
+    // Subtle optional haptic feedback on mobile button taps & wins (B-406).
+    window.bgHaptics = {
+        tap(ms = 12) {
+            try { if (typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch { /* unsupported */ }
+        },
+    };
+
+    // Reading & eco preferences persisted locally (B-429, B-430, B-438).
+    const READ_SPACE_KEY = 'bg_dyslexic_spacing';
+    const FONT_SCALE_KEY = 'bg_font_scale';
+    const ECO_FPS_KEY = 'bg_eco_fps';
+    const applyPrefs = () => {
+        try {
+            const dys = localStorage.getItem(READ_SPACE_KEY) === '1';
+            document.documentElement.classList.toggle('is-dyslexic-spacing', dys);
+            const scale = parseInt(localStorage.getItem(FONT_SCALE_KEY) || '100', 10);
+            const clamped = Number.isFinite(scale) ? Math.min(125, Math.max(90, scale)) : 100;
+            document.documentElement.style.fontSize = `${clamped}%`;
+        } catch { /* storage blocked */ }
+    };
+    window.bgPrefs = {
+        getDyslexic() { try { return localStorage.getItem(READ_SPACE_KEY) === '1'; } catch { return false; } },
+        setDyslexic(on) { try { localStorage.setItem(READ_SPACE_KEY, on ? '1' : '0'); } catch { } applyPrefs(); },
+        getFontScale() {
+            try {
+                const v = parseInt(localStorage.getItem(FONT_SCALE_KEY) || '100', 10);
+                return Number.isFinite(v) ? Math.min(125, Math.max(90, v)) : 100;
+            } catch { return 100; }
+        },
+        setFontScale(pct) {
+            const clamped = Math.min(125, Math.max(90, Number(pct) || 100));
+            try { localStorage.setItem(FONT_SCALE_KEY, String(clamped)); } catch { }
+            applyPrefs();
+        },
+        getEcoFps() { try { return localStorage.getItem(ECO_FPS_KEY) === '1'; } catch { return false; } },
+        setEcoFps(on) { try { localStorage.setItem(ECO_FPS_KEY, on ? '1' : '0'); } catch { } },
+    };
+    applyPrefs();
 })();

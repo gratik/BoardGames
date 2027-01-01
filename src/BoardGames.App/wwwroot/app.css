@@ -744,3 +744,10 @@ html[data-reconnecting] #blazor-error-ui { display: none !important; }
         backdrop-filter: none;
     }
 }
+
+/* Optional dyslexic-friendly reading spacing (B-429). */
+html.is-dyslexic-spacing body {
+    letter-spacing: 0.03em;
+    word-spacing: 0.14em;
+    line-height: 1.65;
+}

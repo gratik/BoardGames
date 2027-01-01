@@ -390,6 +390,7 @@ html.is-embed .device.is-tall { --screen: min(100%, 440px); }
 
 /* Safe-area bottom padding & crisp 3px focus rings on standalone controls (B-404, B-420). */
 main { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.face-head h1, .em-marquee h1, .marquee h1 { font-size: clamp(1rem, 2.8vw, 1.55rem); } /* B-411 responsive header scaling */
 .back:focus-visible, .top-button:focus-visible, .pads button:focus-visible, .keys button:focus-visible {
     outline: 3px solid var(--accent, #4ef0b5);
     outline-offset: 2px;

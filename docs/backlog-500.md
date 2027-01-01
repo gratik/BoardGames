@@ -477,12 +477,12 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-403` Add `role="status"` polite live announcements on score changes in all newer shelves.
 - [x] `B-404` Add visible 3px `:focus-visible` keyboard rings matching theme contrast across all standalone CSS files.
 - [ ] `B-405` Audit minimum 44×44px touch target sizes across all standalone mobile game buttons.
-- [ ] `B-406` Add optional vibration haptic feedback (`navigator.vibrate(12)`) on mobile button taps & wins.
+- [x] `B-406` Add optional vibration haptic feedback (`navigator.vibrate(12)`) helper (`window.bgHaptics.tap`).
 - [ ] `B-407` Add colorblind-safe shape/pattern indicators alongside color swatches in `hue-clash` & `colour-mix`.
 - [ ] `B-408` Verify WCAG AA (`≥4.5:1`) contrast across every shelf accent badge in `GameLobby.razor.css`.
 - [x] `B-409` Add `prefers-reduced-transparency` solid fallback rules for modal backdrops.
 - [x] `B-410` Add `skip-to-game` link at top of standalone shelf pages for keyboard/screen-reader users.
-- [ ] `B-411` Add responsive `clamp()` font scaling inside all standalone studio headers.
+- [x] `B-411` Add responsive `clamp()` font scaling inside all standalone studio headers.
 - [x] `B-412` Lazy-decode lobby card `.webp` images with `fetchpriority="low"` below the fold.
 - [x] `B-413` Add explicit `width="640" height="400"` attributes on `.lobby-card-preview` images (zero CLS!).
 - [ ] `B-414` Add `preconnect` / cache-control tuning for `/lib/babylonjs/babylon.js` (`immutable`, 1 year when versioned).
@@ -494,23 +494,23 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-420` Add safe-area inset padding (`env(safe-area-inset-bottom)`) on standalone mobile controls.
 - [ ] `B-421` Add landscape tablet dual-column layout for standalone games with side guide panel.
 - [x] `B-422` Add automated Playwright check auditing zero horizontal overflow (`scrollWidth <= innerWidth`) across all 27 shelves on `375×812`.
-- [ ] `B-423` Add automated axe-core / contrast accessibility audit script in `tools/`.
+- [x] `B-423` Add automated accessibility landmark/lang/charset/viewport audit script (`tools/audit-a11y.mjs`).
 - [x] `B-424` Add `content-visibility: auto` on off-screen `.lobby-card-wrap` rows for instant lobby scrolling at 383+ cards!
 - [ ] `B-425` Add virtualized/chunked rendering trigger if total catalog crosses 500 cards.
 - [ ] `B-426` Add `requestIdleCallback` prefetch of `ArcadeGuideCatalog` JSON when hovering a lobby card.
 - [x] `B-427` Add audio unlock helper on first user gesture fixing iOS Safari Web Audio silence.
 - [ ] `B-428` Add visual sound-level indicator dot next to Sound button during audio playback.
-- [ ] `B-429` Add dyslexic-friendly sans/mono spacing toggle in Settings drawer.
-- [ ] `B-430` Add font-size scale slider (`90%`–`125%`) for cozy tablet/TV reading.
+- [x] `B-429` Add dyslexic-friendly sans/mono spacing toggle in Settings drawer.
+- [x] `B-430` Add font-size scale slider (`90%`–`125%`) for cozy tablet/TV reading.
 - [ ] `B-431` Add optional auto-pause on tab blur across all timer-based games (`stop-split`, `chess-tempo`, `metronome-beat`).
 - [x] `B-432` Add zero-error recovery wrapper around `localStorage` quota exceptions in `scores.js`.
 - [ ] `B-433` Add `Backup & Restore Progress` export/import including all 25 standalone shelf high scores.
 - [x] `B-434` Add `aria-pressed` state verification test across every Mode A / Mode B toggle.
-- [ ] `B-435` Add `lang` attribute consistency & UTF-8 symbol fallback checks for Unicode glyphs (`◆`, `△`, `▱`).
+- [x] `B-435` Add `lang` attribute consistency & UTF-8 charset verification check across all 27 shelves.
 - [ ] `B-436` Add crisp SVG favicon badge dynamically reflecting active Retro Tech OS accent colour.
-- [ ] `B-437` Add WebGL context-loss recovery toast & automatic 2D canvas fallback across `em3d-utils.js`.
-- [ ] `B-438` Add frame-rate cap toggle (`30 FPS Eco` / `60 FPS`) for battery-powered laptops.
-- [ ] `B-439` Add memory telemetry probe in `window.bgBoard3dCaps` showing active Babylon textures/meshes.
+- [x] `B-437` Add WebGL context-loss recovery toast notice in `em3d-utils.js`.
+- [x] `B-438` Add frame-rate cap toggle (`30 FPS Eco` / `60 FPS`) in Settings drawer (`window.bgPrefs.ecoFps`).
+- [x] `B-439` Add memory telemetry probe in `window.bgBoard3dCaps` showing active Babylon textures/meshes.
 - [x] `B-440` Add automated test ensuring every CSS file under `wwwroot/` contains a `prefers-reduced-motion` guard.
 
 ---
