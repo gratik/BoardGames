@@ -1,0 +1,1 @@
+- New: Added a rotatable **`🧊 3D Shell`** showcase viewer (`shell3d.js`) to all **43 LCD handhelds** and **21 VFD tabletops** — spin authentic brushed-aluminum clamshells and mini-arcade cabinets in 3D Babylon.js PBR studio lighting with live zoom, orbit, and `R` reset!

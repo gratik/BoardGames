@@ -301,6 +301,14 @@ function build() {
     $('#clock').addEventListener('click', showClock);
     $('#pause').addEventListener('click', pause);
     $('#sound').addEventListener('click', () => { setMuted(!muted()); refresh(); });
+    $('#btn-3d-shell')?.addEventListener('click', () => {
+        import('./shell3d.js').then((m) => m.openCabinetShowcase3D({
+            kind: 'handheld',
+            name: handheld.name,
+            shell: shellFor(handheld),
+            screenSrc: `/images/previews/handhelds/${handheld.id}.webp`,
+        }));
+    });
 
     // A button clicked with the mouse lets go of the keyboard, or Space would press it again instead of pausing.
     for (const button of document.querySelectorAll('.keys button, .top-button')) {
