@@ -42,3 +42,27 @@ Switching engines would burn weeks rebuilding working boards for zero player gai
 3. **Contact Shadows / Ground Planes & Ambient Occlusion:** Place subtle dark-walnut studio tabletop shadow-catchers beneath EM, parlour, carnival, and instrument cabinets so every 3D object feels physically grounded rather than floating in space.
 4. **Optional 3D Tiltable Handheld / Tabletop Cabinet Showcase:** Render real moulded brushed-aluminum LCD handhelds (with recessed dual-screen clamshell hinges) and curved VFD tabletop hoods as optional rotatable 3D shells powered by `CanvasTexture` / `DynamicTexture` mirroring the live SVG/Canvas screen!
 5. **Authentic glTF Hero Props for Signature Cabinets:** Slowly introduce compact (<200 KB Draco-compressed) glTF meshes for iconic organic shapes (plush teddy bear/bunny fur profiles in `claw-crane`, sculpted brass liberty bell in `gallery-shot`, classic carved chess knights).
+
+## Semantic PBR Material Naming Conventions (`B-044`)
+
+`em3d-utils.js` classifies semantic names passed to `ctx.mat(name, hex, opts)` automatically into calibrated PBR metallic, roughness, clearcoat, alpha, and tangent-space normal/roughness maps:
+
+| Name Keyword | Surface Class | Metallic | Roughness | Procedural Map |
+|---|---|---|---|---|
+| `brass`, `gold`, `bell`, `coin`, `hub`, `tick` | Brushed brass | 0.92 | 0.24 | Horizontal anisotropic streaks + bump |
+| `copper` | Hammered copper | 0.90 | 0.30 | Noise bump + sheen |
+| `aluminum`, `aluminium`, `bezel` | Brushed aluminum | 0.86 | 0.28 | Fine brushed streaks |
+| `knurl` | Knurled chrome | 0.90 | 0.28 | Diamond cross-hatch bump |
+| `chrome`, `silver`, `iron`, `steel`, `rail`, `prong` | Machined steel | 0.88 | 0.22 | Smooth specular metal |
+| `marble`, `vein` | Polished marble | 0.04 | 0.18 | Organic vein strokes + clearcoat |
+| `slate`, `stone`, `granite` | Carved stone | 0.04 | 0.62 | Micro-grain noise + bump |
+| `wood`, `oak`, `walnut`, `table`, `shell`, `frame` | Lacquered timber | 0.00 | 0.42 | Procedural wood grain + roughness map |
+| `leather` | Cabinet leatherette | 0.02 | 0.68 | Fine pebbled bump |
+| `felt`, `baize`, `turf`, `cloth`, `plush` | Matte textile | 0.00 | 0.92 | Woven noise normal map |
+| `linen`, `quilt`, `woven` | Cross-woven linen | 0.00 | 0.92 | Orthogonal weave + bump |
+| `parchment`, `paper` | Cardstock / paper | 0.00 | 0.90 | Warm speckled normal |
+| `cork` | Pegboard cork | 0.00 | 0.88 | Coarse porous bump |
+| `rubber`, `grip` | Matte rubber | 0.00 | 0.86 | Soft low-sheen finish |
+| `bakelite` | Gloss Bakelite | 0.04 | 0.16 | High clearcoat (0.92) |
+| `frosted` | Frosted acrylic | 0.05 | 0.42 | Semi-transparent (`alpha: 0.58`) |
+| `water`, `glass`, `acrylic`, `mirror`, `window` | Optical glass | 0.08 | 0.08 | Full clearcoat (1.0) |

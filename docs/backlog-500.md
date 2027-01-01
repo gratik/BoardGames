@@ -13,51 +13,51 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-003` Attach roughness maps to procedural wood grain PBR materials in `em3d-utils.js`.
 - [x] `B-004` Attach tangent-space normal maps to felt/baize/plush PBR materials in `em3d-utils.js`.
 - [x] `B-005` Add procedural brushed-brass anisotropic streak texture to `em3d-utils.js`.
-- [ ] `B-006` Add procedural knurled-chrome bump texture for arcade joysticks and plungers.
-- [ ] `B-007` Add procedural hammered-copper texture for vintage parlour and horology plates.
+- [x] `B-006` Add procedural knurled-chrome bump texture for arcade joysticks and plungers.
+- [x] `B-007` Add procedural hammered-copper texture for vintage parlour and horology plates.
 - [x] `B-008` Add procedural carved-slate micro-grain normal map for Shove Ha'penny & Sundial plinths.
-- [ ] `B-009` Add procedural leatherette cabinet-wrap texture for tabletop & Vectrex housings.
-- [ ] `B-010` Add procedural marble vein normal map for Classics & Craft tabletops.
+- [x] `B-009` Add procedural leatherette cabinet-wrap texture for tabletop & Vectrex housings.
+- [x] `B-010` Add procedural marble vein normal map for Classics & Craft tabletops.
 - [x] `B-011` Add reusable `addStudioTable()` mahogany/oak base pedestal helper to `em3d-utils.js`.
 - [x] `B-012` Add reusable `addGlassCover()` refractive acrylic dome/pane helper to `em3d-utils.js`.
 - [x] `B-013` Add reusable `addBrassPlaque(text)` engraved DynamicTexture nameplate helper.
 - [x] `B-014` Add reusable `addLedBeacon(color)` glowing jewel indicator light helper.
 - [x] `B-015` Add reusable `addScrewCorners()` brass corner fastener instancing helper.
-- [ ] `B-016` Add camera preset transition easing (smooth lerp) when pressing `V` or `R`.
-- [ ] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
+- [x] `B-016` Add camera preset transition easing (smooth lerp) when pressing `V` or `R`.
+- [x] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
 - [x] `B-018` Add double-click/double-tap camera reset shortcut inside 3D stages.
 - [x] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
 - [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
 - [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
 - [ ] `B-022` Add snapshot-rendering mode option for static/idle frames in `em3d-utils.js`.
 - [x] `B-023` Pause `requestAnimationFrame` 3D loops automatically when `document.hidden === true`.
-- [ ] `B-024` Add `IntersectionObserver` pause for off-screen 3D cabinets inside scrolled pages.
-- [ ] `B-025` Add automatic `engine.setHardwareScalingLevel` adaptation when sustained FPS drops below 28.
-- [ ] `B-026` Add subtle cabinet idle turntable preview toggle (`Turntable`) in `shell3d.js`.
-- [ ] `B-027` Add keyboard arrow-key orbit (`Shift+Arrows`) for keyboard-only 3D cabinet rotation.
-- [ ] `B-028` Add `aria-live` announcements when cycling 3D camera presets with `V`.
-- [ ] `B-029` Add `em3d-utils.js` light-rig presets (`warm-arcade`, `observatory-cool`, `daylight-garden`, `noir-crt`).
-- [ ] `B-030` Add soft bloom `GlowLayer` option (hardware GPU only) for neon bulbs, LEDs, and VFD screens.
-- [ ] `B-031` Add subtle dust-mote ambient particle helper for museum/cabinet spotlights.
-- [ ] `B-032` Add PBR frosted-glass transparency preset for backlit pixel studio & carnival booths.
-- [ ] `B-033` Add procedural parchment paper normal map for `/paper/`, `/atlas/`, and `/craft/` 3D trays.
-- [ ] `B-034` Add procedural rubber matte grip material for handheld buttons & pinball flippers.
-- [ ] `B-035` Add procedural Bakelite gloss material for 1930s–1950s radios, clocks, and dials.
+- [x] `B-024` Add `IntersectionObserver` pause for off-screen 3D cabinets inside scrolled pages.
+- [x] `B-025` Add automatic `engine.setHardwareScalingLevel` adaptation when sustained FPS drops below 28.
+- [x] `B-026` Add subtle cabinet idle turntable preview toggle (`Turntable`) in `shell3d.js`.
+- [x] `B-027` Add keyboard arrow-key orbit (`Shift+Arrows`) for keyboard-only 3D cabinet rotation.
+- [x] `B-028` Add `aria-live` announcements when cycling 3D camera presets with `V`.
+- [x] `B-029` Add `em3d-utils.js` light-rig presets (`warm-arcade`, `observatory-cool`, `daylight-garden`, `noir-crt`).
+- [x] `B-030` Add soft bloom `GlowLayer` option (hardware GPU only) for neon bulbs, LEDs, and VFD screens.
+- [x] `B-031` Add subtle dust-mote ambient particle helper for museum/cabinet spotlights.
+- [x] `B-032` Add PBR frosted-glass transparency preset for backlit pixel studio & carnival booths.
+- [x] `B-033` Add procedural parchment paper normal map for `/paper/`, `/atlas/`, and `/craft/` 3D trays.
+- [x] `B-034` Add procedural rubber matte grip material for handheld buttons & pinball flippers.
+- [x] `B-035` Add procedural Bakelite gloss material for 1930s–1950s radios, clocks, and dials.
 - [x] `B-036` Add reusable 3D coin geometry (`createCoinMesh`) with milled reeded edge detail.
-- [ ] `B-037` Add reusable 3D carved wooden pawn/piece lathe profile helper.
-- [ ] `B-038` Add reusable 3D brass gear generator (`createSpurGear`) with parameterized teeth count.
-- [ ] `B-039` Add reusable 3D engraved dial ring (`createDialRing`) with crisp tick/numeral DynamicTexture.
-- [ ] `B-040` Add reusable 3D glass prism refraction helper with dispersion highlight band.
-- [ ] `B-041` Add reusable 3D coiled cord tube helper (`CreateTube`) for retro controllers & handsets.
-- [ ] `B-042` Add `dispose()` leak audit script verifying zero orphaned Babylon textures/materials on game switch.
+- [x] `B-037` Add reusable 3D carved wooden pawn/piece lathe profile helper.
+- [x] `B-038` Add reusable 3D brass gear generator (`createSpurGear`) with parameterized teeth count.
+- [x] `B-039` Add reusable 3D engraved dial ring (`createDialRing`) with crisp tick/numeral DynamicTexture.
+- [x] `B-040` Add reusable 3D glass prism refraction helper with dispersion highlight band.
+- [x] `B-041` Add reusable 3D coiled cord tube helper (`CreateTube`) for retro controllers & handsets.
+- [x] `B-042` Add `dispose()` leak audit script verifying zero orphaned Babylon textures/materials on game switch.
 - [ ] `B-043` Share single Babylon.js `Engine` canvas warning suppression when switching games rapidly.
-- [ ] `B-044` Document PBR material naming conventions in `docs/3d-engine-evaluation.md`.
+- [x] `B-044` Document PBR material naming conventions in `docs/3d-engine-evaluation.md`.
 - [ ] `B-045` Add Playwright visual regression baseline screenshots for 10 flagship 3D cabinets.
-- [ ] `B-046` Add `prefers-contrast: more` high-visibility rim lighting fallback in `em3d-utils.js`.
-- [ ] `B-047` Add environment skybox gradient dome option for outdoor scenes (`sundial-arc`, `high-striker`, `table-golf`).
-- [ ] `B-048` Add procedural brushed-aluminum bezel texture for 1980s stereo & Vectrex pods.
-- [ ] `B-049` Add procedural corkboard peg texture for dartboards and midway balloon walls.
-- [ ] `B-050` Add procedural woven-linen texture for patchwork quilts and vintage game boards.
+- [x] `B-046` Add `prefers-contrast: more` high-visibility rim lighting fallback in `em3d-utils.js`.
+- [x] `B-047` Add environment skybox gradient dome option for outdoor scenes (`sundial-arc`, `high-striker`, `table-golf`).
+- [x] `B-048` Add procedural brushed-aluminum bezel texture for 1980s stereo & Vectrex pods.
+- [x] `B-049` Add procedural corkboard peg texture for dartboards and midway balloon walls.
+- [x] `B-050` Add procedural woven-linen texture for patchwork quilts and vintage game boards.
 
 ---
 

@@ -26,7 +26,21 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button'; closeBtn.textContent = '✕ Close';
     closeBtn.style.cssText = 'padding:0.28rem 0.65rem;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:#1f2937;color:#f9fafb;font:700 0.78rem ui-monospace,monospace;cursor:pointer;';
-    bar.appendChild(closeBtn);
+    const spinBtn = document.createElement('button');
+    spinBtn.type = 'button'; spinBtn.textContent = '↻ Turntable';
+    spinBtn.setAttribute('aria-pressed', 'false');
+    spinBtn.style.cssText = 'padding:0.28rem 0.65rem;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:#1f2937;color:#f9fafb;font:700 0.78rem ui-monospace,monospace;cursor:pointer;';
+    const barActions = document.createElement('div');
+    barActions.style.cssText = 'display:flex;gap:0.4rem;';
+    barActions.append(spinBtn, closeBtn);
+    bar.appendChild(barActions);
+
+    let turntable = false;
+    spinBtn.addEventListener('click', () => {
+        turntable = !turntable;
+        spinBtn.setAttribute('aria-pressed', String(turntable));
+        spinBtn.style.background = turntable ? '#0284c7' : '#1f2937';
+    });
 
     const stage = document.createElement('div');
     stage.style.cssText = 'position:relative;width:100%;height:380px;background:#090c12;';
@@ -186,7 +200,10 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
 
         // Start in interactive orbit mode immediately for showcase!
         const loop = () => {
-            ctx.scene.render();
+            if (ctx.isTabVisible?.() !== false) {
+                if (turntable) ctx.cam.alpha += 0.008;
+                ctx.scene.render();
+            }
             raf = requestAnimationFrame(loop);
         };
         raf = requestAnimationFrame(loop);

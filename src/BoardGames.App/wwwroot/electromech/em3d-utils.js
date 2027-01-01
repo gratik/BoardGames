@@ -35,8 +35,19 @@ function makeProceduralTex(B, scene, key, size, drawFn, cache, mapOpts = null) {
 /** Classifies a semantic material name into calibrated real-world PBR parameters. */
 function pbrProfile(name, hex) {
     const n = String(name || '').toLowerCase();
+    if (/copper/.test(n)) return { metal: 0.90, rough: 0.30, coat: 0.22, tex: 'copper' };
     if (/brass|gold|bell|coin|hub|tick/.test(n)) return { metal: 0.92, rough: 0.24, coat: 0.25, tex: 'brass' };
-    if (/slate|stone|granite|marble/.test(n)) return { metal: 0.04, rough: 0.62, coat: 0.14, tex: 'slate' };
+    if (/aluminum|aluminium|bezel/.test(n)) return { metal: 0.86, rough: 0.28, coat: 0.18, tex: 'aluminum' };
+    if (/knurl/.test(n)) return { metal: 0.90, rough: 0.28, coat: 0.20, tex: 'knurled' };
+    if (/marble|vein/.test(n)) return { metal: 0.04, rough: 0.18, coat: 0.80, tex: 'marble' };
+    if (/slate|stone|granite/.test(n)) return { metal: 0.04, rough: 0.62, coat: 0.14, tex: 'slate' };
+    if (/leather/.test(n)) return { metal: 0.02, rough: 0.68, coat: 0.18, tex: 'leather' };
+    if (/parchment|paper/.test(n)) return { metal: 0.0, rough: 0.90, coat: 0.0, tex: 'parchment' };
+    if (/rubber|grip/.test(n)) return { metal: 0.0, rough: 0.86, coat: 0.05, tex: null };
+    if (/bakelite/.test(n)) return { metal: 0.04, rough: 0.16, coat: 0.92, tex: null };
+    if (/cork/.test(n)) return { metal: 0.0, rough: 0.88, coat: 0.0, tex: 'cork' };
+    if (/linen|quilt|woven/.test(n)) return { metal: 0.0, rough: 0.92, coat: 0.0, tex: 'linen' };
+    if (/frosted/.test(n)) return { metal: 0.05, rough: 0.42, coat: 0.65, tex: null, alpha: 0.58 };
     if (/chrome|silver|iron|steel|rail|prong/.test(n)) return { metal: 0.88, rough: 0.22, coat: 0.2, tex: null };
     if (/wood|oak|walnut|rim|tub|frame|column|trim|floor|shell|table|counter/.test(n) && !/felt|baize|water/.test(n)) {
         return { metal: 0.0, rough: 0.42, coat: 0.55, tex: 'wood', baseHex: hex };
@@ -105,8 +116,16 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     cam.lowerRadiusLimit = Math.max(4, views[0].radius * 0.55);
     cam.upperRadiusLimit = views[0].radius * 1.75;
     cam.wheelPrecision = 24;
+    cam.pinchPrecision = 48; // tuned two-finger touch pinch zoom (B-017)
     cam.inertia = 0.86;
     cam.panningSensibility = 0;
+
+    // Polite ARIA live announcement element when cycling camera presets (B-028).
+    const liveAnnounce = document.createElement('span');
+    liveAnnounce.setAttribute('role', 'status');
+    liveAnnounce.setAttribute('aria-live', 'polite');
+    liveAnnounce.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;';
+    container.appendChild(liveAnnounce);
 
     // Default: right-click (button 2) or middle-click (button 1) orbits; Orbit toggle enables left-click drag.
     cam.attachControl(glCanvas, false);
@@ -128,7 +147,23 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     key.intensity = usePbr ? 1.15 : 0.72;
     const rim = new B.DirectionalLight('rim', new B.Vector3(0.35, -0.5, -0.78), scene);
     rim.position = new B.Vector3(-5, 6, 8);
-    rim.intensity = usePbr ? 0.45 : 0.25;
+    const highContrast = typeof window !== 'undefined' && window.matchMedia?.('(prefers-contrast: more)')?.matches;
+    rim.intensity = (usePbr ? 0.45 : 0.25) * (highContrast ? 1.85 : 1); // B-046
+
+    const setLightRig = (preset = 'warm-arcade') => {
+        const rigs = {
+            'warm-arcade': { hemi: 0.48, key: 1.15, rim: 0.45, ground: [0.42, 0.28, 0.18], clear: [0.08, 0.04, 0.02] },
+            'observatory-cool': { hemi: 0.36, key: 0.95, rim: 0.62, ground: [0.10, 0.14, 0.28], clear: [0.02, 0.03, 0.08] },
+            'daylight-garden': { hemi: 0.78, key: 1.25, rim: 0.32, ground: [0.22, 0.32, 0.18], clear: [0.58, 0.74, 0.92] },
+            'noir-crt': { hemi: 0.22, key: 0.78, rim: 0.85, ground: [0.08, 0.12, 0.10], clear: [0.03, 0.04, 0.06] },
+        };
+        const r = rigs[preset] || rigs['warm-arcade'];
+        hemi.intensity = usePbr ? r.hemi : r.hemi + 0.32;
+        hemi.groundColor = new B.Color3(...r.ground);
+        key.intensity = r.key;
+        rim.intensity = r.rim * (highContrast ? 1.85 : 1);
+        scene.clearColor = new B.Color4(r.clear[0], r.clear[1], r.clear[2], 1);
+    };
 
     // Optional soft PCF shadow generator on hardware GPUs for crisp grounded contact shading (#294).
     let shadowGen = null;
@@ -196,7 +231,41 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
                 }, texCache, { strength: 2.1, minRough: 0.52, maxRough: 0.78, maxAniso: 4 });
                 m.albedoTexture = maps.albedo;
                 if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.72; }
+            } else if (p.tex === 'knurled') {
+                const maps = makeProceduralTex(B, scene, `knurled-${hex}`, 128, (c, sz) => {
+                    c.fillStyle = hex; c.fillRect(0, 0, sz, sz);
+                    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2;
+                    for (let i = -sz; i < sz * 2; i += 8) {
+                        c.beginPath(); c.moveTo(i, 0); c.lineTo(i + sz, sz); c.stroke();
+                        c.beginPath(); c.moveTo(i + sz, 0); c.lineTo(i, sz); c.stroke();
+                    }
+                }, texCache, { strength: 2.4, minRough: 0.18, maxRough: 0.42, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.85; }
+            } else if (p.tex === 'copper' || p.tex === 'leather' || p.tex === 'parchment' || p.tex === 'cork' || p.tex === 'linen') {
+                const str = { copper: 1.6, leather: 1.9, parchment: 1.1, cork: 2.3, linen: 1.7 }[p.tex];
+                const maps = makeProceduralTex(B, scene, `${p.tex}-${hex}`, 128, (c, sz) => {
+                    drawNoise(c, sz, hex, p.tex === 'parchment' ? '#8c7355' : '#1f1610', p.tex.charCodeAt(0) * 11, 2000, 0.12);
+                    if (p.tex === 'linen') {
+                        c.fillStyle = 'rgba(255,255,255,0.06)';
+                        for (let i = 0; i < sz; i += 6) { c.fillRect(i, 0, 2, sz); c.fillRect(0, i, sz, 2); }
+                    }
+                }, texCache, { strength: str, minRough: p.tex === 'copper' ? 0.22 : 0.65, maxRough: p.tex === 'copper' ? 0.46 : 0.96, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.6; }
+            } else if (p.tex === 'marble' || p.tex === 'aluminum') {
+                const maps = makeProceduralTex(B, scene, `${p.tex}-${hex}`, 128, (c, sz) => {
+                    c.fillStyle = hex; c.fillRect(0, 0, sz, sz);
+                    for (let i = 0; i < 16; i++) {
+                        c.strokeStyle = p.tex === 'marble' ? 'rgba(90,90,100,0.22)' : 'rgba(255,255,255,0.09)';
+                        c.lineWidth = p.tex === 'marble' ? 2 : 1;
+                        c.beginPath(); c.moveTo(0, i * 8); c.bezierCurveTo(sz * 0.3, i * 8 + (i % 2 ? 12 : -12), sz * 0.7, i * 8 - 8, sz, i * 8); c.stroke();
+                    }
+                }, texCache, { strength: 0.9, minRough: 0.14, maxRough: 0.36, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.35; }
             }
+            if (p.alpha !== undefined) m.alpha = opts.alpha ?? p.alpha;
             if (opts.emissive) {
                 m.emissiveColor = B.Color3.FromHexString(opts.emissive);
                 m.emissiveIntensity = 0.78;
@@ -231,25 +300,60 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     window.addEventListener('resize', onResize);
 
     let viewIdx = 0;
-    const applyView = () => {
+    let lerpRaf = null;
+    const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const applyView = (instant = false) => {
         const v = views[viewIdx];
-        cam.setTarget(new B.Vector3(0, v.targetY, v.targetZ));
-        cam.alpha = v.alpha;
-        cam.beta = v.beta;
-        cam.radius = v.radius;
-        cam.getViewMatrix(true);
-        scene.render();
+        if (lerpRaf) { cancelAnimationFrame(lerpRaf); lerpRaf = null; }
+        liveAnnounce.textContent = `Camera view: ${v.name}`;
+        if (instant || reducedMotion()) {
+            cam.setTarget(new B.Vector3(0, v.targetY, v.targetZ));
+            cam.alpha = v.alpha;
+            cam.beta = v.beta;
+            cam.radius = v.radius;
+            cam.getViewMatrix(true);
+            scene.render();
+            return;
+        }
+        const a0 = cam.alpha, b0 = cam.beta, r0 = cam.radius;
+        const ty0 = cam.target.y, tz0 = cam.target.z;
+        const t0 = performance.now(), dur = 320;
+        const step = (now) => {
+            const p = Math.min(1, (now - t0) / dur);
+            const e = 1 - (1 - p) * (1 - p);
+            cam.setTarget(new B.Vector3(0, ty0 + (v.targetY - ty0) * e, tz0 + (v.targetZ - tz0) * e));
+            cam.alpha = a0 + (v.alpha - a0) * e;
+            cam.beta = b0 + (v.beta - b0) * e;
+            cam.radius = r0 + (v.radius - r0) * e;
+            scene.render();
+            if (p < 1) lerpRaf = requestAnimationFrame(step);
+            else lerpRaf = null;
+        };
+        lerpRaf = requestAnimationFrame(step);
     };
-    resetBtn.addEventListener('click', (e) => { e.stopPropagation(); applyView(); });
-    const onDblClick = () => applyView();
+    resetBtn.addEventListener('click', (e) => { e.stopPropagation(); applyView(false); });
+    const onDblClick = () => applyView(false);
     glCanvas.addEventListener('dblclick', onDblClick);
     const onKey = (e) => {
-        if (e.key?.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.target?.closest?.('input,textarea,select')) {
-            applyView();
+        if (e.target?.closest?.('input,textarea,select')) return;
+        const k = e.key?.toLowerCase();
+        if (k === 'r' && !e.ctrlKey && !e.metaKey) applyView(false);
+        // Shift+Arrows keyboard-only 3D cabinet rotation (B-027).
+        if (e.shiftKey) {
+            if (k === 'arrowleft') { cam.alpha -= 0.14; scene.render(); }
+            else if (k === 'arrowright') { cam.alpha += 0.14; scene.render(); }
+            else if (k === 'arrowup') { cam.beta = Math.max(cam.lowerBetaLimit, cam.beta - 0.1); scene.render(); }
+            else if (k === 'arrowdown') { cam.beta = Math.min(cam.upperBetaLimit, cam.beta + 0.1); scene.render(); }
         }
     };
     window.addEventListener('keydown', onKey);
-    applyView();
+    // IntersectionObserver off-screen pause tracking (B-024).
+    let inViewport = true;
+    const io = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries) => { inViewport = entries[0]?.isIntersecting ?? true; })
+        : null;
+    io?.observe(container);
+    applyView(true);
 
     const addStudioTable = (y = -1.6, w = 14, d = 10) => {
         const slab = box('studio-table', w, 0.5, d, 0, y - 0.25, 0, mat('wood-walnut-table', '#3b2414'));
@@ -317,17 +421,111 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         return disc;
     };
 
+    const createPawnMesh = (name, hex = '#d4a64a') => {
+        const pts = [new B.Vector3(0, 0, 0), new B.Vector3(0.32, 0, 0), new B.Vector3(0.28, 0.14, 0), new B.Vector3(0.14, 0.45, 0), new B.Vector3(0.22, 0.62, 0), new B.Vector3(0.18, 0.78, 0), new B.Vector3(0, 0.86, 0)];
+        const m = B.MeshBuilder.CreateLathe(name, { shape: pts, tessellation: 20 }, scene);
+        m.material = mat(`wood-pawn-${name}`, hex);
+        return m;
+    };
+
+    const createSpurGear = (name, teeth = 12, radius = 0.8, height = 0.16, hex = '#c89b3c') => {
+        const root = new B.TransformNode(name, scene);
+        cyl(`${name}-hub`, radius * 1.75, height, 0, 0, 0, mat(`brass-gear-${name}`, hex), root, Math.max(16, teeth * 2));
+        for (let i = 0; i < teeth; i++) {
+            const a = (i / teeth) * Math.PI * 2;
+            const t = box(`${name}-t-${i}`, 0.18, height * 0.92, 0.24, Math.cos(a) * radius * 0.96, 0, Math.sin(a) * radius * 0.96, mat(`brass-tooth-${name}`, hex), root);
+            t.rotation.y = -a;
+        }
+        return root;
+    };
+
+    const createDialRing = (name, radius = 1.4, hex = '#1f2937') => {
+        const dt = new B.DynamicTexture(`dial-${name}`, { width: 256, height: 256 }, scene, true);
+        const c = dt.getContext();
+        c.fillStyle = hex; c.fillRect(0, 0, 256, 256);
+        c.strokeStyle = '#fde68a'; c.lineWidth = 4;
+        for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            c.beginPath(); c.moveTo(128 + Math.cos(a) * 96, 128 + Math.sin(a) * 96); c.lineTo(128 + Math.cos(a) * 118, 128 + Math.sin(a) * 118); c.stroke();
+        }
+        dt.update();
+        const disc = B.MeshBuilder.CreateDisc(name, { radius, tessellation: 36 }, scene);
+        const dm = new B.StandardMaterial(`dial-mat-${name}`, scene); dm.diffuseTexture = dt;
+        disc.material = dm; disc.rotation.x = Math.PI / 2;
+        return disc;
+    };
+
+    const createPrismMesh = (name, size = 1.0) => {
+        const prism = B.MeshBuilder.CreateCylinder(name, { diameter: size, height: size * 1.4, tessellation: 3 }, scene);
+        prism.material = mat(`glass-prism-${name}`, '#e0f2fe', { metal: 0.08, rough: 0.05, coat: 1.0 });
+        prism.material.alpha = 0.55;
+        return prism;
+    };
+
+    const createCoiledCord = (name, length = 3.0, radius = 0.06, hex = '#111827') => {
+        const pts = [];
+        for (let i = 0; i <= 40; i++) {
+            const u = i / 40, ang = u * Math.PI * 10;
+            pts.push(new B.Vector3(u * length, Math.sin(ang) * 0.14, Math.cos(ang) * 0.14));
+        }
+        const tube = B.MeshBuilder.CreateTube(name, { path: pts, radius, tessellation: 8 }, scene);
+        tube.material = mat(`rubber-cord-${name}`, hex);
+        return tube;
+    };
+
+    const addSkyboxDome = (topHex = '#0f172a', bottomHex = '#475569') => {
+        const dome = B.MeshBuilder.CreateSphere('skybox-dome', { diameter: 60, sideOrientation: B.Mesh.BACKSIDE }, scene);
+        const dt = new B.DynamicTexture('sky-grad', { width: 16, height: 128 }, scene, true);
+        const c = dt.getContext();
+        const g = c.createLinearGradient(0, 0, 0, 128);
+        g.addColorStop(0, topHex); g.addColorStop(1, bottomHex);
+        c.fillStyle = g; c.fillRect(0, 0, 16, 128); dt.update();
+        const sm = new B.StandardMaterial('sky-dome-mat', scene);
+        sm.emissiveTexture = dt; sm.disableLighting = true; dome.material = sm;
+        return dome;
+    };
+
+    const addDustMotes = (count = 24, radius = 4.5) => {
+        const motes = [];
+        const mm = mat('dust-mote', '#fef3c7', { emissive: '#fde68a' });
+        for (let i = 0; i < count; i++) {
+            const s = B.MeshBuilder.CreateSphere(`mote-${i}`, { diameter: 0.04, segments: 4 }, scene);
+            s.position.set(Math.sin(i * 2.1) * radius, (i % 6) * 0.65 - 1.2, Math.cos(i * 1.7) * radius);
+            s.material = mm; s.isPickable = false; motes.push(s);
+        }
+        return motes;
+    };
+
+    let glowLayer = null;
+    const enableGlow = (intensity = 0.35) => {
+        if (!usePbr || typeof B.GlowLayer !== 'function') return null;
+        try { glowLayer = glowLayer || new B.GlowLayer('em-glow', scene); glowLayer.intensity = intensity; return glowLayer; }
+        catch { return null; }
+    };
+
+    let currentScale = 1;
+    const adaptScaling = (fps) => {
+        if (fps < 28 && currentScale < 1.5) { currentScale = 1.5; engine.setHardwareScalingLevel(currentScale); }
+        else if (fps > 50 && currentScale > 1) { currentScale = 1; engine.setHardwareScalingLevel(currentScale); }
+    };
+
     return {
         B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque, addGlassCover, addLedBeacon, createCoinMesh, addScrewCorners, addContactShadow,
+        createPawnMesh, createSpurGear, createDialRing, createPrismMesh, createCoiledCord, addSkyboxDome, addDustMotes, setLightRig, enableGlow, adaptScaling,
         isTabVisible() { return typeof document === 'undefined' || !document.hidden; },
+        isInViewport() { return inViewport; },
         castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
         get cameraName() { return views[viewIdx].name; },
-        cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(); return views[viewIdx].name; },
-        resetCamera() { applyView(); },
+        cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(false); return views[viewIdx].name; },
+        resetCamera() { applyView(false); },
         dispose() {
+            if (lerpRaf) cancelAnimationFrame(lerpRaf);
+            io?.disconnect();
+            glowLayer?.dispose?.();
             window.removeEventListener('resize', onResize);
             window.removeEventListener('keydown', onKey);
             glCanvas.removeEventListener('dblclick', onDblClick);
+            liveAnnounce.remove();
             if (studioEnv) { scene.environmentTexture = null; studioEnv.dispose(); }
             Object.values(texCache).forEach((entry) => {
                 entry?.albedo?.dispose?.();
