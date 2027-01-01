@@ -75,8 +75,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-060` Wire `/scripts/` into `GameLobby.razor`, `GameLobby.razor.css`, `ArcadeCabinet.razor`, `CommandPalette.razor`, `MainLayout.razor`, `Program.cs`, `manifest.webmanifest`.
 - [x] `B-061` Add `tests/handhelds/scripts.test.mjs` and register in `contracts.test.mjs` & `HandheldCatalogTests.cs`.
 - [x] `B-062` Capture 5 distinct `.webp` previews for `/scripts/` and verify SHA-256 uniqueness.
-- [ ] `B-063` Add live Web Audio telegraph sidetone oscillator modulation & WPM speed slider to `morse-key`.
-- [ ] `B-064` Add full alphabet reference drawer inside `braille-cell`.
+- [x] `B-063` Add live Web Audio telegraph sidetone oscillator modulation & WPM speed slider to `morse-key`.
+- [x] `B-064` Add full alphabet reference drawer inside `braille-cell`.
 - [ ] `B-065` Add animated Chappe wooden rooftop semaphore tower mode to `semaphore-arms`.
 - [ ] `B-066` Add carved granite normal map lighting to `tablet3d.js` cuneiform wedge impressions.
 - [ ] `B-067` Add Sumerian base-60 sexagesimal number challenge mode to `cuneiform-clay`.
@@ -91,7 +91,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-076` Add Playfair digraph cipher grid puzzle (`playfair-grid`).
 - [ ] `B-077` Add Enigma 3-rotor simplified educational demo (`rotor-step`).
 - [ ] `B-078` Add printable PDF/HTML reference sheets for Morse, Braille, Semaphore, and Futhark.
-- [ ] `B-079` Add keyboard-only dot/dash keying (`F`/`J` or `Space`) for `morse-key`.
+- [x] `B-079` Add keyboard-only dot/dash keying (`F`/`J` or `Space`) for `morse-key`.
 - [ ] `B-080` Add touch chord dot buttons for `braille-cell`.
 
 ---
@@ -112,8 +112,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-092` Add Saturn ring mesh & Galilean moons orbiting Jupiter inside `orrery3d.js`.
 - [ ] `B-093` Add brass hand-crank animation driving gear ratios proportionally in `orrery3d.js`.
 - [ ] `B-094` Add 3D terminator shadow sphere mode for `moon-phase`.
-- [ ] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
-- [ ] `B-096` Add live animated meteor streak canvas to `meteor-shower`.
+- [x] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
+- [x] `B-096` Add live animated meteor streak canvas to `meteor-shower`.
 - [ ] `B-097` Add 3D brass balance beam scale comparison to `planet-weight`.
 - [ ] `B-098` Add Messier deep-sky object catalog quiz (`messier-log`).
 - [ ] `B-099` Add Kepler's Third Law orbital period estimator (`kepler-ratio`).

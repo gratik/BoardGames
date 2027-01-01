@@ -33,13 +33,32 @@ export function createMeteorShower({ mode = 'a' } = {}) {
         mount(host, { redraw, playChime }) {
             host.innerHTML = '';
             const cur = SHOWERS[idx];
+            const sky = document.createElement('canvas');
+            sky.width = 280; sky.height = 96;
+            sky.style.cssText = 'border-radius:8px;border:1px solid rgba(165,180,252,0.3);display:block;margin:0 auto 0.35rem;';
+            const ctx = sky.getContext('2d');
+            if (ctx) {
+                ctx.fillStyle = '#060a1c'; ctx.fillRect(0, 0, 280, 96);
+                for (let s = 0; s < 32; s++) {
+                    ctx.fillStyle = s % 5 === 0 ? '#fde68a' : '#e0e7ff';
+                    ctx.fillRect((s * 47 + idx * 19) % 276, (s * 23 + idx * 11) % 92, 1.5, 1.5);
+                }
+                for (let m = 0; m < 4; m++) {
+                    const x0 = 40 + ((m * 67 + idx * 31) % 190), y0 = 12 + (m * 17) % 34;
+                    const g = ctx.createLinearGradient(x0, y0, x0 + 52, y0 + 28);
+                    g.addColorStop(0, 'rgba(254, 240, 138, 0)');
+                    g.addColorStop(1, '#fef08a');
+                    ctx.strokeStyle = g; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 52, y0 + 28); ctx.stroke();
+                }
+            }
             const banner = document.createElement('div');
             banner.style.cssText = 'text-align:center;font-family:Georgia,serif;font-size:1.45rem;font-weight:700;color:#fde68a;';
             banner.textContent = `☄ ${cur.name}`;
             const sub = document.createElement('div');
             sub.style.cssText = 'font-size:0.84rem;color:#c7d2fe;text-align:center;';
             sub.textContent = mode === 'a' ? `Parent body: ${cur.parent}` : 'When does this radiant reach peak rate?';
-            host.append(banner, sub);
+            host.append(sky, banner, sub);
             if (over) return;
             const grid = document.createElement('div');
             grid.className = 'sk-choices';

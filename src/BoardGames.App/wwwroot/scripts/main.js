@@ -107,7 +107,13 @@ function setup() {
     $('#btn-cam').addEventListener('click', () => { if (view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`; });
     $('#sound').addEventListener('click', () => { setMuted(!muted()); sync(); });
     window.addEventListener('keydown', (e) => {
-        if (e.key.toLowerCase() === 'v' && view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`;
+        if (e.target?.closest?.('input, textarea, select')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'v' && view3d) $('#btn-cam').textContent = `🎥 ${view3d.cycleCamera()}`;
+        if (typeof game?.keySymbol === 'function') {
+            if (k === 'f' || k === '.') { playTone(720, 0.08); game.keySymbol('·'); redraw(); }
+            else if (k === 'j' || k === '-') { playTone(720, 0.22); game.keySymbol('—'); redraw(); }
+        }
     });
     start('a');
     mountArcadeGuide(def.id, $('.notes'));

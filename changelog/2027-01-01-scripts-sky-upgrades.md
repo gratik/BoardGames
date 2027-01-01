@@ -1,0 +1,3 @@
+- New: Upgraded `morse-key` with a 8–28 WPM PARIS timing slider, interactive `·` Dot / `—` Dash key pad, and `F`/`J` keyboard keying (`B-063`, `B-079`).
+- New: Added a collapsible full A–Z six-dot Braille reference chart inside `braille-cell` (`B-064`).
+- New: Added a latitude selector (London, Equator, Sydney, Arctic Circle) computing true solar noon elevation in `equinox-tilt` (`B-095`) and a night-sky meteor streak canvas in `meteor-shower` (`B-096`).

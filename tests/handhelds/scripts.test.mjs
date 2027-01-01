@@ -25,8 +25,14 @@ test('cuneiform-clay scores right logogram reading', () => {
 
 test('morse-key validates decoded telegraph letters', () => {
     const g = byId('morse-key').create({ mode: 'a' });
-    assert.equal(g.guess(g.current.ch), true);
+    g.setWpm(20);
+    assert.equal(g.wpm, 20);
+    assert.equal(g.keySymbol('·'), true);
+    assert.equal(g.keySymbol('·'), true);
+    assert.equal(g.keySymbol('·'), true); // completes S
     assert.equal(g.score, 120);
+    assert.equal(g.guess(g.current.ch), true);
+    assert.equal(g.score, 240);
 });
 
 test('braille-cell checks six-dot tactile cell letters', () => {

@@ -11,8 +11,15 @@ const LETTERS = [
 export function createMorseKey({ mode = 'a' } = {}) {
     let idx = 0;
     let score = 0;
+    let wpm = 15;
+    let typed = '';
     let over = false;
     let message = 'Decode the pulsing dot-dash telegraph signal into the right letter.';
+
+    function timing(speedWpm = wpm) {
+        const dotMs = Math.round(1200 / Math.max(8, Math.min(28, speedWpm)));
+        return { dotMs, dashMs: dotMs * 3, gapMs: dotMs };
+    }
 
     function optionsFor(cur) {
         const list = [cur.ch];
@@ -29,9 +36,29 @@ export function createMorseKey({ mode = 'a' } = {}) {
         get roundLabel() { return over ? 'Sent' : `Signal ${idx + 1}/${LETTERS.length}`; },
         get over() { return over; },
         get current() { return LETTERS[idx]; },
+        get wpm() { return wpm; },
+        setWpm(v) { wpm = Math.max(8, Math.min(28, Number(v) || 15)); },
+        get typed() { return typed; },
         get message() { return message; },
+        keySymbol(sym) {
+            if (over || (sym !== '·' && sym !== '—')) return false;
+            typed += sym;
+            const target = LETTERS[idx].code;
+            if (!target.startsWith(typed)) {
+                typed = '';
+                message = `Key mismatch — try echoing ${mode === 'b' ? 'the signal' : target}.`;
+                return false;
+            }
+            if (typed === target) {
+                typed = '';
+                return this.guess(LETTERS[idx].ch);
+            }
+            message = `Keyed: ${typed}`;
+            return true;
+        },
         guess(ch) {
             if (over) return false;
+            typed = '';
             const cur = LETTERS[idx];
             const ok = ch === cur.ch;
             if (ok) { score += mode === 'b' ? 160 : 120; message = `Copy! ${cur.code} = ${cur.ch}.`; }
@@ -46,17 +73,41 @@ export function createMorseKey({ mode = 'a' } = {}) {
             const glyph = document.createElement('div');
             glyph.className = 'sc-glyph';
             glyph.textContent = mode === 'b' ? 'AUDIO' : cur.code;
+
+            const speedWrap = document.createElement('label');
+            speedWrap.style.cssText = 'display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:#cbd5e1;justify-content:center;';
+            const speedText = document.createElement('span');
+            speedText.textContent = `Speed: ${wpm} WPM`;
+            const slider = document.createElement('input');
+            slider.type = 'range'; slider.min = '8'; slider.max = '28'; slider.value = String(wpm);
+            slider.setAttribute('aria-label', 'Telegraph speed in words per minute');
+            slider.addEventListener('input', () => { wpm = Number(slider.value); speedText.textContent = `Speed: ${wpm} WPM`; });
+            speedWrap.append(speedText, slider);
+
             const play = document.createElement('button');
             play.type = 'button'; play.className = 'sc-btn primary'; play.textContent = '▶ Sound Telegraph';
             play.addEventListener('click', () => {
+                const { dotMs, dashMs, gapMs } = timing(wpm);
                 let delay = 0;
                 for (const sym of cur.code) {
-                    const dur = sym === '—' ? 0.22 : 0.08;
-                    setTimeout(() => playTone?.(720, dur), delay);
-                    delay += dur * 1000 + 110;
+                    const durMs = sym === '—' ? dashMs : dotMs;
+                    setTimeout(() => playTone?.(720, durMs / 1000), delay);
+                    delay += durMs + gapMs;
                 }
             });
-            host.append(glyph, play);
+
+            const keyRow = document.createElement('div');
+            keyRow.style.cssText = 'display:flex;gap:0.5rem;justify-content:center;';
+            const dotBtn = document.createElement('button');
+            dotBtn.type = 'button'; dotBtn.className = 'sc-btn'; dotBtn.textContent = '· Dot (F)';
+            const dashBtn = document.createElement('button');
+            dashBtn.type = 'button'; dashBtn.className = 'sc-btn'; dashBtn.textContent = '— Dash (J)';
+            dotBtn.addEventListener('click', () => { playTone?.(720, timing(wpm).dotMs / 1000); this.keySymbol('·'); redraw(); });
+            dashBtn.addEventListener('click', () => { playTone?.(720, timing(wpm).dashMs / 1000); this.keySymbol('—'); redraw(); });
+            keyRow.append(dotBtn, dashBtn);
+
+            host.append(glyph, speedWrap, play);
+            if (!over) host.append(keyRow);
             if (over) return;
             const grid = document.createElement('div');
             grid.className = 'sc-choices';

@@ -31,6 +31,8 @@ test('moon-phase checks illuminated lunar phase names', () => {
 
 test('equinox-tilt checks solstice & equinox names', () => {
     const g = byId('equinox-tilt').create({ mode: 'b' });
+    g.setLatitude('sydney');
+    assert.equal(g.latitude.id, 'sydney');
     assert.equal(g.guess(g.current.name), true);
     assert.equal(g.score, 180);
 });

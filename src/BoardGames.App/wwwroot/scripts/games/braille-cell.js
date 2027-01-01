@@ -8,6 +8,12 @@ const CELLS = [
     { ch: 'M', dots: [1, 0, 1, 1, 0, 0], options: ['M', 'N', 'O', 'U'] },
 ];
 
+const ALPHABET = [
+    ['A', '⠁'], ['B', '⠃'], ['C', '⠉'], ['D', '⠙'], ['E', '⠑'], ['F', '⠋'], ['G', '⠛'], ['H', '⠓'], ['I', '⠊'],
+    ['J', '⠚'], ['K', '⠅'], ['L', '⠇'], ['M', '⠍'], ['N', '⠝'], ['O', '⠕'], ['P', '⠏'], ['Q', '⠟'], ['R', '⠗'],
+    ['S', '⠎'], ['T', '⠞'], ['U', '⠥'], ['V', '⠧'], ['W', '⠺'], ['X', '⠭'], ['Y', '⠽'], ['Z', '⠵'],
+];
+
 export function createBrailleCell({ mode = 'a' } = {}) {
     let idx = 0;
     let score = 0;
@@ -53,6 +59,21 @@ export function createBrailleCell({ mode = 'a' } = {}) {
                 grid.appendChild(b);
             }
             host.appendChild(grid);
+            const ref = document.createElement('details');
+            ref.style.cssText = 'margin-top:0.5rem;font-size:0.78rem;color:#cbd5e1;max-width:340px;';
+            const sum = document.createElement('summary');
+            sum.textContent = 'Full A–Z Braille Reference';
+            sum.style.cursor = 'pointer';
+            const chart = document.createElement('div');
+            chart.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:0.25rem;margin-top:0.4rem;text-align:center;';
+            for (const [letter, glyph] of ALPHABET) {
+                const cell = document.createElement('span');
+                cell.style.cssText = 'padding:0.2rem;border-radius:4px;background:rgba(255,255,255,0.06);font-family:ui-monospace,monospace;';
+                cell.textContent = `${letter} ${glyph}`;
+                chart.appendChild(cell);
+            }
+            ref.append(sum, chart);
+            host.appendChild(ref);
         },
     };
 }
