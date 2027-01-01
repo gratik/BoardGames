@@ -22,6 +22,17 @@ Instead of confronting new visitors with 26 opaque shelf codes, organize the pla
 | **⚡ Midway & Rhythm** | **15** | Boardwalk carnival booths (3D), reflex trainers & pocket synths |
 | **🏛️ Discovery Labs** | **55** | Clocks (3D), Astronomy (3D), Ancient Writing (3D), World Atlas (3D), Music Theory (3D), Science (3D), Nav (3D), Maths/Cipher, Art Studio, World Classics & Retro Terminal |
 
+## Phase 2 User Playtest Checklist (`B-535`)
+
+Compare first-time player discovery speed and confidence on the Wing-First homepage (419 titles across 27 shelves) vs the legacy 26-chip Bento grid:
+
+- [ ] Find any rotatable 3D 8-bit microcomputer within **≤10 seconds** (target: click `Retro Hardware` → `8-Bit Museum` or use `Ctrl+K` / `/`).
+- [ ] Locate a specific standalone game guide/history without launching the game (target: `?` Help dialog search).
+- [ ] Bookmark and reload a filtered view (`/?wing=labs&only3d=1` or `/?shelf=micro8`) — verify identical results persist.
+- [ ] Use the daily history milestone pill (`⏳ <Year>: <Game>`) from the Bento Modes bar to launch a curated title.
+- [ ] Verify desktop hover tooltip displays original year, maker, 3D badge, and player count.
+- [ ] Verify mobile (`390×844`) thumb bar gives one-tap access to `Deck`, `Arcade`, `Map`, `Time`, and `Wiki` with zero horizontal overflow.
+
 ```mermaid
 flowchart TD
     Top["Top Bar: Brand · Ctrl+K Search · Help (All 383) · Theme · Settings"]

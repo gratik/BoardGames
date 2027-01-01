@@ -204,4 +204,21 @@ public class HandheldCatalogTests
             Assert.False(string.IsNullOrWhiteSpace(guide.YearLabel), $"{game.Id}: missing YearLabel");
         }
     }
+
+    [Fact]
+    public void ShelfCatalog_CoversAll27ShelvesWithUniqueKeysAndConsistentItems()
+    {
+        Assert.Equal(27, ShelfCatalog.All.Count);
+        Assert.Equal(27, ShelfCatalog.All.Select(s => s.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        string[] validWings = ["hardware", "cabinets", "puzzles", "arcade", "labs"];
+        foreach (var s in ShelfCatalog.All)
+        {
+            Assert.Contains(s.Wing, validWings);
+            Assert.False(string.IsNullOrWhiteSpace(s.ChipLabel), s.Key);
+            Assert.False(string.IsNullOrWhiteSpace(s.SearchKeywords), s.Key);
+            Assert.NotEmpty(s.Items);
+            Assert.All(s.Items, item => Assert.Equal(s.Key, item.Folder));
+        }
+        Assert.Equal(HandheldCatalog.Every.Count, ShelfCatalog.All.Sum(s => s.Items.Count));
+    }
 }

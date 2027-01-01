@@ -53,36 +53,7 @@
         return url.Contains('?') ? $"{url}&embed=1" : $"{url}?embed=1";
     }
 
-    private IReadOnlyList<Handheld> Shelf => Game.Folder switch
-    {
-        "tabletops" => HandheldCatalog.Tabletops,
-        "vectrex" => HandheldCatalog.Vectrex,
-        "electromech" => HandheldCatalog.Electromech,
-        "logic" => HandheldCatalog.Logic,
-        "parlour" => HandheldCatalog.Parlour,
-        "paper" => HandheldCatalog.Paper,
-        "synth" => HandheldCatalog.Synth,
-        "classics" => HandheldCatalog.Classics,
-        "sports" => HandheldCatalog.Sports,
-        "puzzles" => HandheldCatalog.Puzzles,
-        "micro" => HandheldCatalog.Micro,
-        "reflex" => HandheldCatalog.Reflex,
-        "cipher" => HandheldCatalog.Cipher,
-        "science" => HandheldCatalog.Science,
-        "carnival" => HandheldCatalog.Carnival,
-        "nav" => HandheldCatalog.Nav,
-        "terminal" => HandheldCatalog.Terminal,
-        "studio" => HandheldCatalog.Studio,
-        "atlas" => HandheldCatalog.Atlas,
-        "theory" => HandheldCatalog.Theory,
-        "clocks" => HandheldCatalog.Clocks,
-        "craft" => HandheldCatalog.Craft,
-        "scripts" => HandheldCatalog.Scripts,
-        "sky" => HandheldCatalog.Sky,
-        "micro8" => HandheldCatalog.Micro8,
-        "textadv" => HandheldCatalog.TextAdv,
-        _ => HandheldCatalog.All,
-    };
+    private IReadOnlyList<Handheld> Shelf => ShelfCatalog.ItemsFor(Game.Folder);
 
     private int ShelfIndex
     {

@@ -151,6 +151,13 @@
                         <a class="mode-pill" href="/encyclopedia/" style="text-decoration:none;">📚 Encyclopedia</a>
                         <a class="mode-pill" href="/micro8/" style="text-decoration:none;">🖥️ 8-Bit Museum</a>
                         <a class="mode-pill" href="/textadv/" style="text-decoration:none;">📜 Text Adventures</a>
+                        @if (HistoryPick is { } histPick)
+                        {
+                            <button type="button" class="mode-pill" @onclick="() => OpenArcadeAsync(histPick.Game)"
+                                    title="@($"Featured milestone from {histPick.Guide.YearLabel} · {histPick.Guide.Maker}")">
+                                ⏳ @histPick.Guide.YearLabel: @histPick.Game.Name
+                            </button>
+                        }
                     </div>
                 </div>
             </div>
@@ -292,114 +299,14 @@
                             @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind && Fits(g))</span>
                         </button>
                     }
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "handhelds" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "handhelds" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("handhelds")'>
-                        Handhelds <span class="lobby-chip-count">@HandheldCatalog.All.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "tabletops" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "tabletops" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("tabletops")'>
-                        Tabletops <span class="lobby-chip-count">@HandheldCatalog.Tabletops.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "vectrex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "vectrex" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("vectrex")'>
-                        Vector console <span class="lobby-chip-count">@HandheldCatalog.Vectrex.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "electromech" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "electromech" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("electromech")'>
-                        Electromech <span class="lobby-chip-count">@HandheldCatalog.Electromech.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "logic" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "logic" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("logic")'>
-                        Word &amp; logic <span class="lobby-chip-count">@HandheldCatalog.Logic.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "parlour" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "parlour" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("parlour")'>
-                        Parlour &amp; pub <span class="lobby-chip-count">@HandheldCatalog.Parlour.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "paper" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "paper" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("paper")'>
-                        Pen &amp; paper <span class="lobby-chip-count">@HandheldCatalog.Paper.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "synth" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "synth" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("synth")'>
-                        Synth &amp; rhythm <span class="lobby-chip-count">@HandheldCatalog.Synth.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "classics" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "classics" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("classics")'>
-                        World classics <span class="lobby-chip-count">@HandheldCatalog.Classics.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "sports" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "sports" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("sports")'>
-                        Mini-sports <span class="lobby-chip-count">@HandheldCatalog.Sports.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "puzzles" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "puzzles" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("puzzles")'>
-                        Brainteasers <span class="lobby-chip-count">@HandheldCatalog.Puzzles.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "micro" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "micro" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("micro")'>
-                        8-bit micro <span class="lobby-chip-count">@HandheldCatalog.Micro.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "reflex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "reflex" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("reflex")'>
-                        Reflex <span class="lobby-chip-count">@HandheldCatalog.Reflex.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "cipher" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "cipher" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("cipher")'>
-                        Maths &amp; cipher <span class="lobby-chip-count">@HandheldCatalog.Cipher.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "science" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "science" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("science")'>
-                        Science <span class="lobby-chip-count">@HandheldCatalog.Science.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "carnival" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "carnival" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("carnival")'>
-                        Carnival <span class="lobby-chip-count">@HandheldCatalog.Carnival.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "nav" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "nav" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("nav")'>
-                        Nav &amp; flight <span class="lobby-chip-count">@HandheldCatalog.Nav.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "terminal" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "terminal" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("terminal")'>
-                        Terminal <span class="lobby-chip-count">@HandheldCatalog.Terminal.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "studio" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "studio" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("studio")'>
-                        Art studio <span class="lobby-chip-count">@HandheldCatalog.Studio.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "atlas" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "atlas" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("atlas")'>
-                        World atlas <span class="lobby-chip-count">@HandheldCatalog.Atlas.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "theory" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "theory" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("theory")'>
-                        Music theory <span class="lobby-chip-count">@HandheldCatalog.Theory.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "clocks" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "clocks" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("clocks")'>
-                        Clocks <span class="lobby-chip-count">@HandheldCatalog.Clocks.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "craft" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "craft" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("craft")'>
-                        Craft <span class="lobby-chip-count">@HandheldCatalog.Craft.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "scripts" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "scripts" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("scripts")'>
-                        Scripts <span class="lobby-chip-count">@HandheldCatalog.Scripts.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "sky" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "sky" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("sky")'>
-                        Sky <span class="lobby-chip-count">@HandheldCatalog.Sky.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "micro8" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "micro8" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("micro8")'>
-                        8-Bit Museum <span class="lobby-chip-count">@HandheldCatalog.Micro8.Count(FitsArcade)</span>
-                    </button>
-                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "textadv" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "textadv" ? "true" : "false")"
-                            @onclick='() => ToggleArcadeFilter("textadv")'>
-                        Text Adventures <span class="lobby-chip-count">@HandheldCatalog.TextAdv.Count(FitsArcade)</span>
-                    </button>
+                    @foreach (var shelf in ShelfCatalog.All)
+                    {
+                        var key = shelf.Key;
+                        <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == key ? "is-active" : null)" aria-pressed="@(_arcadeFilter == key ? "true" : "false")"
+                                @onclick="() => ToggleArcadeFilter(key)">
+                            @shelf.ChipLabel <span class="lobby-chip-count">@shelf.Items.Count(FitsArcade)</span>
+                        </button>
+                    }
                     </div>
                 </details>
             </div>
@@ -487,11 +394,14 @@
             @foreach (var arcade in HandheldCatalog.Every)
             {
                 bool shown = ShownArcade(arcade);
+                var guideMeta = ArcadeGuideCatalog.Get(arcade.Id);
+                string hoverTip = $"{arcade.Name} ({guideMeta.YearLabel}) · {guideMeta.Maker} · {(arcade.IsFull3D ? "Full 3D · " : arcade.HasShell3D ? "3D Shell · " : "")}{(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo")}";
                 <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)">
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : arcade.Folder == "nav" ? 196 : arcade.Folder == "terminal" ? 34 : arcade.Folder == "studio" ? 280 : arcade.Folder == "atlas" ? 194 : arcade.Folder == "theory" ? 36 : arcade.Folder == "clocks" ? 40 : arcade.Folder == "craft" ? 168 : arcade.Folder == "scripts" ? 16 : arcade.Folder == "sky" ? 236 : arcade.Folder == "micro8" ? 140 : arcade.Folder == "textadv" ? 146 : 38)"
+                       title="@hoverTip"
+                       style="--card-hue:@arcade.Hue"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" width="640" height="400" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
@@ -569,6 +479,19 @@
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IServiceProvider Services { get; set; } = default!;
+    [Inject] private NavigationManager? Nav { get; set; }
+
+    private sealed record HistoryMilestone(Handheld Game, ArcadeGuide Guide);
+    private static HistoryMilestone? HistoryPick
+    {
+        get
+        {
+            var all = HandheldCatalog.Every;
+            if (all.Count == 0) return null;
+            var g = all[DateTime.UtcNow.DayOfYear % all.Count];
+            return new(g, ArcadeGuideCatalog.Get(g.Id));
+        }
+    }
 
     private sealed record EraDef(string? Key, string Label);
     private static readonly EraDef[] Eras =
@@ -666,6 +589,7 @@
     {
         _category = null; _wing = null; _pick = null; _arcadePick = null;
         _arcadeFilter = _arcadeFilter == folder ? null : folder;
+        _ = SyncUrlAsync();
     }
 
     private async Task JumpWing(string wing)
@@ -673,18 +597,45 @@
         _category = null; _arcadeFilter = null; _era = null;
         _wing = _wing == wing ? null : wing;
         await ShowPanel(tour: false, map: false, timeline: false);
+        await SyncUrlAsync();
     }
 
     private async Task JumpArcade(string folder)
     {
         _category = null; _wing = null; _era = null; _arcadeFilter = folder;
         await ShowPanel(tour: false, map: false, timeline: false);
+        await SyncUrlAsync();
     }
 
     private async Task ResetToAll()
     {
         ClearFilters();
         await ShowPanel(tour: false, map: false, timeline: false);
+    }
+
+    private Task SyncUrlAsync() => JS.TryInvokeVoidAsync("bgPalette.syncLobbyUrl", new
+    {
+        wing = _wing,
+        shelf = _arcadeFilter,
+        q = _query.Length > 0 ? _query : null,
+        era = _era,
+        only3d = _only3D ? "1" : null,
+    });
+
+    protected override void OnInitialized()
+    {
+        if (Nav is null) return;
+        try
+        {
+            var uri = new Uri(Nav.Uri);
+            var qs = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+            if (qs.TryGetValue("wing", out var w) && !string.IsNullOrWhiteSpace(w)) _wing = w.ToString();
+            if (qs.TryGetValue("shelf", out var s) && !string.IsNullOrWhiteSpace(s)) _arcadeFilter = s.ToString();
+            if (qs.TryGetValue("q", out var q) && !string.IsNullOrWhiteSpace(q)) _query = q.ToString();
+            if (qs.TryGetValue("era", out var e) && !string.IsNullOrWhiteSpace(e)) _era = e.ToString();
+            if (qs.TryGetValue("only3d", out var d) && d.ToString() is "1" or "true") _only3D = true;
+        }
+        catch (Exception) { }
     }
 
     private Task OpenArcadeAsync(Handheld h) =>
@@ -745,6 +696,7 @@
     {
         _query = ""; _category = null; _arcadeFilter = null; _wing = null; _only3D = false; _era = null; _ease = null;
         _seats = _time = 0; _pick = null; _arcadePick = null;
+        _ = SyncUrlAsync();
     }
 
     private bool ShowingTour => ShowTour && !_showMap && !_showTimeline && !_showHandhelds;

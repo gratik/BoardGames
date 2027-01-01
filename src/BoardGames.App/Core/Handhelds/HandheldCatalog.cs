@@ -17,117 +17,26 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     public bool IsFull3D => HandheldCatalog.Full3DIds.Contains(Id);
 
     /// <summary>Whether this console title includes the rotatable 3D shell showcase viewer.</summary>
-    public bool HasShell3D => Folder is "handhelds" or "tabletops" or "vectrex" or "micro8";
+    public bool HasShell3D => ShelfCatalog.For(Folder).HasShell3D;
 
     /// <summary>Curated museum wing key used on the Wing-First homepage.</summary>
-    public string Wing => Folder switch
-    {
-        "handhelds" or "tabletops" or "vectrex" or "micro8" => "hardware",
-        "electromech" or "parlour" or "sports" => "cabinets",
-        "logic" or "paper" or "puzzles" or "micro" or "craft" => "puzzles",
-        "carnival" or "reflex" or "synth" => "arcade",
-        _ => "labs",
-    };
+    public string Wing => ShelfCatalog.For(Folder).Wing;
 
     /// <summary>Short badge shown on cards in the unified lobby.</summary>
-    public string BadgeLabel => Folder switch
-    {
-        "tabletops" => "VFD",
-        "vectrex" => "Vector",
-        "electromech" => "EM",
-        "logic" => "Logic",
-        "parlour" => "Pub",
-        "paper" => "Paper",
-        "synth" => "Synth",
-        "classics" => "World",
-        "sports" => "Sport",
-        "puzzles" => "Brain",
-        "micro" => "8-Bit",
-        "reflex" => "Rfx",
-        "cipher" => "Lab",
-        "science" => "Sci",
-        "carnival" => "Fair",
-        "nav" => "Nav",
-        "terminal" => "Term",
-        "studio" => "Art",
-        "atlas" => "Map",
-        "theory" => "Ear",
-        "clocks" => "Clk",
-        "craft" => "Geo",
-        "scripts" => "Ink",
-        "sky" => "Sky",
-        "micro8" => "M8",
-        "textadv" => "Txt",
-        _ => "LCD",
-    };
+    public string BadgeLabel => ShelfCatalog.For(Folder).BadgeLabel;
 
     /// <summary>Human-readable machine family label.</summary>
-    public string KindLabel => Folder switch
-    {
-        "tabletops" => "Tabletop",
-        "vectrex" => "Vector console",
-        "electromech" => "Electromechanical",
-        "logic" => "Word & logic",
-        "parlour" => "Parlour dexterity",
-        "paper" => "Pen & paper",
-        "synth" => "Synth & rhythm",
-        "classics" => "World classic",
-        "sports" => "Mini-sport",
-        "puzzles" => "Brainteaser",
-        "micro" => "8-bit micro",
-        "reflex" => "Reflex & timing",
-        "cipher" => "Maths & cipher",
-        "science" => "Science & nature",
-        "carnival" => "Boardwalk carnival",
-        "nav" => "Nautical & aviation",
-        "terminal" => "Retro terminal",
-        "studio" => "Art & optical studio",
-        "atlas" => "World atlas",
-        "theory" => "Music theory",
-        "clocks" => "Clocks & timers",
-        "craft" => "Geometric craft",
-        "scripts" => "Ancient writing",
-        "sky" => "Sky observatory",
-        "micro8" => "8-bit museum",
-        "textadv" => "Text adventure",
-        _ => "Handheld",
-    };
+    public string KindLabel => ShelfCatalog.For(Folder).KindLabel;
+
+    /// <summary>Accent hue for card framing in the unified lobby.</summary>
+    public int Hue => ShelfCatalog.For(Folder).Hue;
 
     /// <summary>Search across name, tagline, machine family, and helpful keywords (case/accent insensitive).</summary>
     public bool Matches(string? query)
     {
         if (string.IsNullOrWhiteSpace(query)) return true;
         string extra = SupportsTwoPlayers ? "2 player duel versus" : "solo";
-        string keywords = Folder switch
-        {
-            "tabletops" => "tabletop vfd arcade",
-            "vectrex" => "vectrex vector console arcade",
-            "electromech" => "electromechanical coin-op cabinet pinball brass arcade",
-            "logic" => "word logic solitaire puzzle desk",
-            "parlour" => "parlour pub table dexterity flick slide toss",
-            "paper" => "paper pen graph roll write sheet puzzle sketch",
-            "synth" => "synth rhythm music drum morse memory chord metronome beat audio",
-            "classics" => "world classic classics abstract santorini tafl brandubh congkak mancala boule petanque slide ring",
-            "sports" => "sport sports mini golf darts bowling skittles ring toss derby horse race",
-            "puzzles" => "brain brainteaser puzzle lights out slide 15 peg solitaire hanoi tower nonogram picross",
-            "micro" => "8-bit micro computer crt breakout brick wall snake serpent tetris block drop 2048 pong paddle",
-            "reflex" => "reflex timing reaction f1 lights cyclone stop stack tower pattern recall stroop hue clash",
-            "cipher" => "math maths cipher lab caesar binary bit switch speed sums calculator prime factor roman numeral",
-            "science" => "science nature orbit gravity sling prism laser mirror periodic element chemistry oscilloscope wave constellation star",
-            "carnival" => "carnival boardwalk midway fair duck pond balloon dart high striker shell shuffle coin plate toss",
-            "nav" => "nav nautical aviation compass rose signal flags sonar radar tide clock horizon attitude cockpit maritime",
-            "terminal" => "terminal typing teletype vt100 word fall key chord unix shell command hex stream crt amber",
-            "studio" => "studio art pixel mosaic lite brite pegs spirograph gear symmetry tile color colour mix rgb bauhaus optical",
-            "atlas" => "atlas world map geography flag capital time zone utc meridian globe latitude continent",
-            "theory" => "music theory ear training interval scale piano keyboard chord triad clef staff treble metronome bpm tempo",
-            "clocks" => "clock clocks watch timer sundial shadow gnomon stopwatch chronograph chess clock metronome bpm roman dial",
-            "craft" => "craft tangram pentomino polyomino fold mirror paper symmetry mosaic hex tile quilt patch geometry",
-            "scripts" => "script writing code cuneiform tablet clay morse telegraph braille dots semaphore flags rune futhark ancient",
-            "sky" => "sky astronomy observatory orrery planets solar system moon phase lunar equinox tilt meteor shower gravity scale newton",
-            "micro8" => "bbc micro acorn oric atmos zx spectrum sinclair atari 800xl commodore c64 breadbin amstrad cpc 464 8-bit computer museum retro",
-            "textadv" => "text adventure interactive fiction parser z-machine pdp-10 cave mystery comedy noir british terminal story lantern hollow brass postbox",
-            _ => "handheld lcd pocket arcade",
-        };
+        string keywords = ShelfCatalog.For(Folder).SearchKeywords;
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
         return query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .All(word => haystack.Contains(Fold(word), StringComparison.Ordinal));

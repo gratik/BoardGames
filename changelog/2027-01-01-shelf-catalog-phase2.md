@@ -1,0 +1,2 @@
+- Better: Consolidated all 27 standalone shelf metadata switches across `HandheldCatalog`, `ArcadeCabinet`, and `GameLobby` into a single authoritative `ShelfCatalog` registry (`B-530`).
+- New: Added bookmarkable URL query sync for lobby filters (`?wing=&shelf=&q=&era=&only3d=`, `B-531`), a daily verified historical milestone button in the Bento Modes bar (`B-533`), rich desktop hover metadata tooltips on arcade cards (`B-534`), and the Phase 2 discovery playtest checklist (`B-535`).

@@ -106,5 +106,21 @@ window.bgPalette = (() => {
         openNewTab(url) {
             window.open(url, '_blank', 'noopener,noreferrer');
         },
+        /** Bookmarkable URL query sync for lobby filters without navigation reload (B-531). */
+        syncLobbyUrl(params) {
+            try {
+                const url = new URL(window.location.href);
+                for (const key of ['wing', 'shelf', 'q', 'era', 'only3d']) url.searchParams.delete(key);
+                if (params) {
+                    for (const [k, v] of Object.entries(params)) {
+                        if (v !== null && v !== undefined && String(v).length > 0) url.searchParams.set(k, String(v));
+                    }
+                }
+                const next = url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : '') + url.hash;
+                if (next !== window.location.pathname + window.location.search + window.location.hash) {
+                    window.history.replaceState(null, '', next);
+                }
+            } catch { /* ignore */ }
+        },
     };
 })();
