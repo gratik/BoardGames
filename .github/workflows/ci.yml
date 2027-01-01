@@ -49,7 +49,7 @@ jobs:
   build-and-test:
     name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     env:
       # GitHub sets CI=true already; Directory.Build.props then fails the build on a known
       # vulnerability (NuGet audit), and the smoke test fails rather than skips without a browser.
@@ -90,7 +90,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.smoke == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
@@ -117,10 +117,19 @@ jobs:
       - name: 3D smoke test (shard ${{ matrix.share }})
         run: |
           if [ "${{ matrix.share }}" = "0" ]; then
-            dotnet test tests/BoardGames.SmokeTests --configuration Release --logger "console;verbosity=normal"
+            dotnet test tests/BoardGames.SmokeTests --configuration Release --logger "console;verbosity=normal" --results-directory tests/BoardGames.SmokeTests/TestResults
           else
-            dotnet test tests/BoardGames.SmokeTests --configuration Release --filter "FullyQualifiedName~EveryGame_Renders" --logger "console;verbosity=normal"
+            dotnet test tests/BoardGames.SmokeTests --configuration Release --filter "FullyQualifiedName~EveryGame_Renders" --logger "console;verbosity=normal" --results-directory tests/BoardGames.SmokeTests/TestResults
           fi
+
+      - name: Upload smoke failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: smoke-results-shard-${{ matrix.share }}
+          path: tests/BoardGames.SmokeTests/TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
 
   # After every green push to main: build the container image with the .NET SDK, push it to GitHub's
   # registry, and point the Azure Container App at it. See docs/hosting.md for the one-time setup.
@@ -129,7 +138,7 @@ jobs:
     needs: [changes, build-and-test, smoke]
     if: always() && needs.changes.outputs.app == 'true' && needs.build-and-test.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped') && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     environment: production
     permissions:
       contents: read

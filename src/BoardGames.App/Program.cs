@@ -133,24 +133,44 @@ app.MapGet("/health", (HttpContext ctx, OnlineRoomService rooms) =>
     });
 }).DisableAntiforgery();
 
+app.MapGet("/api/arcade-guides", (HttpContext ctx) =>
+{
+    var list = HandheldCatalog.Every.Select(h =>
+    {
+        var g = ArcadeGuideCatalog.Get(h.Id);
+        return new { h.Id, h.Name, h.Folder, h.Wing, h.IsFull3D, h.HasShell3D, g.YearLabel, g.Maker };
+    }).ToList();
+    ctx.Response.Headers.CacheControl = "public, max-age=3600";
+    return Results.Json(list);
+}).DisableAntiforgery();
+
 app.MapGet("/api/arcade-guides/{id}", (string id, HttpContext ctx) =>
 {
+    var guide = ArcadeGuideCatalog.Get(id);
+    var payload = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(guide);
+    var etag = $"\"{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload))[..16]}\"";
     ctx.Response.Headers.CacheControl = "public, max-age=3600";
-    return Results.Json(ArcadeGuideCatalog.Get(id));
+    ctx.Response.Headers.ETag = etag;
+    if (string.Equals(ctx.Request.Headers.IfNoneMatch, etag, StringComparison.Ordinal))
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+    return Results.Bytes(payload, "application/json; charset=utf-8");
 }).DisableAntiforgery();
 
 app.MapGet("/sitemap.xml", (HttpContext ctx) =>
 {
     var origin = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
+    var lastMod = DateTime.UtcNow.ToString("yyyy-MM-dd");
     var sb = new StringBuilder();
     sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
     sb.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
-    void Add(string path) => sb.Append("  <url><loc>").Append(System.Security.SecurityElement.Escape(origin + path)).AppendLine("</loc></url>");
-    Add("/");
-    Add("/handhelds/");
-    Add("/tabletops/");
-    Add("/vectrex/");
-    Add("/electromech/");
+    void Add(string path, string priority = "0.7") =>
+        sb.Append("  <url><loc>").Append(System.Security.SecurityElement.Escape(origin + path))
+          .Append("</loc><lastmod>").Append(lastMod).Append("</lastmod><priority>").Append(priority).AppendLine("</priority></url>");
+    Add("/", "1.0");
+    Add("/handhelds/", "0.9");
+    Add("/tabletops/", "0.9");
+    Add("/vectrex/", "0.9");
+    Add("/electromech/", "0.9");
     Add("/logic/");
     Add("/parlour/");
     Add("/paper/");

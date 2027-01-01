@@ -563,15 +563,15 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-479` Add `packages.lock.json` lockfile enabling deterministic restore & built-in `setup-dotnet` caching.
 - [ ] `B-480` Add Azure Container Registry / GHCR BuildKit layer caching for `Deploy to Azure` image publishes.
 - [ ] `B-481` Add PR delta smoke filter running full 176-game matrix on `main` pushes & nightly cron only.
-- [ ] `B-482` Add `timeout-minutes` tightening (`10m` build, `12m` smoke) preventing runaway billed minutes on hangs.
+- [x] `B-482` Add `timeout-minutes` tightening (`12m` build, `14m` smoke, `12m` deploy) preventing runaway billed minutes on hangs.
 - [ ] `B-483` Add weekly scheduled cleanup workflow pruning stale unreferenced GHCR container tags.
 - [ ] `B-484` Add JS/CSS asset size budget check inside `build-and-test` (fail on unexpected >25% spike).
 - [x] `B-485` Add preview `.webp` size budget check (`<120 KB` each) inside `HandheldCatalogTests`.
 - [ ] `B-486` Add automated link-checker step validating internal markdown links in `docs/` & `README.md`.
-- [ ] `B-487` Add `changelog/*.md` format linter check in CI (already covered by `GameLobbyTests`).
+- [x] `B-487` Add `changelog/*.md` format linter check in CI (already covered by `GameLobbyTests`).
 - [ ] `B-488` Add NuGet Dependabot / Renovate weekly config for `.NET` & Playwright minor patches.
 - [ ] `B-489` Add `cvc-check.yml` timing summary chart table comparing weekly regression delta.
-- [ ] `B-490` Add `smoke` failure screenshot artifact upload (`actions/upload-artifact@v5`) for instant visual CI debugging.
+- [x] `B-490` Add `smoke` failure artifact upload (`actions/upload-artifact@v5`) for instant visual CI debugging.
 - [ ] `B-491` Add Playwright `video: 'retain-on-failure'` option inside `BoardSmokeTests` on CI only.
 - [ ] `B-492` Measure & document actual post-optimization billed runner minutes in `docs/ci-optimization.md`.
 - [ ] `B-493` Add `dotnet publish --no-restore` reuse in `deploy` step after NuGet cache warm-up.
@@ -579,17 +579,17 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-495` Add zero-downtime revision health wait before routing 100% Azure Container App traffic.
 - [ ] `B-496` Add strict Content-Security-Policy (CSP) report-only header verification in `Program.cs`.
 - [ ] `B-497` Add Subresource Integrity / immutable cache version query strings for standalone ES modules.
-- [ ] `B-498` Add automated duplicate-id & orphaned-preview-file detector (`wwwroot/images/previews/handhelds/`).
-- [ ] `B-499` Add local one-command pre-push verifier script (`scripts/verify.ps1`).
-- [ ] `B-500` Add automated `README.md` / `App.razor` / `manifest.webmanifest` game-count drift unit test!
+- [x] `B-498` Add automated duplicate-id & orphaned-preview-file detector (`tools/audit-previews.mjs`).
+- [x] `B-499` Add local one-command pre-push verifier script (`scripts/verify.ps1`).
+- [x] `B-500` Add automated `README.md` / `App.razor` / `manifest.webmanifest` game-count drift unit test!
 - [ ] `B-501` Add OpenGraph preview collage banner image (`1200×630`) showcasing board + retro + 3D games.
 - [x] `B-502` Add `humans.txt` crediting historical game research traditions & open libraries.
-- [ ] `B-503` Add `/sitemap.xml` `<lastmod>` dates & priority weights for every standalone shelf.
+- [x] `B-503` Add `/sitemap.xml` `<lastmod>` dates & priority weights for every standalone shelf.
 - [ ] `B-504` Add structured JSON logging option (`ASPNETCORE_ENVIRONMENT=Production`) in `Program.cs`.
-- [ ] `B-505` Add `/api/arcade-guides` index endpoint returning lightweight summary list for search tools.
-- [ ] `B-506` Add HTTP ETag / `304 Not Modified` caching on `/api/arcade-guides/{id}`.
+- [x] `B-505` Add `/api/arcade-guides` index endpoint returning lightweight summary list for search tools.
+- [x] `B-506` Add HTTP ETag / `304 Not Modified` caching on `/api/arcade-guides/{id}`.
 - [ ] `B-507` Add rate-limit header documentation in `docs/architecture.md`.
-- [ ] `B-508` Add `docs/contributing-shelf.md` step-by-step developer guide for creating a new 5-game shelf in 10 minutes.
+- [x] `B-508` Add `docs/contributing-shelf.md` step-by-step developer guide for creating a new 5-game shelf in 10 minutes.
 - [ ] `B-509` Add automated standalone shelf generator script (`scripts/new-shelf.ps1`).
 - [ ] `B-510` Add `docs/playtest-sheet.md` expanded tasks covering 3D cabinet rotation & Command Palette `@shelf` discovery.
 - [ ] `B-511` Add privacy-friendly zero-cookie local session timer & "Time played today" optional reminder.
@@ -599,9 +599,9 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-515` Add `docs/3d-engine-evaluation.md` quarterly benchmark follow-up table template.
 - [ ] `B-516` Add `docs/changelog-archive.md` index grouping milestones cleanly by week.
 - [x] `B-517` Add `security.txt` (`/.well-known/security.txt`) contact metadata.
-- [ ] `B-518` Add automated check ensuring `docs/backlog-500.md` keeps unique sequential `B-001`..`B-520` IDs.
+- [x] `B-518` Add automated check ensuring `docs/backlog-500.md` keeps unique sequential `B-001`..`B-520` IDs.
 - [x] `B-519` Add bare directory → `index.html` rewrite middleware in `Program.cs` so every `/<shelf>/`, `/micro8/`, `/textadv/`, and `/encyclopedia/` URL serves HTTP 200 cleanly.
-- [ ] `B-520` Add release tag automation note & Azure rollback runbook section to `docs/hosting.md`.
+- [x] `B-520` Add release tag automation note & Azure rollback runbook section to `docs/hosting.md`.
 
 ---
 

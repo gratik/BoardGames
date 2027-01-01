@@ -250,3 +250,23 @@ test('every standalone shelf main.js with mode toggles maintains aria-pressed st
     }
     assert.deepEqual(missing, [], `Missing aria-pressed updates on mode toggles in: ${missing.join(', ')}`);
 });
+
+test('docs/backlog-500.md keeps unique sequential B-xxx IDs (B-518)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const md = fs.readFileSync(path.resolve('docs/backlog-500.md'), 'utf8');
+    const ids = [...md.matchAll(/^- \[[ x]\] `(B-(\d+))`/gm)].map((m) => Number(m[2]));
+    assert.ok(ids.length >= 500, `Expected >= 500 backlog items, got ${ids.length}`);
+    const seen = new Set();
+    const dups = [];
+    for (const n of ids) {
+        if (seen.has(n)) dups.push(`B-${String(n).padStart(3, '0')}`);
+        seen.add(n);
+    }
+    assert.deepEqual(dups, [], `Duplicate backlog IDs: ${dups.join(', ')}`);
+    const gaps = [];
+    for (let i = 1; i < ids.length; i++) {
+        if (ids[i] !== ids[i - 1] + 1) gaps.push(`${ids[i - 1]} -> ${ids[i]}`);
+    }
+    assert.deepEqual(gaps, [], `Non-sequential backlog IDs: ${gaps.join(', ')}`);
+});

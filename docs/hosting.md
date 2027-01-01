@@ -114,3 +114,13 @@ Not covered: anyone can open a second tab and play both sides of their own room.
 - **Roll back:** `az containerapp update -n boardgames -g boardgames-rg --image ghcr.io/gratik/boardgames:<older commit sha>`
 - **Try the image locally without Docker:** `dotnet publish src/BoardGames.App -c Release -t:PublishContainer -p:ContainerArchiveOutputPath=boardgames.tar.gz` builds it to a file.
 - **Take it down:** `az group delete -n boardgames-rg` removes everything in Azure; also delete the `boardgames-deploy` app registration.
+
+## Release Tagging & Rollback Runbook (`B-520`)
+
+1. **Tag a milestone release:** `git tag -a vYYYY.MM.DD -m "Milestone summary" && git push origin vYYYY.MM.DD`
+2. **Verify live revision before cutover:** `curl -fsS https://<app-fqdn>/health` and confirm `status == "ok"` and expected `totalGames`.
+3. **Emergency rollback:**
+   - List recent GHCR tags or known-good commit SHAs via `git log -n 10 --oneline`.
+   - Pin Container App immediately: `az containerapp update -n boardgames -g boardgames-rg --image ghcr.io/gratik/boardgames:<good-sha>`.
+   - Re-check `/health` and stream logs with `az containerapp logs show -n boardgames -g boardgames-rg --tail 100`.
+   - Open a follow-up revert PR on `main` so the next push stays consistent with production.
