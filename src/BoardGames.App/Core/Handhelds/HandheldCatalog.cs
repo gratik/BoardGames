@@ -513,9 +513,27 @@ public static class HandheldCatalog
         new("mesa-rescue", "Mesa Rescue", "Atari 800XL style: feather your retro thrusters onto a golden sunset canyon pad.", "micro8"),
         new("synth-bounce", "Synth Bounce", "Commodore 64 style: paddle-bounce an arpeggio orb through indigo raster blocks.", "micro8"),
         new("crate-lift", "Crate Lift", "Amstrad CPC 464 style: slide yellow warehouse crates onto GT65 green phosphor goal pads.", "micro8"),
+        new("acorn-chasm", "Acorn Chasm", "BBC Micro style: skim through the crimson chasm collecting golden fuel pods.", "micro8"),
+        new("owl-cipher", "Owl Cipher", "BBC Micro style: trace classic BBC BASIC FOR/NEXT loops to solve the output.", "micro8"),
+        new("vectra-pod", "Vectra Pod", "BBC Micro style: maneuver a wireframe thruster pod across low-gravity beacons.", "micro8"),
+        new("redline-drift", "Redline Drift", "Oric Atmos style: sweep through glowing amber checkpoints on a crimson top-down circuit.", "micro8"),
+        new("lantern-vault", "Lantern Vault", "Oric Atmos style: flip all four torch switches to open the crimson castle gate.", "micro8"),
+        new("spire-jump", "Spire Jump", "Oric Atmos style: alternate crisp left/right hops up a glowing amber spire.", "micro8"),
+        new("jet-packyard", "Jet Packyard", "ZX Spectrum style: jet around the bright border yard assembling fuel cells on the launchpad.", "micro8"),
+        new("clash-match", "Clash Match", "ZX Spectrum style: reveal and pair matching bright 8-colour attribute room tiles.", "micro8"),
+        new("byte-maze", "Byte Maze", "ZX Spectrum style: snag yellow data bytes inside the cyan corridor while dodging red bugs.", "micro8"),
+        new("canyon-wing", "Canyon Wing", "Atari 800XL style: bank down a scrolling sunset canyon river rescuing beacons.", "micro8"),
+        new("star-ridge", "Star Ridge", "Atari 800XL style: thread glowing horizon gates down a tilting amber trench.", "micro8"),
+        new("pokey-drop", "Pokey Drop", "Atari 800XL style: catch falling four-channel POKEY synthesizer notes.", "micro8"),
+        new("sid-runner", "Sid Runner", "Commodore 64 style: hop four indigo raster lanes to thread shimmering bars.", "micro8"),
+        new("reef-patrol", "Reef Patrol", "Commodore 64 style: track a patrolling submarine and drop depth charges.", "micro8"),
+        new("breadbin-maze", "Breadbin Maze", "Commodore 64 style: explore flip-screen treasure mansion rooms for gems and keys.", "micro8"),
+        new("tape-sprint", "Tape Sprint", "Amstrad CPC 464 style: lock the sweeping tape head across bright green sync blocks.", "micro8"),
+        new("harbour-dash", "Harbour Dash", "Amstrad CPC 464 style: drop gantry cargo crates squarely onto the Mode-1 barge.", "micro8"),
+        new("green-phosphor", "Green Phosphor", "Amstrad CPC 464 style: lock onto sonar contacts across the GT65 radar screen.", "micro8"),
     ];
 
-    /// <summary>All 46 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
+    /// <summary>All 70 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
     public static IReadOnlySet<string> Full3DIds { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         // Electromech (10)
@@ -535,9 +553,15 @@ public static class HandheldCatalog
         "whirl-stop", "stack-tower",
         // Featured 3D labs (5)
         "latitude-dial", "scale-builder", "sundial-arc", "cuneiform-clay", "orrery-planets",
-        // 8-Bit Computer History Museum 3D hardware models (12)
+        // 8-Bit Computer History Museum 3D hardware models (30)
         "star-courier", "canyon-glider", "lamp-runner", "ore-burrow", "sky-bastion", "chalk-trail",
         "teletext-quiz", "atmos-echo", "chalk-knight", "mesa-rescue", "synth-bounce", "crate-lift",
+        "acorn-chasm", "owl-cipher", "vectra-pod",
+        "redline-drift", "lantern-vault", "spire-jump",
+        "jet-packyard", "clash-match", "byte-maze",
+        "canyon-wing", "star-ridge", "pokey-drop",
+        "sid-runner", "reef-patrol", "breadbin-maze",
+        "tape-sprint", "harbour-dash", "green-phosphor",
     };
 
     /// <summary>Interactive fiction &amp; text adventure archive (Lantern Hollow, Brass Postbox, Abbey of Bells, Orbital Parcel, Glass Bog, Station Signal).</summary>

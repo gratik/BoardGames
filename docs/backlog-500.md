@@ -638,44 +638,44 @@ Every title is **100% original open-source code, name, art, and sound** inspired
 
 *BBC Micro (1981) — 5 Original Open-Source Games*
 - [x] `B-542` `star-courier` — Wireframe vector docking & asteroid lane dodge (flagship playable!).
-- [ ] `B-543` `acorn-chasm` — Side-scrolling cavern lander with fuel pods.
+- [x] `B-543` `acorn-chasm` — Side-scrolling cavern lander with fuel pods.
 - [x] `B-544` `teletext-quiz` — Mode-7 blocky teletext trivia speed round.
-- [ ] `B-545` `owl-cipher` — Educational BASIC loop debugging mini-puzzle.
-- [ ] `B-546` `vectra-pod` — Dual-axis thruster pickup across low-gravity stations.
+- [x] `B-545` `owl-cipher` — Educational BASIC loop debugging mini-puzzle.
+- [x] `B-546` `vectra-pod` — Dual-axis thruster pickup across low-gravity stations.
 
 *Oric Atmos (1984) — 5 Original Open-Source Games*
 - [x] `B-547` `canyon-glider` — Rhythmic horizontal cave-gap flyer dodging stalactites (flagship playable!).
-- [ ] `B-548` `redline-drift` — Top-down angular checkpoint racer.
-- [ ] `B-549` `lantern-vault` — Single-screen key & switch castle puzzle.
+- [x] `B-548` `redline-drift` — Top-down angular checkpoint racer.
+- [x] `B-549` `lantern-vault` — Single-screen key & switch castle puzzle.
 - [x] `B-550` `atmos-echo` — AY-3-8912 three-channel chord memory trainer.
-- [ ] `B-551` `spire-jump` — Vertical stepping-platform climb.
+- [x] `B-551` `spire-jump` — Vertical stepping-platform climb.
 
 *ZX Spectrum 48K (1982) — 5 Original Open-Source Games*
 - [x] `B-552` `lamp-runner` — Bright 8-colour attribute-cell cavern lamp collector (flagship playable!).
-- [ ] `B-553` `jet-packyard` — Fuel-cell rocket pad assembly shooter.
-- [ ] `B-554` `clash-match` — Isometric room key & trap avoidance puzzle.
-- [ ] `B-555` `byte-maze` — Colour-clash corridor chaser.
+- [x] `B-553` `jet-packyard` — Fuel-cell rocket pad assembly shooter.
+- [x] `B-554` `clash-match` — Isometric room key & trap avoidance puzzle.
+- [x] `B-555` `byte-maze` — Colour-clash corridor chaser.
 - [x] `B-556` `chalk-knight` — Bouncing geometric tile jumper.
 
 *Atari 800XL (1983) — 5 Original Open-Source Games*
 - [x] `B-557` `ore-burrow` — Colourful boulder-dodging dirt digger (flagship playable!).
-- [ ] `B-558` `canyon-wing` — Scrolling valley river rescue flyer.
-- [ ] `B-559` `star-ridge` — Horizon-tilting vector trench dodge.
-- [ ] `B-560` `pokey-drop` — Four-voice synthesized falling-block catch.
+- [x] `B-558` `canyon-wing` — Scrolling valley river rescue flyer.
+- [x] `B-559` `star-ridge` — Horizon-tilting vector trench dodge.
+- [x] `B-560` `pokey-drop` — Four-voice synthesized falling-block catch.
 - [x] `B-561` `mesa-rescue` — Hovercraft terrain landing under gusting wind.
 
 *Commodore 64 (1982) — 5 Original Open-Source Games*
 - [x] `B-562` `sky-bastion` — Horizontal scrolling defense turret with warm synth pulse (flagship playable!).
-- [ ] `B-563` `sid-runner` — Multi-lane raster-bar rhythm dodger.
-- [ ] `B-564` `reef-patrol` — Sprite-layered submarine depth-charge runner.
-- [ ] `B-565` `breadbin-maze` — Flip-screen treasure mansion explorer.
+- [x] `B-563` `sid-runner` — Multi-lane raster-bar rhythm dodger.
+- [x] `B-564` `reef-patrol` — Sprite-layered submarine depth-charge runner.
+- [x] `B-565` `breadbin-maze` — Flip-screen treasure mansion explorer.
 - [x] `B-566` `synth-bounce` — Physics paddle orb splitter with arpeggio hits.
 
 *Amstrad CPC 464 (1984) — 5 Original Open-Source Games*
 - [x] `B-567` `chalk-trail` — Crisp Mode-1 four-colour grid painter outrunning chasers (flagship playable!).
-- [ ] `B-568` `tape-sprint` — Cassette load-time timing mini-game.
-- [ ] `B-569` `harbour-dash` — Crane-stacking crate drop puzzle.
-- [ ] `B-570` `green-phosphor` — GT65 monochrome radar submarine hunt.
+- [x] `B-568` `tape-sprint` — Cassette load-time timing mini-game.
+- [x] `B-569` `harbour-dash` — Crane-stacking crate drop puzzle.
+- [x] `B-570` `green-phosphor` — GT65 monochrome radar submarine hunt.
 - [x] `B-571` `crate-lift` — Warehouse push-box Sokoban rooms.
 
 ---

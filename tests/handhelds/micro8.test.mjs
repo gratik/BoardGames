@@ -22,11 +22,14 @@ test('micro8 museum covers all 6 requested 8-bit systems with full specs and his
     }
 });
 
-test('micro8 catalog has 12 playable original open-source games (2 per machine)', () => {
-    assert.equal(GAMES.length, 12);
+test('micro8 catalog has 30 playable original open-source games (all 5 per machine)', () => {
+    assert.equal(GAMES.length, 30);
     for (const g of GAMES) {
         assert.ok(g.id && g.system && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b && Array.isArray(g.how) && g.how.length > 0, g.id);
+    }
+    for (const sysId of ['bbc', 'oric', 'spectrum', 'atari800xl', 'c64', 'amstrad']) {
+        assert.equal(GAMES.filter((g) => g.system === sysId).length, 5, `${sysId} should have 5 games`);
     }
 });
 
@@ -95,4 +98,33 @@ test('wave 2 micro8 games (teletext-quiz, atmos-echo, chalk-knight, mesa-rescue,
 
     const cl = byId('crate-lift').create({ mode: 'a' });
     assert.equal(cl.move(1, 0), true);
+});
+
+test('wave 3 micro8 games (all remaining 18 games across 6 systems) instantiate and respond', () => {
+    const ids = [
+        'acorn-chasm', 'owl-cipher', 'vectra-pod',
+        'redline-drift', 'lantern-vault', 'spire-jump',
+        'jet-packyard', 'clash-match', 'byte-maze',
+        'canyon-wing', 'star-ridge', 'pokey-drop',
+        'sid-runner', 'reef-patrol', 'breadbin-maze',
+        'tape-sprint', 'harbour-dash', 'green-phosphor',
+    ];
+    for (const id of ids) {
+        const g = byId(id).create({ mode: 'a' });
+        assert.equal(g.over, false, `${id} should start active`);
+        assert.equal(typeof g.score, 'number', `${id} numeric score`);
+        assert.equal(typeof g.mount, 'function', `${id} mount()`);
+        if (typeof g.step === 'function') g.step(0.05);
+    }
+    const gp = byId('green-phosphor').create({ mode: 'a' });
+    const t = gp.currentTarget;
+    assert.equal(gp.pingAt(t.x, t.y), true);
+    assert.equal(gp.score, 150);
+
+    const hd = byId('harbour-dash').create({ mode: 'a' });
+    assert.equal(hd.drop(), true);
+    assert.equal(hd.score, 100);
+
+    const bm = byId('breadbin-maze').create({ mode: 'a' });
+    assert.equal(bm.move(1, 0), true);
 });
