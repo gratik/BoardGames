@@ -1,0 +1,2 @@
+- New: Added root `AGENTS.md` (`#340`) capturing repo build, PowerShell, routing, `ShelfCatalog`, originality, changelog, accessibility, and AI-benchmarking invariants.
+- New: Added 5 workspace skills under `.agents/skills/` (`#341`–`#345`): `add-standalone-game`, `capture-and-inspect-previews` (with checked-in portable `scripts/capture-shelf.mjs`), `benchmark-game-ai`, `verify-and-ship`, and `babylon-3d-cabinet`.
