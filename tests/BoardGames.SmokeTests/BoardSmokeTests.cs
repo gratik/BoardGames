@@ -326,20 +326,30 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             return;
         }
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 720 } });
-        // One representative from every single standalone shelf (all 23 shelves, #306).
+        // One representative from every single standalone shelf (all 25 shelves, B-051..B-091).
         string[] reps = [
             "flying-lessons", "lantern-deep", "star-sapper", "claw-crane",
             "hangman", "crokinole", "paper-soccer", "chime-memory",
             "whitewash-towers", "table-golf", "lights-out", "brick-wall",
             "reaction-lab", "caesar-crack", "orbit-sling", "duck-pond",
             "compass-rose", "teletype-race", "pixel-mosaic", "flag-match",
-            "interval-ear", "analog-read", "tangram-fit",
+            "interval-ear", "analog-read", "tangram-fit", "cuneiform-clay",
+            "orrery-planets",
         ];
         foreach (var id in reps)
         {
             await page.GotoAsync($"{_baseUrl}/?arcade={id}");
             await page.Locator("#arcade-cabinet-frame").WaitForAsync();
-            await page.WaitForTimeoutAsync(900);
+            try
+            {
+                await page.WaitForFunctionAsync(@"() => {
+                    const f = document.getElementById('arcade-cabinet-frame');
+                    if (!f || !f.contentDocument || f.contentDocument.readyState !== 'complete') return false;
+                    const doc = f.contentDocument;
+                    return !(doc.documentElement.scrollHeight > f.clientHeight + 8 && getComputedStyle(doc.documentElement).overflowY !== 'hidden');
+                }", null, new() { Timeout = 1500 });
+            }
+            catch (TimeoutException) { }
             var hasNestedScroll = await page.EvaluateAsync<bool>(@"() => {
                 const f = document.getElementById('arcade-cabinet-frame');
                 if (!f || !f.contentDocument) return true;

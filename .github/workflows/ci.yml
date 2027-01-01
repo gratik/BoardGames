@@ -15,6 +15,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Fast change check so pure docs/backlog pushes skip ~30+ minutes of WebGL smoke + deploy.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      smoke: ${{ steps.filter.outputs.smoke }}
+      app: ${{ steps.filter.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
+            changed="$(git diff --name-only origin/main...HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD 2>/dev/null || echo src/)"
+          else
+            changed="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo src/)"
+          fi
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(src/BoardGames\.App/|src/BoardGames\.Core/|tests/BoardGames\.SmokeTests/|Directory\.|global\.json|\.github/workflows/ci\.yml)'; then
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "smoke=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^(src/|Directory\.|global\.json|\.github/workflows/ci\.yml)'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-test:
     name: Build and test
     runs-on: ubuntu-latest
@@ -33,6 +64,12 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       - name: Restore (with NuGet vulnerability audit)
         run: dotnet restore BoardGames.slnx
 
@@ -45,12 +82,15 @@ jobs:
       - name: Handheld game rules (JavaScript, no browser)
         run: node --test tests/handhelds/*.test.mjs
 
-  # Runs the real app and drives it in the runner's headless Edge or Chrome, with software WebGL. Each job
-  # opens a third of the games: the list must match Browsers in BoardSmokeTests.
+  # Runs the real app and drives it in the runner's headless Edge or Chrome, with software WebGL.
+  # Shard 0 runs the shared UI/arcade/23-shelf embed checks + 1/3 of the 176 board games;
+  # shards 1 and 2 run ONLY their 1/3 of EveryGame_Renders (no 3x duplicate tests!).
   smoke:
     name: 3D smoke test
+    needs: changes
+    if: needs.changes.outputs.smoke == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
@@ -68,15 +108,26 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: 3D smoke test
-        run: dotnet test tests/BoardGames.SmokeTests --configuration Release --logger "console;verbosity=normal"
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: 3D smoke test (shard ${{ matrix.share }})
+        run: |
+          if [ "${{ matrix.share }}" = "0" ]; then
+            dotnet test tests/BoardGames.SmokeTests --configuration Release --logger "console;verbosity=normal"
+          else
+            dotnet test tests/BoardGames.SmokeTests --configuration Release --filter "FullyQualifiedName~EveryGame_Renders" --logger "console;verbosity=normal"
+          fi
 
   # After every green push to main: build the container image with the .NET SDK, push it to GitHub's
   # registry, and point the Azure Container App at it. See docs/hosting.md for the one-time setup.
   deploy:
     name: Deploy to Azure
-    needs: [build-and-test, smoke]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    needs: [changes, build-and-test, smoke]
+    if: always() && needs.changes.outputs.app == 'true' && needs.build-and-test.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped') && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -98,6 +149,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
 
       - name: Build and push the image
         env:

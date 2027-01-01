@@ -1,0 +1,27 @@
+# CI Speed & Cost Optimization Analysis
+
+Measured baseline from GitHub Actions run **`53146405422`** (`6dc6abe5`, 2027-01-01):
+
+| Job | Before | Issue Found |
+|---|---|---|
+| `Build and test` | `6m 04s` | No NuGet cache — restored every package cold |
+| `3D smoke test (0)` | `10m 02s` | Cold NuGet restore + Release build + fixed `900ms` sleeps |
+| `3D smoke test (1)` | `11m 14s` | **Duplicate run** of all 8 non-sharded UI/arcade/embed tests + cold restore |
+| `3D smoke test (2)` | `9m 20s` | **Duplicate run** of all 8 non-sharded UI/arcade/embed tests + cold restore |
+| `Deploy to Azure` | `2m 29s` | 5th cold NuGet restore + Release compile |
+| **Total** | **~39m 09s billed / 13m 48s wall-clock** | **~33+ min wasted on docs-only pushes** |
+
+## Changes Applied Now (`ci.yml` + `BoardSmokeTests.cs`)
+
+1. **Path-based `changes` job:** Detects whether `src/` / `tests/BoardGames.SmokeTests/` changed. Pure docs/backlog pushes skip all 3 WebGL smoke shards and Azure deploy (**saving ~33 billed minutes per doc push**).
+2. **NuGet caching (`actions/cache@v5`):** Caches `~/.nuget/packages` across `build-and-test`, all 3 `smoke` shards, and `deploy`, keyed on `global.json`, `Directory.Build.props`, and `**/*.csproj`.
+3. **Eliminated 2× duplicate smoke tests:** Shards `1` and `2` now pass `--filter "FullyQualifiedName~EveryGame_Renders"` so the 8 shared UI/handheld/tabletop/Vectrex/23-shelf-embed/keyboard/mobile tests run **once** on shard `0` instead of **3×** per push.
+4. **Condition-based embed wait:** Replaced fixed `900ms` sleeps across 23 shelves in `EmbeddedArcade_HasNoNestedVerticalScrollbar` with `WaitForFunctionAsync` polling (up to `1500ms`), finishing fast shelves immediately.
+
+## Further Optimization Opportunities (Tracked in `docs/backlog-500.md` `B-471`–`B-500`)
+
+- Reuse a single `IClassFixture<WebApplicationFactory<Program>>` + shared Playwright browser across `BoardSmokeTests` instead of spinning up 9 separate servers/browsers.
+- Share compiled `Release` artifacts from `build-and-test` to `smoke` shards so `dotnet test --no-build` avoids compiling `BoardGames.App` 3 extra times.
+- Add container registry layer caching / incremental image builds for `Deploy to Azure`.
+- Move full 176-game `EveryGame_Renders` matrix on PRs to a fast representative subset while keeping full matrix on `main` pushes and nightly schedules.
+- Add JS/CSS asset size budget checks inside `build-and-test` to catch regressions early.

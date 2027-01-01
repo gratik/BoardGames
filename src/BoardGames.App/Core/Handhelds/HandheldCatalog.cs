@@ -38,6 +38,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "theory" => "Ear",
         "clocks" => "Clk",
         "craft" => "Geo",
+        "scripts" => "Ink",
+        "sky" => "Sky",
         _ => "LCD",
     };
 
@@ -66,6 +68,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "theory" => "Music theory",
         "clocks" => "Clocks & timers",
         "craft" => "Geometric craft",
+        "scripts" => "Ancient writing",
+        "sky" => "Sky observatory",
         _ => "Handheld",
     };
 
@@ -98,6 +102,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "theory" => "music theory ear training interval scale piano keyboard chord triad clef staff treble metronome bpm tempo",
             "clocks" => "clock clocks watch timer sundial shadow gnomon stopwatch chronograph chess clock metronome bpm roman dial",
             "craft" => "craft tangram pentomino polyomino fold mirror paper symmetry mosaic hex tile quilt patch geometry",
+            "scripts" => "script writing code cuneiform tablet clay morse telegraph braille dots semaphore flags rune futhark ancient",
+            "sky" => "sky astronomy observatory orrery planets solar system moon phase lunar equinox tilt meteor shower gravity scale newton",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -450,7 +456,27 @@ public static class HandheldCatalog
         new("quilt-block", "Quilt Patch", "Rotate amber-and-teal half-square triangles into classic Pinwheel and Star blocks.", "craft"),
     ];
 
-    /// <summary>All electronic games across all 23 standalone shelves.</summary>
+    /// <summary>Ancient writing &amp; codes desk (Cuneiform Tablet, Telegraph Morse, Braille Cell, Semaphore Flags, Rune Stone).</summary>
+    public static IReadOnlyList<Handheld> Scripts { get; } =
+    [
+        new("cuneiform-clay", "Cuneiform Tablet", "Orbit a rotatable 3D Sumerian clay tablet and translate ancient wedge logograms.", "scripts"),
+        new("morse-key", "Telegraph Morse", "Decode glowing dot-dash patterns and synthesized straight-key telegraph audio.", "scripts"),
+        new("braille-cell", "Braille Cell", "Decode classic six-dot raised tactile Braille letter cells.", "scripts"),
+        new("semaphore-arms", "Semaphore Flags", "Read classic twin-arm maritime optical telegraph flag angles.", "scripts"),
+        new("rune-stone", "Rune Stone", "Decode carved straight-stroke Elder Futhark runes etched in Nordic granite.", "scripts"),
+    ];
+
+    /// <summary>Astronomy &amp; sky observatory (Brass Orrery, Lunar Phase Dial, Equinox Tilt, Meteor Calendar, Gravity Scale).</summary>
+    public static IReadOnlyList<Handheld> Sky { get; } =
+    [
+        new("orrery-planets", "Brass Orrery", "Orbit a rotatable 3D mechanical solar system and name each highlighted planet.", "sky"),
+        new("moon-phase", "Lunar Phase Dial", "Name waxing, full, quarter, and crescent phases across the 29.5-day lunar month.", "sky"),
+        new("equinox-tilt", "Equinox Tilt", "Match Earth’s 23.4° axial tilt to the four annual solstices and equinoxes.", "sky"),
+        new("meteor-shower", "Meteor Calendar", "Match iconic annual meteor showers and parent comets to their peak month.", "sky"),
+        new("planet-weight", "Gravity Scale", "Slide the brass balance pointer to weigh Earth samples under alien surface gravity.", "sky"),
+    ];
+
+    /// <summary>All electronic games across all 25 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft, .. Scripts, .. Sky];
 }

@@ -6,6 +6,7 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 - Every update players can notice also adds a file to [`changelog/`](../changelog/README.md) in the same commit.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
 - Standing rule (2026-12-29): every backlog item (including improvements and pending games) must have a GitHub issue; roadmap entries must include the issue number.
+- **520-Item Master Backlog (`B-001`–`B-520`, 2027-01-01):** See [backlog-500.md](backlog-500.md) and [ci-optimization.md](ci-optimization.md), tracked across 12 epic GitHub issues.
 - Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list.
 
 ## Bugs and niggles

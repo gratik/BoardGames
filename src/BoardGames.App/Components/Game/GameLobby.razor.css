@@ -474,6 +474,8 @@
 .lobby-format-theory { background: rgba(46, 30, 18, 0.94); border-color: rgba(245, 208, 115, 0.72); color: #fde68a; }
 .lobby-format-clocks { background: rgba(44, 31, 16, 0.94); border-color: rgba(217, 168, 76, 0.78); color: #fcd34d; }
 .lobby-format-craft { background: rgba(15, 48, 44, 0.94); border-color: rgba(94, 234, 212, 0.75); color: #99f6e4; }
+.lobby-format-scripts { background: rgba(54, 28, 18, 0.94); border-color: rgba(217, 119, 87, 0.78); color: #fed7aa; }
+.lobby-format-sky { background: rgba(19, 27, 62, 0.94); border-color: rgba(129, 140, 248, 0.78); color: #c7d2fe; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

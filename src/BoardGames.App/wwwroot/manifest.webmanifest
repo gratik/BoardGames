@@ -1,7 +1,7 @@
 {
   "name": "Board Games OS",
   "short_name": "Board Games",
-  "description": "373 classic board, card, dice, and retro arcade games across 23 standalone shelves (38 full-3D WebGL, 92 rotatable 3D shells).",
+  "description": "383 classic board, card, dice, and retro arcade games across 25 standalone shelves (40 full-3D WebGL, 92 rotatable 3D shells).",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -33,7 +33,9 @@
     { "name": "World Atlas", "short_name": "Atlas", "url": "/atlas/" },
     { "name": "Music Theory", "short_name": "Theory", "url": "/theory/" },
     { "name": "Clocks & Timers", "short_name": "Clocks", "url": "/clocks/" },
-    { "name": "Geometric Craft", "short_name": "Craft", "url": "/craft/" }
+    { "name": "Geometric Craft", "short_name": "Craft", "url": "/craft/" },
+    { "name": "Ancient Writing", "short_name": "Scripts", "url": "/scripts/" },
+    { "name": "Sky Observatory", "short_name": "Sky", "url": "/sky/" }
   ],
   "icons": [
     { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

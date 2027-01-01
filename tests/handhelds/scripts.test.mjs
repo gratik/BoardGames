@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES } from '../../src/BoardGames.App/wwwroot/scripts/games.js';
+
+function byId(id) {
+    const g = GAMES.find((x) => x.id === id);
+    assert.ok(g, `Missing scripts game: ${id}`);
+    return g;
+}
+
+test('scripts catalog has all 5 ancient writing & code games with metadata', () => {
+    assert.equal(GAMES.length, 5);
+    for (const g of GAMES) {
+        assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
+        assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
+        assert.ok(Array.isArray(g.how) && g.how.length > 0, `${g.id}: missing how[]`);
+    }
+});
+
+test('cuneiform-clay scores right logogram reading', () => {
+    const g = byId('cuneiform-clay').create({ mode: 'a' });
+    assert.equal(g.guess(g.current.label), true);
+    assert.equal(g.score, 120);
+});
+
+test('morse-key validates decoded telegraph letters', () => {
+    const g = byId('morse-key').create({ mode: 'a' });
+    assert.equal(g.guess(g.current.ch), true);
+    assert.equal(g.score, 120);
+});
+
+test('braille-cell checks six-dot tactile cell letters', () => {
+    const g = byId('braille-cell').create({ mode: 'b' });
+    assert.equal(g.guess(g.current.ch), true);
+    assert.equal(g.score, 160);
+});
+
+test('semaphore-arms checks naval arm angle signals', () => {
+    const g = byId('semaphore-arms').create({ mode: 'a' });
+    assert.equal(g.guess(g.current.ch), true);
+    assert.equal(g.score, 120);
+});
+
+test('rune-stone checks Elder Futhark phonetic names', () => {
+    const g = byId('rune-stone').create({ mode: 'a' });
+    assert.equal(g.guess(g.current.name), true);
+    assert.equal(g.score, 120);
+});

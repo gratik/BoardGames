@@ -1,0 +1,73 @@
+// Braille Six-Dot Cell (braille-cell) — 1824 Louis Braille tactile raised-dot alphabet (B-055).
+const CELLS = [
+    { ch: 'A', dots: [1, 0, 0, 0, 0, 0], options: ['A', 'B', 'C', 'D'] },
+    { ch: 'B', dots: [1, 1, 0, 0, 0, 0], options: ['A', 'B', 'L', 'K'] },
+    { ch: 'C', dots: [1, 0, 0, 1, 0, 0], options: ['C', 'E', 'D', 'F'] },
+    { ch: 'E', dots: [1, 0, 0, 0, 1, 0], options: ['E', 'I', 'C', 'H'] },
+    { ch: 'L', dots: [1, 1, 1, 0, 0, 0], options: ['B', 'L', 'P', 'R'] },
+    { ch: 'M', dots: [1, 0, 1, 1, 0, 0], options: ['M', 'N', 'O', 'U'] },
+];
+
+export function createBrailleCell({ mode = 'a' } = {}) {
+    let idx = 0;
+    let score = 0;
+    let over = false;
+    let message = 'Read the raised six-dot Braille cell (columns 1–3 left, 4–6 right).';
+
+    return {
+        get score() { return score; },
+        get scoreLabel() { return 'Score'; },
+        get roundLabel() { return over ? 'Complete' : `Cell ${idx + 1}/${CELLS.length}`; },
+        get over() { return over; },
+        get current() { return CELLS[idx]; },
+        get message() { return message; },
+        guess(ch) {
+            if (over) return false;
+            const cur = CELLS[idx];
+            const ok = ch === cur.ch;
+            if (ok) { score += mode === 'b' ? 160 : 120; message = `Correct! That raised cell reads "${cur.ch}".`; }
+            else { message = `That pattern represents "${cur.ch}".`; }
+            if (idx + 1 >= CELLS.length) { over = true; message += ` Final score ${score}.`; }
+            else idx++;
+            return ok;
+        },
+        mount(host, { redraw, playTone }) {
+            host.innerHTML = '';
+            const cur = CELLS[idx];
+            const board = document.createElement('div');
+            board.className = 'sc-braille';
+            // Render row-major for CSS 2-column grid: (1,4), (2,5), (3,6)
+            for (const d of [0, 3, 1, 4, 2, 5]) {
+                const dot = document.createElement('div');
+                dot.className = `sc-dot${cur.dots[d] ? ' is-raised' : ''}`;
+                board.appendChild(dot);
+            }
+            host.appendChild(board);
+            if (over) return;
+            const grid = document.createElement('div');
+            grid.className = 'sc-choices';
+            for (const opt of cur.options) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'sc-btn'; b.textContent = `Letter ${opt}`;
+                b.addEventListener('click', () => { playTone?.(620, 0.06); this.guess(opt); redraw(); });
+                grid.appendChild(b);
+            }
+            host.appendChild(grid);
+        },
+    };
+}
+
+export const GAME = {
+    id: 'braille-cell',
+    name: 'Braille Cell',
+    tagline: 'Decode classic six-dot raised tactile Braille letter cells.',
+    games: { a: 'Standard Cell', b: 'Bonus Speed' },
+    how: [
+        'Each cell holds two columns of three tactile dot positions (1–3 left, 4–6 right).',
+        'Glowing terracotta spheres show which dots are embossed above the card stock.',
+        'Pick the matching Roman letter to advance through all six cells.',
+    ],
+    controls: 'Click a letter choice button below the raised dot cell.',
+    about: 'Inspired by Louis Braille’s 1824 six-dot tactile reading system developed in Paris.',
+    create: createBrailleCell,
+};

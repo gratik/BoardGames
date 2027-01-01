@@ -1,0 +1,66 @@
+/* Ancient Writing & Codes Desk — terracotta clay, carved limestone & warm lamp glow */
+body { background: radial-gradient(circle at 50% 0%, #2d1e15 0%, #110b07 75%); color: #f7efe2; }
+
+.sc-studio {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #d97757;
+    background: linear-gradient(180deg, #251911 0%, #130c08 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(251, 189, 152, 0.25);
+}
+
+.sc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.sc-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #f6b99c; letter-spacing: 0.02em; }
+.sc-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.sc-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #b45d42;
+    background: #0e0906;
+    color: #fed7aa;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.sc-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.sc-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #914e38;
+    background: #332117;
+    color: #f7efe2;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sc-btn:hover { border-color: #f6b99c; }
+.sc-btn.is-active, .sc-btn.primary { background: #d97757; border-color: #fed7aa; color: #190d07; }
+
+.sc-stage {
+    position: relative;
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #5c3728;
+    background: #0f0906;
+    padding: 0.9rem;
+    overflow: hidden;
+}
+.sc-stage .claw3d-canvas { width: 100%; max-width: 540px; height: 265px; border-radius: 8px; cursor: pointer; display: block; }
+.sc-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fed7aa; }
+.sc-choices { display: grid; grid-template-columns: repeat(2, minmax(128px, 1fr)); gap: 0.5rem; width: 100%; max-width: 340px; }
+.sc-glyph { font-family: Georgia, serif; font-size: 2.3rem; font-weight: 800; color: #fed7aa; letter-spacing: 0.08em; }
+.sc-braille { display: grid; grid-template-columns: repeat(2, 26px); gap: 10px 12px; padding: 14px 18px; border-radius: 12px; border: 2px solid #b45d42; background: #1e130c; }
+.sc-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #7c4734; background: #0d0805; }
+.sc-dot.is-raised { background: radial-gradient(circle at 35% 30%, #fed7aa, #d97757 68%, #7c2d12); border-color: #ffedd5; box-shadow: 0 3px 8px rgba(217, 119, 87, 0.5); }
+
+canvas[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
