@@ -282,15 +282,15 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 
 ## 6. Electromechanical & Coin-Op Real-World Fidelity (`B-231`–`B-270`)
 
-- [ ] `B-231` `penny-pusher`: Add true multi-tier upper/lower moving coin bed geometry matching real Harry Levy cabinets.
-- [ ] `B-232` `penny-pusher`: Add left/right side "house lose" drop slots with audible clatter into coin box.
-- [ ] `B-233` `penny-pusher`: Implement finite starting coin bag / cash purse goal & win/bust end state.
-- [ ] `B-234` `penny-pusher`: Replace approximate push force with deterministic coin-to-pusher AABB/circle contact transfer (zero phantom pushes!).
+- [x] `B-231` `penny-pusher`: Add true multi-tier upper/lower moving coin bed geometry matching real Harry Levy cabinets.
+- [x] `B-232` `penny-pusher`: Add left/right side "house lose" drop slots with audible clatter into coin box.
+- [x] `B-233` `penny-pusher`: Implement finite starting coin bag / cash purse goal & win/bust end state.
+- [x] `B-234` `penny-pusher`: Replace approximate push force with deterministic coin-to-pusher AABB/circle contact transfer (zero phantom pushes!).
 - [ ] `B-235` `penny-pusher`: Add layered coin stack tilt/topple visual over front lip edge.
 - [ ] `B-236` `penny-pusher`: Add side plastic deflectors & bonus keychain/token prizes resting on lower tier.
 - [ ] `B-237` `penny-pusher`: Add twin glass rail chutes where players aim & release coins down the backglass.
-- [ ] `B-238` `claw-crane`: Replace remaining geometric placeholder prizes with multi-part 3D plush bears, bunnies, ducks & capsule balls.
-- [ ] `B-239` `claw-crane`: Add illuminated arcade cabinet marquee (`PRIZE CRANE`), clear acrylic walls, and internal white LED strip.
+- [x] `B-238` `claw-crane`: Replace remaining geometric placeholder prizes with multi-part 3D plush bears, bunnies, ducks & capsule balls.
+- [x] `B-239` `claw-crane`: Add illuminated arcade cabinet marquee (`PRIZE CRANE`), clear acrylic walls, and internal white LED strip.
 - [ ] `B-240` `claw-crane`: Add separate realistic X (Forward) / Y (Right) hold buttons matching classic twin-button cranes.
 - [ ] `B-241` `claw-crane`: Add swinging pendulum cable inertia when trolley halts before dropping.
 - [ ] `B-242` `claw-crane`: Add spring-loaded 3-prong claw grip tension slip simulation over prize chute.
@@ -362,17 +362,17 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-303` Add `shell3d.js` `kind: 'synth'` walnut desktop drum-machine showcase for `/synth/`.
 - [ ] `B-304` Add `shell3d.js` `kind: 'clocks'` mantel clock brass case showcase for `/clocks/`.
 - [ ] `B-305` Add `shell3d.js` `kind: 'nav'` oak ship binnacle housing showcase for `/nav/`.
-- [ ] `B-306` Add keyboard `Escape` focus-return back to the `🧊 3D Shell` button after closing overlay.
-- [ ] `B-307` Add smooth CSS fade-in/scale entrance for `#shell3d-overlay` respecting `prefers-reduced-motion`.
-- [ ] `B-308` Add drag-hint badge auto-hide after first user drag inside `shell3d.js`.
-- [ ] `B-309` Add downloadable PNG snapshot button (`📷`) inside `shell3d.js` showcase header.
+- [x] `B-306` Add keyboard `Escape` focus-return back to the `🧊 3D Shell` button after closing overlay.
+- [x] `B-307` Add smooth CSS fade-in/scale entrance for `#shell3d-overlay` respecting `prefers-reduced-motion`.
+- [x] `B-308` Add drag-hint badge auto-hide after first user drag inside `shell3d.js`.
+- [x] `B-309` Add downloadable PNG snapshot button (`📷`) inside `shell3d.js` showcase header.
 - [ ] `B-310` Add automated smoke check verifying `shell3d.js` opens and closes cleanly on one game per console type.
 
 ---
 
 ## 8. Historical Research, Manuals, Guides & Tutorials (`B-311`–`B-360`)
 
-- [ ] `B-311` Research verified first-record dates for remaining undated games listed in `#97` (Makruk, Janggi, Sueca, Briscola, etc.).
+- [x] `B-311` Research verified first-record dates for remaining undated games listed in `#97` (completed: 16 newly sourced dates; 12 oral traditions honestly undated).
 - [ ] `B-312` Add primary bibliographic citations for every `ArcadeGuideCatalog.cs` entry.
 - [ ] `B-313` Add interactive step-by-step coach overlay option inside all 25 standalone shelves.
 - [ ] `B-314` Add "Did you know?" rotating historical fact banner inside `ArcadeCabinet.razor`.
@@ -390,11 +390,11 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-326` Add estimated session length (`2 min` / `5 min` / `10 min`) to every standalone card.
 - [ ] `B-327` Add verified regional/traditional name aliases into `HandheldCatalog.Matches` search haystack.
 - [ ] `B-328` Add unit test verifying every `ArcadeGuideCatalog` entry mentions an era and valid year range (`-4000`..`2027`).
-- [ ] `B-329` Add `docs/games-catalog.md` auto-generated index table of all 383+ games with shelf, year, and 3D status.
+- [x] `B-329` Add `docs/games-catalog.md` auto-generated index table of all 264 standalone games (440 total) via `tools/generate-games-catalog.mjs`.
 - [ ] `B-330` Add C# generator test confirming `docs/games-catalog.md` never drifts out of sync with catalogs.
 - [ ] `B-331` Add cultural attribution notes for games with uncertain or shared regional heritage.
 - [ ] `B-332` Add phonetic pronunciation hints for historical names (`Brandubh`, `Congkak`, `Futhark`, `Chappe`).
-- [ ] `B-333` Add Solomon Islands Bellona games literature note check for `#98`.
+- [x] `B-333` Add Solomon Islands Bellona games literature note check for `#98` (Rolf Kuschel 1975, *JPS* 84(1): 25–66).
 - [ ] `B-334` Add quick-copy citation button inside Help History tab.
 - [ ] `B-335` Add keyboard shortcut legend table inside `HelpDialog.razor` (`Ctrl+K`, `@shelf`, `V`, `R`, `Alt+G`).
 - [ ] `B-336` Add "New Here?" 3-game curated starter tour banner on the lobby.

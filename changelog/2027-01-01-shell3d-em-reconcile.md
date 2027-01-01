@@ -1,0 +1,2 @@
+- Better: Upgraded `shell3d.js` (`#324`) with Escape/Close focus restoration (`B-306`), reduced-motion-aware fade/scale entrance (`B-307`), drag-hint auto-hide after first drag (`B-308`), and a downloadable PNG snapshot button (`B-309`).
+- Better: Reconciled verified already-shipped `#323` EM fidelity items (`B-231`–`B-234`, `B-238`, `B-239`) and `#325` completed research items (`B-311` `#97`, `B-333` `#98`) in `docs/backlog-500.md`.

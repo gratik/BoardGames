@@ -7,22 +7,30 @@ function cleanHex(val, fallback) {
 }
 
 export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', shell = {}, screenSrc = null }) {
+    const returnFocusTo = document.activeElement; // B-306 restore focus on close
     const existing = document.getElementById('shell3d-overlay');
     if (existing) existing.remove();
 
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const ov = document.createElement('div');
     ov.id = 'shell3d-overlay';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', `${name} 3D cabinet showcase`);
-    ov.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(6,8,14,0.88);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem;';
+    ov.style.cssText = `position:fixed;inset:0;z-index:900;background:rgba(6,8,14,0.88);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem;${reducedMotion ? '' : 'opacity:0;transition:opacity 180ms ease;'}`;
+    if (!reducedMotion) requestAnimationFrame(() => { ov.style.opacity = '1'; });
 
     const card = document.createElement('div');
-    card.style.cssText = 'width:min(100%,640px);border-radius:16px;border:2px solid rgba(255,255,255,0.22);background:#0d1118;overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,0.75);';
+    card.style.cssText = `width:min(100%,640px);border-radius:16px;border:2px solid rgba(255,255,255,0.22);background:#0d1118;overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,0.75);${reducedMotion ? '' : 'transform:scale(0.96);transition:transform 180ms ease;'}`;
+    if (!reducedMotion) requestAnimationFrame(() => { card.style.transform = 'scale(1)'; });
 
     const bar = document.createElement('div');
     bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.65rem 0.9rem;border-bottom:1px solid rgba(255,255,255,0.12);color:#f3f4f6;font:700 0.9rem ui-monospace,monospace;';
     bar.innerHTML = `<span>🧊 ${name} · ${shell.label || kind}</span>`;
+    const snapBtn = document.createElement('button');
+    snapBtn.type = 'button'; snapBtn.textContent = '📷'; snapBtn.title = 'Save PNG snapshot';
+    snapBtn.setAttribute('aria-label', 'Save PNG snapshot');
+    snapBtn.style.cssText = 'padding:0.28rem 0.55rem;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:#1f2937;color:#f9fafb;font:700 0.78rem ui-monospace,monospace;cursor:pointer;';
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button'; closeBtn.textContent = '✕ Close';
     closeBtn.style.cssText = 'padding:0.28rem 0.65rem;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:#1f2937;color:#f9fafb;font:700 0.78rem ui-monospace,monospace;cursor:pointer;';
@@ -32,7 +40,7 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
     spinBtn.style.cssText = 'padding:0.28rem 0.65rem;border-radius:6px;border:1px solid rgba(255,255,255,0.28);background:#1f2937;color:#f9fafb;font:700 0.78rem ui-monospace,monospace;cursor:pointer;';
     const barActions = document.createElement('div');
     barActions.style.cssText = 'display:flex;gap:0.4rem;';
-    barActions.append(spinBtn, closeBtn);
+    barActions.append(snapBtn, spinBtn, closeBtn);
     bar.appendChild(barActions);
 
     let turntable = false;
@@ -46,7 +54,22 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
     stage.style.cssText = 'position:relative;width:100%;height:380px;background:#090c12;';
     const hint = document.createElement('div');
     hint.textContent = 'Drag right-mouse (or toggle Rotate) to spin 360° · Scroll to zoom · R to reset · Esc to close';
-    hint.style.cssText = 'padding:0.45rem 0.85rem;text-align:center;color:#9ca3af;font:600 0.74rem ui-monospace,monospace;border-top:1px solid rgba(255,255,255,0.08);';
+    hint.style.cssText = 'padding:0.45rem 0.85rem;text-align:center;color:#9ca3af;font:600 0.74rem ui-monospace,monospace;border-top:1px solid rgba(255,255,255,0.08);transition:opacity 240ms ease;';
+    // Auto-hide drag hint after first pointer drag (B-308).
+    stage.addEventListener('pointermove', (ev) => {
+        if (ev.buttons) { hint.style.opacity = '0.2'; }
+    }, { once: true });
+    // Downloadable PNG snapshot (B-309).
+    snapBtn.addEventListener('click', () => {
+        const gl = stage.querySelector('canvas');
+        if (!gl) return;
+        try {
+            const a = document.createElement('a');
+            a.download = `${String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-3d.png`;
+            a.href = gl.toDataURL('image/png');
+            a.click();
+        } catch { /* tainted or blocked */ }
+    });
 
     card.append(bar, stage, hint);
     ov.appendChild(card);
@@ -59,6 +82,7 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
         window.removeEventListener('keydown', onKey);
         ctx?.dispose();
         ov.remove();
+        if (returnFocusTo && typeof returnFocusTo.focus === 'function') returnFocusTo.focus();
     };
     const onKey = (e) => { if (e.key === 'Escape') cleanup(); };
     closeBtn.addEventListener('click', cleanup);
