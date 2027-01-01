@@ -567,15 +567,15 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-483` Add weekly scheduled cleanup workflow pruning stale unreferenced GHCR container tags.
 - [ ] `B-484` Add JS/CSS asset size budget check inside `build-and-test` (fail on unexpected >25% spike).
 - [x] `B-485` Add preview `.webp` size budget check (`<120 KB` each) inside `HandheldCatalogTests`.
-- [ ] `B-486` Add automated link-checker step validating internal markdown links in `docs/` & `README.md`.
+- [x] `B-486` Add automated link-checker script validating internal markdown links in `docs/` & `README.md` (`tools/audit-md-links.mjs`).
 - [x] `B-487` Add `changelog/*.md` format linter check in CI (already covered by `GameLobbyTests`).
-- [ ] `B-488` Add NuGet Dependabot / Renovate weekly config for `.NET` & Playwright minor patches.
+- [x] `B-488` Add NuGet & GitHub Actions Dependabot weekly config (`.github/dependabot.yml`).
 - [ ] `B-489` Add `cvc-check.yml` timing summary chart table comparing weekly regression delta.
 - [x] `B-490` Add `smoke` failure artifact upload (`actions/upload-artifact@v5`) for instant visual CI debugging.
 - [ ] `B-491` Add Playwright `video: 'retain-on-failure'` option inside `BoardSmokeTests` on CI only.
 - [ ] `B-492` Measure & document actual post-optimization billed runner minutes in `docs/ci-optimization.md`.
 - [ ] `B-493` Add `dotnet publish --no-restore` reuse in `deploy` step after NuGet cache warm-up.
-- [ ] `B-494` Add lightweight HTTP health check smoke probe against live Azure URL post-deploy checking `/health` JSON `totalGames`.
+- [x] `B-494` Add lightweight HTTP health check smoke probe against live Azure URL post-deploy checking `/health` JSON `totalGames`.
 - [ ] `B-495` Add zero-downtime revision health wait before routing 100% Azure Container App traffic.
 - [ ] `B-496` Add strict Content-Security-Policy (CSP) report-only header verification in `Program.cs`.
 - [ ] `B-497` Add Subresource Integrity / immutable cache version query strings for standalone ES modules.
@@ -588,16 +588,16 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-504` Add structured JSON logging option (`ASPNETCORE_ENVIRONMENT=Production`) in `Program.cs`.
 - [x] `B-505` Add `/api/arcade-guides` index endpoint returning lightweight summary list for search tools.
 - [x] `B-506` Add HTTP ETag / `304 Not Modified` caching on `/api/arcade-guides/{id}`.
-- [ ] `B-507` Add rate-limit header documentation in `docs/architecture.md`.
+- [x] `B-507` Add rate-limit header & abuse-guard documentation in `docs/architecture.md`.
 - [x] `B-508` Add `docs/contributing-shelf.md` step-by-step developer guide for creating a new 5-game shelf in 10 minutes.
-- [ ] `B-509` Add automated standalone shelf generator script (`scripts/new-shelf.ps1`).
-- [ ] `B-510` Add `docs/playtest-sheet.md` expanded tasks covering 3D cabinet rotation & Command Palette `@shelf` discovery.
+- [x] `B-509` Add automated standalone shelf generator script (`scripts/new-shelf.ps1`).
+- [x] `B-510` Add `docs/playtest-sheet.md` expanded tasks covering 3D cabinet rotation & Command Palette `@shelf` discovery.
 - [ ] `B-511` Add privacy-friendly zero-cookie local session timer & "Time played today" optional reminder.
 - [ ] `B-512` Add `manifest.webmanifest` maskable icon safe-zone verification.
 - [ ] `B-513` Add `apple-touch-startup-image` meta tags for smooth iOS home-screen launch.
 - [x] `B-514` Add `robots.txt` sitemap declaration line pointing to live `/sitemap.xml`.
-- [ ] `B-515` Add `docs/3d-engine-evaluation.md` quarterly benchmark follow-up table template.
-- [ ] `B-516` Add `docs/changelog-archive.md` index grouping milestones cleanly by week.
+- [x] `B-515` Add `docs/3d-engine-evaluation.md` quarterly benchmark follow-up table template.
+- [x] `B-516` Add `docs/changelog-archive.md` index grouping milestones cleanly by week.
 - [x] `B-517` Add `security.txt` (`/.well-known/security.txt`) contact metadata.
 - [x] `B-518` Add automated check ensuring `docs/backlog-500.md` keeps unique sequential `B-001`..`B-520` IDs.
 - [x] `B-519` Add bare directory → `index.html` rewrite middleware in `Program.cs` so every `/<shelf>/`, `/micro8/`, `/textadv/`, and `/encyclopedia/` URL serves HTTP 200 cleanly.

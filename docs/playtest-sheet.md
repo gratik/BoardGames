@@ -53,9 +53,11 @@ Give a new player a phone or desktop opened to the start screen. **Do not coach 
 
 ---
 
-## Optional bonus — Handheld / Tabletop / Vectrex check
+## Optional bonus — 3D Cabinet Rotation, Command Palette & Handhelds (`B-510`)
 
-- Opened the **Handhelds & tabletops** tab? Yes / No
+- Opened the **Arcade / Retro Hardware** wing or a **3D Cabinet** (`claw-crane`, `orrery-planets`, `cuneiform-clay`)? Yes / No
+- Rotated a 3D model using drag/orbit + reset (`R`)? Yes / Hesitated / No
+- Opened Command Palette (`Ctrl+K` or `/`) and tried a magic prefix (`@3d`, `@duel`, `@labs`, `@new`, or `@micro8`)? Yes / Hesitated / No
 - Controls felt natural on this device? Yes / Hesitated / No
 - Quick notes: ____________________
 

@@ -232,8 +232,8 @@ The application now presents **440 games** inside a single unified **Wing-First*
   - **8-Bit Micro Classics (`5`):** `HandheldCatalog.Micro`
   - **Vintage Clocks & Precision Timers (`5`):** `HandheldCatalog.Clocks` (includes rotatable full-3D Babylon.js brass sundial in `sundial3d.js`)
   - **Geometric Craft & Tangram Desk (`5`):** `HandheldCatalog.Craft`
-  - **Ancient Writing & Codes Desk (`5`):** `HandheldCatalog.Scripts` (includes rotatable full-3D Babylon.js clay cuneiform tablet in `tablet3d.js`)
-  - **Astronomy & Sky Observatory (`5`):** `HandheldCatalog.Sky` (includes rotatable full-3D Babylon.js brass solar system orrery in `orrery3d.js`)
+  - **Ancient Writing & Codes Desk (`14`):** `HandheldCatalog.Scripts` (includes rotatable full-3D Babylon.js clay cuneiform tablet in `tablet3d.js` + printable `/scripts/reference.html`)
+  - **Astronomy & Sky Observatory (`17`):** `HandheldCatalog.Sky` (includes rotatable full-3D Babylon.js brass solar system orrery in `orrery3d.js` with ringed Saturn, Galilean moons & brass hand-crank)
   - **8-Bit Computer History Museum (`30` playable — complete 5-per-machine roster):** `HandheldCatalog.Micro8` (interactive rotatable 3D PBR hardware models in `micro3d.js` + verified specs & histories for BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, C64, and Amstrad CPC 464)
   - **Interactive Fiction & Text Adventures (`6`):** `HandheldCatalog.TextAdv` (reusable verb-noun `parser.js` engine, auto-map, quick-chips, CRT tone switcher, era histories & original platform lists)
   - Fifteen standalone games support local 2-player Duel/Match mode (`HandheldCatalog.DuelIds`).
@@ -257,10 +257,16 @@ The application now presents **440 games** inside a single unified **Wing-First*
 - **Brotli & Gzip response compression** (including JS, CSS, SVG, JSON, WASM, HTML, and webmanifest).
 - **Security headers middleware:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)`.
 - **Operational endpoints:**
-  - `GET /ping` — plain-text `ok` (`Cache-Control: no-store`) used by `sw.js` (`bg-waking-v2`) during cold starts.
+  - `GET /ping` — plain-text `ok` (`Cache-Control: no-store`) used by `sw.js` during cold starts.
   - `GET /health` — JSON status (`status`, `uptimeSeconds`, `boardGames`, `arcadeGames`, `totalGames`, `waitingRooms`) with `Cache-Control: no-store`.
-  - `GET /sitemap.xml` — dynamically lists `/`, `/handhelds/`, `/tabletops/`, `/vectrex/`, and every `/print/{game}`.
+  - `GET /api/arcade-guides` — lightweight guide index summary (`Cache-Control: public, max-age=3600`).
+  - `GET /api/arcade-guides/{id}` — full guide JSON with SHA-256 `ETag` and `304 Not Modified` support.
+  - `GET /sitemap.xml` — dynamically lists `/`, all 27 shelves (with `<lastmod>` and `<priority>`), and every `/print/{game}`.
   - `wwwroot/robots.txt` — allows public pages and disallows `/ping` and `/health`.
+- **Rate Limits & Abuse Guards (`B-507`):**
+  - Online rooms cap at **500** concurrent open rooms (**3** hosted per player ID); wrong room codes trigger a **30 s** cooldown after **5** misses.
+  - Room reactions are rate-limited to **1 per 0.7 s** per connection; saved room snapshots expire after **7 days** idle (max **256 KB** per file).
+  - Shared-game uploads/imports enforce **512 KB** max file size and **256 KB** decompressed Brotli limit.
 - **Deep-link query parameters on `/` (`Home.razor`):** `/?room=CODE`, `/?game=...`, `/?arcade=<id>`, `/?cmd=daily`, `/?challenge=...`, and `/?dealChallenge=...`.
 
 

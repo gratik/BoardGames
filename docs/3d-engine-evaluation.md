@@ -78,3 +78,10 @@ Captured with `node tools/benchmark-3d.mjs` (1280×720, headless Edge software A
 | `sky/orrery-planets` | `53.5 ms` | `66.7 ms` | `~18.7 FPS` | `false` (fallback to WebGL2) | `WebKit WebGL` (SwiftShader) |
 
 Hardware WebGPU devices automatically expose the opt-in **Prefer WebGPU (experimental)** toggle inside the Settings drawer (`B-020`); run `node tools/benchmark-3d.mjs` on a desktop GPU machine to compare native WebGPU frame times directly against these software baselines.
+
+## Quarterly Benchmark Follow-Up Template (`B-515`)
+
+| Quarter | Machine / GPU | Browser | `claw-crane` avg / p95 | `penny-pusher` avg / p95 | `orrery-planets` avg / p95 | WebGPU Active? | Notes |
+|---|---|---|---|---|---|---|---|
+| 2027 Q1 | Windows (headless Edge, SwiftShader) | Edge | `64.9 ms / 83.4 ms` | `48.3 ms / 66.8 ms` | `53.5 ms / 66.7 ms` | No (WebGL2 fallback) | Initial automated baseline |
+| 2027 Q2 | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Compare GPU vs software |
