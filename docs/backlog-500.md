@@ -19,9 +19,9 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-009` Add procedural leatherette cabinet-wrap texture for tabletop & Vectrex housings.
 - [ ] `B-010` Add procedural marble vein normal map for Classics & Craft tabletops.
 - [x] `B-011` Add reusable `addStudioTable()` mahogany/oak base pedestal helper to `em3d-utils.js`.
-- [ ] `B-012` Add reusable `addGlassCover()` refractive acrylic dome/pane helper to `em3d-utils.js`.
+- [x] `B-012` Add reusable `addGlassCover()` refractive acrylic dome/pane helper to `em3d-utils.js`.
 - [x] `B-013` Add reusable `addBrassPlaque(text)` engraved DynamicTexture nameplate helper.
-- [ ] `B-014` Add reusable `addLedBeacon(color)` glowing jewel indicator light helper.
+- [x] `B-014` Add reusable `addLedBeacon(color)` glowing jewel indicator light helper.
 - [ ] `B-015` Add reusable `addScrewCorners()` brass corner fastener instancing helper.
 - [ ] `B-016` Add camera preset transition easing (smooth lerp) when pressing `V` or `R`.
 - [ ] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
@@ -30,7 +30,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
 - [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
 - [ ] `B-022` Add snapshot-rendering mode option for static/idle frames in `em3d-utils.js`.
-- [ ] `B-023` Pause `requestAnimationFrame` 3D loops automatically when `document.hidden === true`.
+- [x] `B-023` Pause `requestAnimationFrame` 3D loops automatically when `document.hidden === true`.
 - [ ] `B-024` Add `IntersectionObserver` pause for off-screen 3D cabinets inside scrolled pages.
 - [ ] `B-025` Add automatic `engine.setHardwareScalingLevel` adaptation when sustained FPS drops below 28.
 - [ ] `B-026` Add subtle cabinet idle turntable preview toggle (`Turntable`) in `shell3d.js`.
@@ -43,7 +43,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-033` Add procedural parchment paper normal map for `/paper/`, `/atlas/`, and `/craft/` 3D trays.
 - [ ] `B-034` Add procedural rubber matte grip material for handheld buttons & pinball flippers.
 - [ ] `B-035` Add procedural Bakelite gloss material for 1930s–1950s radios, clocks, and dials.
-- [ ] `B-036` Add reusable 3D coin geometry (`createCoinMesh`) with milled reeded edge detail.
+- [x] `B-036` Add reusable 3D coin geometry (`createCoinMesh`) with milled reeded edge detail.
 - [ ] `B-037` Add reusable 3D carved wooden pawn/piece lathe profile helper.
 - [ ] `B-038` Add reusable 3D brass gear generator (`createSpurGear`) with parameterized teeth count.
 - [ ] `B-039` Add reusable 3D engraved dial ring (`createDialRing`) with crisp tick/numeral DynamicTexture.
@@ -110,7 +110,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-090` Add `tests/handhelds/sky.test.mjs` and register in `contracts.test.mjs` & `HandheldCatalogTests.cs`.
 - [x] `B-091` Capture 5 distinct `.webp` previews for `/sky/` and verify SHA-256 uniqueness.
 - [x] `B-092` Add Saturn ring mesh & Galilean moons orbiting Jupiter inside `orrery3d.js`.
-- [ ] `B-093` Add brass hand-crank animation driving gear ratios proportionally in `orrery3d.js`.
+- [x] `B-093` Add brass hand-crank animation driving gear ratios proportionally in `orrery3d.js`.
 - [ ] `B-094` Add 3D terminator shadow sphere mode for `moon-phase`.
 - [x] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
 - [x] `B-096` Add live animated meteor streak canvas to `meteor-shower`.
@@ -437,7 +437,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-368` Add "Pinned Favorites" compact shelf row at top of lobby when user has starred games.
 - [ ] `B-369` Add "Continue Playing" resume strip showing last 3 played games (board + standalone).
 - [ ] `B-370` Add shelf dropdown quick-jump selector inside `ArcadeCabinet.razor` top bar.
-- [ ] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
+- [x] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
 - [x] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
 - [ ] `B-373` Add "Clear All Filters" button appearing automatically when 2+ lobby filters are active.
 - [ ] `B-374` Add lobby sort selector (`Featured`, `A–Z`, `Newest`, `Oldest`, `Most Played`).
@@ -472,7 +472,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 
 ## 10. Accessibility, Audio, Performance & Mobile Touch (`B-401`–`B-440`)
 
-- [ ] `B-401` Add shared `audioBus.js` master gain node + soft compressor protecting ears across all 25 shelves.
+- [x] `B-401` Add shared `audioBus.js` master gain node + soft compressor protecting ears across all 25 shelves.
 - [ ] `B-402` Add `aria-label` descriptions to every interactive SVG clock, dial, flag, and tile button.
 - [ ] `B-403` Add `role="status"` polite live announcements on score changes in all newer shelves.
 - [ ] `B-404` Add visible 3px `:focus-visible` keyboard rings matching theme contrast across all standalone CSS files.
@@ -489,7 +489,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-415` Add `sw.js` stale-while-revalidate caching for standalone shelf JS/CSS/WebP assets (offline play!).
 - [ ] `B-416` Add offline indicator pill when service worker serves cached standalone game.
 - [ ] `B-417` Add "Install App" prompt card in Settings drawer when `beforeinstallprompt` fires.
-- [ ] `B-418` Add `touch-action: manipulation` on every arcade button eliminating 300ms mobile tap delay.
+- [x] `B-418` Add `touch-action: manipulation` on every arcade button eliminating 300ms mobile tap delay.
 - [ ] `B-419` Add overscroll-behavior containment on modals & drawers preventing accidental pull-to-refresh.
 - [ ] `B-420` Add safe-area inset padding (`env(safe-area-inset-bottom)`) on standalone mobile controls.
 - [ ] `B-421` Add landscape tablet dual-column layout for standalone games with side guide panel.
@@ -498,7 +498,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-424` Add `content-visibility: auto` on off-screen `.lobby-card-wrap` rows for instant lobby scrolling at 383+ cards!
 - [ ] `B-425` Add virtualized/chunked rendering trigger if total catalog crosses 500 cards.
 - [ ] `B-426` Add `requestIdleCallback` prefetch of `ArcadeGuideCatalog` JSON when hovering a lobby card.
-- [ ] `B-427` Add audio unlock helper on first user gesture fixing iOS Safari Web Audio silence.
+- [x] `B-427` Add audio unlock helper on first user gesture fixing iOS Safari Web Audio silence.
 - [ ] `B-428` Add visual sound-level indicator dot next to Sound button during audio playback.
 - [ ] `B-429` Add dyslexic-friendly sans/mono spacing toggle in Settings drawer.
 - [ ] `B-430` Add font-size scale slider (`90%`–`125%`) for cozy tablet/TV reading.

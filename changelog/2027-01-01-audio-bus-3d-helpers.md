@@ -1,0 +1,3 @@
+- New: Added shared `wwwroot/handhelds/audioBus.js` Web Audio master gain + soft dynamics compressor with safe mobile unlock (`B-401`, `B-427`).
+- New: Added `addGlassCover()`, `addLedBeacon()`, `createCoinMesh()`, and `isTabVisible()` helpers to `em3d-utils.js` (`B-012`, `B-014`, `B-023`, `B-036`) plus an animated brass hand-crank inside `orrery3d.js` (`B-093`).
+- Better: Added `Alt+←` / `Alt+→` shelf navigation shortcuts (`B-371`) and `touch-action: manipulation` on `ArcadeCabinet` buttons (`B-418`).

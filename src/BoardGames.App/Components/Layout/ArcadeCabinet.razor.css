@@ -91,6 +91,7 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    touch-action: manipulation;
     transition: border-color var(--transition), transform var(--transition);
 }
 .cab-btn:hover,

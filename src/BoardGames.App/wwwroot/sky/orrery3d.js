@@ -57,12 +57,24 @@ export async function mountOrrery3D(container) {
     const ring = B.MeshBuilder.CreateTorus('highlight-ring', { diameter: 0.72, thickness: 0.055, tessellation: 32 }, scene);
     ring.material = mat('gold-ring', '#fef08a', { emissive: '#fbbf24' });
 
+    // Side brass hand-crank driving the planetary gear train (B-093).
+    const crankPivot = new B.TransformNode('orrery-crank', scene);
+    crankPivot.position.set(3.55, -1.15, 0);
+    const shaft = cyl('crank-shaft', 0.14, 0.75, 0.35, 0, 0, mat('brass-shaft', '#b08434'), crankPivot, 14);
+    shaft.rotation.z = Math.PI / 2;
+    const arm = ctx.box('crank-arm', 0.08, 0.72, 0.12, 0.74, 0.32, 0, mat('brass-arm', '#c89b3c'), crankPivot);
+    arm.position.y = 0.32;
+    const knob = cyl('crank-knob', 0.14, 0.42, 0.96, 0.64, 0, mat('wood-knob', '#2e180c'), crankPivot, 14);
+    knob.rotation.z = Math.PI / 2;
+
     let t = 0;
     return {
         get cameraName() { return ctx.cameraName; },
         cycleCamera() { return ctx.cycleCamera(); },
         render(game) {
+            if (!ctx.isTabVisible?.()) return;
             t += 0.016;
+            crankPivot.rotation.x = t * 1.4;
             const targetName = game?.current?.name;
             for (const p of planets) {
                 const a = p.phase + t * p.spd;

@@ -274,8 +274,30 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         return p;
     };
 
+    const addGlassCover = (name, w, h, d, x, y, z, alpha = 0.16) => {
+        const gm = mat(`glass-${name}`, '#dbeafe', { metal: 0.08, rough: 0.06, coat: 1.0 });
+        gm.alpha = alpha;
+        const pane = box(name, w, h, d, x, y, z, gm);
+        pane.isPickable = false;
+        return pane;
+    };
+
+    const addLedBeacon = (name, hex, x, y, z, diameter = 0.22) => {
+        const bulb = B.MeshBuilder.CreateSphere(name, { diameter, segments: 12 }, scene);
+        bulb.position.set(x, y, z);
+        bulb.material = mat(`led-${name}`, hex, { emissive: hex });
+        return bulb;
+    };
+
+    const createCoinMesh = (name, diameter = 0.42, height = 0.05, hex = '#d97706') => {
+        const coin = B.MeshBuilder.CreateCylinder(name, { diameter, height, tessellation: 24 }, scene);
+        coin.material = mat(`coin-brass-${name}`, hex);
+        return coin;
+    };
+
     return {
-        B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque,
+        B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque, addGlassCover, addLedBeacon, createCoinMesh,
+        isTabVisible() { return typeof document === 'undefined' || !document.hidden; },
         castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
         get cameraName() { return views[viewIdx].name; },
         cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(); return views[viewIdx].name; },
