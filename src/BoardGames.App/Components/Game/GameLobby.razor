@@ -165,7 +165,7 @@
 
         @if (Local is not null) { <TableShelf Vm="Local" /> }
 
-        @* Your own games first: starred and recently played. *@
+        @* Your own games first: starred and recently played (board + standalone arcade). *@
         @if (Favourites.Count > 0)
         {
             @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
@@ -173,6 +173,14 @@
         @if (Recent.Count > 0)
         {
             @RenderShelf("lobby-recent", "Recently played", Recent)
+        }
+        @if (_arcadeFavs.Count > 0)
+        {
+            @RenderArcadeShelf("lobby-arcade-favourites", "★ Saved arcade & museum", _arcadeFavs)
+        }
+        @if (_arcadeRecent.Count > 0)
+        {
+            @RenderArcadeShelf("lobby-arcade-recent", "Recently played arcade", _arcadeRecent)
         }
 
         @if (TourProgress is not null)
@@ -413,6 +421,11 @@
                             <small class="estimate">@(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo") · ~5 min · @arcade.KindLabel</small>
                         </span>
                     </a>
+                    @{ bool arcadeStarred = _arcadeFavIds.Contains(arcade.Id); }
+                    <button type="button" class="lobby-card-star @(arcadeStarred ? "is-starred" : null)" style="left:0.45rem;"
+                            @onclick="() => ToggleArcadeFavAsync(arcade.Id)"
+                            aria-pressed="@(arcadeStarred ? "true" : "false")"
+                            aria-label="@($"Favourite {arcade.Name}")">@(arcadeStarred ? "★" : "☆")</button>
                 </div>
             }
         </div>
@@ -545,6 +558,10 @@
     private GameDescriptor? _pick;
     private Handheld? _arcadePick;
     private bool _showMap, _showTimeline, _showHandhelds;
+    private List<Handheld> _arcadeFavs = [];
+    private List<Handheld> _arcadeRecent = [];
+    private HashSet<string> _arcadeFavIds = new(StringComparer.Ordinal);
+    private sealed record ArcadeListsDto(string[]? Favs, string[]? Recent);
 
     private int TotalCount => GameCatalog.All.Count + HandheldCatalog.Every.Count;
     private int TotalMatchingCount => GameCatalog.All.Count(Fits) + HandheldCatalog.Every.Count(FitsArcade);
@@ -638,8 +655,34 @@
         catch (Exception) { }
     }
 
-    private Task OpenArcadeAsync(Handheld h) =>
-        OnPickArcade.HasDelegate ? OnPickArcade.InvokeAsync(h) : Task.CompletedTask;
+    private async Task OpenArcadeAsync(Handheld h)
+    {
+        try
+        {
+            var res = await JS.TryInvokeAsync<string[]>("bgPalette.recordArcadeRecent", h.Id);
+            if (res.Available && res.Value is { } list) _arcadeRecent = ResolveArcades(list);
+        }
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex)) { }
+        if (OnPickArcade.HasDelegate) await OnPickArcade.InvokeAsync(h);
+    }
+
+    private async Task ToggleArcadeFavAsync(string id)
+    {
+        var res = await JS.TryInvokeAsync<string[]>("bgPalette.toggleArcadeFav", id);
+        if (res.Available && res.Value is { } list)
+        {
+            _arcadeFavs = ResolveArcades(list);
+            _arcadeFavIds = new HashSet<string>(list, StringComparer.Ordinal);
+        }
+    }
+
+    private static List<Handheld> ResolveArcades(IEnumerable<string> ids)
+    {
+        var map = HandheldCatalog.Every.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var result = new List<Handheld>();
+        foreach (var id in ids) if (map.TryGetValue(id, out var h)) result.Add(h);
+        return result;
+    }
 
     private Task SurpriseAsync()
     {
@@ -725,11 +768,44 @@
         if (!firstRender) return;
         try
         {
+            var lists = await JS.TryInvokeAsync<ArcadeListsDto>("bgPalette.getArcadeLists");
+            if (lists.Available && lists.Value is { } dto)
+            {
+                if (dto.Favs is { Length: > 0 })
+                {
+                    _arcadeFavs = ResolveArcades(dto.Favs);
+                    _arcadeFavIds = new HashSet<string>(dto.Favs, StringComparer.Ordinal);
+                }
+                if (dto.Recent is { Length: > 0 }) _arcadeRecent = ResolveArcades(dto.Recent);
+                if (_arcadeFavs.Count > 0 || _arcadeRecent.Count > 0) StateHasChanged();
+            }
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/lobbyPreviews.js");
             await module.InvokeVoidAsync("fill", (object)PreviewStates);
         }
         catch (Exception ex) when (SafeJs.IsUnavailable(ex)) { }
     }
+
+    private RenderFragment RenderArcadeShelf(string id, string title, IReadOnlyList<Handheld> games) => __builder =>
+    {
+        <section class="lobby-shelf" aria-labelledby="@id">
+            <h2 class="lobby-shelf-title" id="@id">@title</h2>
+            <div class="lobby-shelf-row">
+                @foreach (var h in games)
+                {
+                    <a class="lobby-mini" href="@h.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
+                       @onclick="() => OpenArcadeAsync(h)"
+                       @onclick:preventDefault="OnPickArcade.HasDelegate"
+                       style="text-decoration:none;color:inherit;"
+                       aria-label="@($"Play {h.Name} ({h.KindLabel})")">
+                        <span class="lobby-mini-art" aria-hidden="true">
+                            <img src="@h.Picture" loading="lazy" decoding="async" alt="" />
+                        </span>
+                        <span class="lobby-mini-name">@h.Name</span>
+                    </a>
+                }
+            </div>
+        </section>
+    };
 
     private RenderFragment RenderShelf(string id, string title, IReadOnlyList<GameType> games) => __builder =>
     {

@@ -122,5 +122,33 @@ window.bgPalette = (() => {
                 }
             } catch { /* ignore */ }
         },
+        /** Standalone arcade favourites & recently played persistence (B-532). */
+        getArcadeLists() {
+            const read = (k) => {
+                try {
+                    const v = JSON.parse(localStorage.getItem(k) || '[]');
+                    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+                } catch { return []; }
+            };
+            return { favs: read('bg_arcade_favs'), recent: read('bg_arcade_recent') };
+        },
+        toggleArcadeFav(id) {
+            try {
+                const { favs } = this.getArcadeLists();
+                const idx = favs.indexOf(id);
+                if (idx >= 0) favs.splice(idx, 1);
+                else favs.unshift(id);
+                localStorage.setItem('bg_arcade_favs', JSON.stringify(favs.slice(0, 24)));
+                return favs;
+            } catch { return []; }
+        },
+        recordArcadeRecent(id) {
+            try {
+                const { recent } = this.getArcadeLists();
+                const next = [id, ...recent.filter((x) => x !== id)].slice(0, 10);
+                localStorage.setItem('bg_arcade_recent', JSON.stringify(next));
+                return next;
+            } catch { return []; }
+        },
     };
 })();

@@ -1,0 +1,1 @@
+- New: Extended Lobby Favourites and Recently Played shelves to support all 243 standalone arcade, tabletop, Vectrex, 8-bit museum, and text adventure titles via client-side `localStorage` persistence (`B-532`).

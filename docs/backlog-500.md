@@ -618,7 +618,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-529` Refresh Spotlight rotation in `GameLobby.razor` to showcase 3D Orrery, Cuneiform Tablet, Claw Crane, Vectrex, and Chess.
 - [x] `B-530` Consolidate duplicated shelf metadata switches across `HandheldCatalog.cs`, `ArcadeCabinet.razor`, and `GameLobby.razor` into one `ShelfCatalog` registry.
 - [x] `B-531` Add bookmarkable URL query sync (`?wing=labs&q=sun`) for lobby filters.
-- [ ] `B-532` Extend `Favourites` and `Recent` rows in `GameLobby.razor` to support standalone games alongside board games.
+- [x] `B-532` Extend `Favourites` and `Recent` rows in `GameLobby.razor` to support standalone games alongside board games.
 - [x] `B-533` Add "On This Day in Game History" dynamic card pulling from verified `ArcadeGuideCatalog` & `GameOrigins` years.
 - [x] `B-534` Add desktop hover preview popover summarizing year, maker, 3D status, and player count.
 - [x] `B-535` Add `docs/platform-redesign-proposal.md` user playtest checklist items comparing discovery time before vs after Wings.
