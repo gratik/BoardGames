@@ -602,3 +602,23 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-518` Add automated check ensuring `docs/backlog-500.md` keeps unique sequential `B-001`..`B-520` IDs.
 - [ ] `B-519` Add end-to-end verification that every shelf listed in `HandheldCatalog.Every` has a valid `/<folder>/index.html` HTTP 200 response.
 - [ ] `B-520` Add release tag automation note & Azure rollback runbook section to `docs/hosting.md`.
+
+---
+
+## 13. Platform Identity & Wing-First Homepage Redesign (`B-521`–`B-535`)
+
+- [x] `B-521` Author platform redesign architecture proposal in `docs/platform-redesign-proposal.md` with Mermaid wireframe.
+- [x] `B-522` Add `PlatformWings` grouping model & `IsFull3D` / `HasShell3D` / `Wing` properties to `HandheldCatalog.cs`.
+- [x] `B-523` Replace cramped 26-code `SYSTEM DECK` counter grid in `GameLobby.razor` with 6 tactile Curated Wing Showcase Tiles.
+- [x] `B-524` Add Quick Lens filter pills (`All`, `Full 3D`, `2-Player`, `Discovery Labs`) above the unified lobby card grid.
+- [x] `B-525` Collapse the 25 individual shelf chips into a tidy `<details>` drawer so first game cards appear right above the fold.
+- [x] `B-526` Add `@3d`, `@duel`, and `@labs` magic prefix filters to `CommandPalette.razor`.
+- [x] `B-527` Unify `HelpDialog.razor` sidebar search to include all 207 standalone games with Rules, History, Tutorial, and `▶ Play` action.
+- [x] `B-528` Add `width="640" height="400"` on `.lobby-card-preview` (`B-413`) and `content-visibility: auto` on `.lobby-card-wrap` (`B-424`).
+- [x] `B-529` Refresh Spotlight rotation in `GameLobby.razor` to showcase 3D Orrery, Cuneiform Tablet, Claw Crane, Vectrex, and Chess.
+- [ ] `B-530` Consolidate duplicated shelf metadata switches across `HandheldCatalog.cs`, `ArcadeCabinet.razor`, and `GameLobby.razor` into one `ShelfCatalog` registry.
+- [ ] `B-531` Add bookmarkable URL query sync (`?wing=labs&q=sun`) for lobby filters.
+- [ ] `B-532` Extend `Favourites` and `Recent` rows in `GameLobby.razor` to support standalone games alongside board games.
+- [ ] `B-533` Add "On This Day in Game History" dynamic card pulling from verified `ArcadeGuideCatalog` & `GameOrigins` years.
+- [ ] `B-534` Add desktop hover preview popover summarizing year, maker, 3D status, and player count.
+- [ ] `B-535` Add `docs/platform-redesign-proposal.md` user playtest checklist items comparing discovery time before vs after Wings.

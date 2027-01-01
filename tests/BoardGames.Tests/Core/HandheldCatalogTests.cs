@@ -155,6 +155,24 @@ public class HandheldCatalogTests
     }
 
     [Fact]
+    public void PlatformWings_AndFull3DSet_AreValidAndComplete()
+    {
+        string[] validWings = ["hardware", "cabinets", "puzzles", "arcade", "labs"];
+        foreach (var h in HandheldCatalog.Every)
+        {
+            Assert.Contains(h.Wing, validWings);
+        }
+        var allIds = HandheldCatalog.Every.Select(h => h.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in HandheldCatalog.Full3DIds)
+        {
+            Assert.Contains(id, allIds);
+        }
+        Assert.Equal(40, HandheldCatalog.Full3DIds.Count);
+        Assert.Equal(92, HandheldCatalog.Every.Count(h => h.HasShell3D));
+        Assert.Equal(55, HandheldCatalog.Every.Count(h => h.Wing == "labs"));
+    }
+
+    [Fact]
     public void EveryElectronicGame_HasUniqueId_SearchableByNameAndFamily_AndValidYear()
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

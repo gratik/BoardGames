@@ -13,6 +13,22 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     /// <summary>Whether two people can play locally in Duel mode.</summary>
     public bool SupportsTwoPlayers => HandheldCatalog.DuelIds.Contains(Id);
 
+    /// <summary>Whether this standalone title renders a full-3D Babylon.js WebGL scene.</summary>
+    public bool IsFull3D => HandheldCatalog.Full3DIds.Contains(Id);
+
+    /// <summary>Whether this console title includes the rotatable 3D shell showcase viewer.</summary>
+    public bool HasShell3D => Folder is "handhelds" or "tabletops" or "vectrex";
+
+    /// <summary>Curated museum wing key used on the Wing-First homepage.</summary>
+    public string Wing => Folder switch
+    {
+        "handhelds" or "tabletops" or "vectrex" => "hardware",
+        "electromech" or "parlour" or "sports" => "cabinets",
+        "logic" or "paper" or "puzzles" or "micro" or "craft" => "puzzles",
+        "carnival" or "reflex" or "synth" => "arcade",
+        _ => "labs",
+    };
+
     /// <summary>Short badge shown on cards in the unified lobby.</summary>
     public string BadgeLabel => Folder switch
     {
@@ -475,6 +491,28 @@ public static class HandheldCatalog
         new("meteor-shower", "Meteor Calendar", "Match iconic annual meteor showers and parent comets to their peak month.", "sky"),
         new("planet-weight", "Gravity Scale", "Slide the brass balance pointer to weigh Earth samples under alien surface gravity.", "sky"),
     ];
+
+    /// <summary>All 40 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
+    public static IReadOnlySet<string> Full3DIds { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        // Electromech (10)
+        "skee-roll", "pachinko", "bumper-table", "claw-crane", "mole-patrol",
+        "penny-pusher", "bagatelle-brass", "fortune-wheel", "gallery-shot", "air-track",
+        // Parlour (5)
+        "crokinole", "shove-hapenny", "table-shuffleboard", "kubb-table", "tiddlywinks",
+        // Sports (5)
+        "table-golf", "pub-darts", "diner-skittles", "ring-toss", "derby-hooves",
+        // Carnival (5)
+        "duck-pond", "balloon-dart", "high-striker", "shell-shuffle", "coin-toss",
+        // Science (4)
+        "orbit-sling", "prism-ray", "wave-tune", "star-finder",
+        // Nav (4)
+        "compass-rose", "sonar-ping", "tide-clock", "horizon-gauge",
+        // Reflex (2)
+        "whirl-stop", "stack-tower",
+        // Featured 3D labs (5)
+        "latitude-dial", "scale-builder", "sundial-arc", "cuneiform-clay", "orrery-planets",
+    };
 
     /// <summary>All electronic games across all 25 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =

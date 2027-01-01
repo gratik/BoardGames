@@ -476,6 +476,61 @@
 .lobby-format-craft { background: rgba(15, 48, 44, 0.94); border-color: rgba(94, 234, 212, 0.75); color: #99f6e4; }
 .lobby-format-scripts { background: rgba(54, 28, 18, 0.94); border-color: rgba(217, 119, 87, 0.78); color: #fed7aa; }
 .lobby-format-sky { background: rgba(19, 27, 62, 0.94); border-color: rgba(129, 140, 248, 0.78); color: #c7d2fe; }
+
+/* ─── Wing-First Curated Homepage (B-523..B-528) ────────────────────────── */
+.wing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.42rem;
+    margin-top: 0.2rem;
+}
+.wing-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.46rem 0.58rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+.wing-tile:hover, .wing-tile:focus-visible { transform: translateY(-1px); border-color: var(--accent); }
+.wing-tile.is-active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.wing-tile.is-active small { color: inherit; opacity: 0.88; }
+.wing-icon { font-size: 1.2rem; line-height: 1; flex: none; }
+.wing-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.wing-info strong { font-size: 0.74rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wing-info small { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.lens-bar { display: flex; flex-wrap: wrap; gap: 0.42rem; align-items: center; }
+.shelf-drawer {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0.35rem 0.65rem;
+}
+.shelf-drawer-summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    list-style: none;
+    user-select: none;
+}
+.shelf-drawer-summary::-webkit-details-marker { display: none; }
+.shelf-drawer-summary::before { content: "▸ "; }
+.shelf-drawer[open] .shelf-drawer-summary::before { content: "▾ "; }
+.shelf-drawer[open] .lobby-chips { margin-top: 0.5rem; padding-bottom: 0.25rem; }
+
+/* Smooth scrolling across 383+ cards with zero layout shift (B-424) */
+.lobby-card-wrap { content-visibility: auto; contain-intrinsic-size: 240px 256px; }
+@media (max-width: 480px) {
+    .wing-grid { grid-template-columns: 1fr; }
+}
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

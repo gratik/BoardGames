@@ -1,0 +1,5 @@
+- Better: Redesigned the homepage (`GameLobby.razor`) around 6 human-readable Curated Museum Wings (`Tables & Cards`, `Retro Hardware`, `3D Cabinets & Pub`, `Puzzles & Micro`, `Midway & Rhythm`, `Discovery Labs`) replacing the cramped 26-code counter grid.
+- Better: Added Quick Lens filter pills (`All`, `🧊 Full 3D`, `Tables`, `Retro`, `3D Cabinets`, `Labs`) and tucked the 25 individual shelf chips inside a collapsible drawer so playable cards appear right above the fold.
+- Better: Unified `HelpDialog.razor` to search and display Rules, History dates, Tutorials, and a `▶ Play now` button for all 207 standalone games alongside the 176 board, card, and dice games (383 total).
+- Better: Added `@3d`, `@duel`, and `@labs` magic filter prefixes to `CommandPalette.razor`, plus refreshed Spotlight picks highlighting the 3D Orrery, Cuneiform Tablet, Claw Crane, Vectrex CRT, Sundial, and Chess.
+- Better: Added explicit `width="640" height="400"` image dimensions and `content-visibility: auto` on lobby cards for zero layout shift and smooth scrolling across all 383 titles.

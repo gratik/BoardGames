@@ -91,112 +91,32 @@
                     </button>
                 }
 
-                <div class="bento-tile bento-counters" role="group" aria-label="Hardware library counts">
-                    <span class="bento-kicker">SYSTEM DECK · @TotalCount TITLES</span>
-                    <div class="counter-grid">
-                        <button type="button" class="counter-btn @(_category is null && _arcadeFilter is null && _era is null ? "is-active" : null)"
-                                @onclick="ResetToAll">
-                            <b>BRD</b><span>@GameCatalog.All.Count</span>
+                <div class="bento-tile bento-counters" role="group" aria-label="Explore museum wings">
+                    <span class="bento-kicker">EXPLORE · @TotalCount TITLES · 6 WINGS</span>
+                    <div class="wing-grid">
+                        <button type="button" class="wing-tile wing-tables @(_wing == "tables" ? "is-active" : null)" @onclick='() => JumpWing("tables")'>
+                            <span class="wing-icon" aria-hidden="true">🎲</span>
+                            <span class="wing-info"><strong>Tables &amp; Cards</strong><small>@GameCatalog.All.Count · Full 3D PBR</small></span>
                         </button>
-                        <button type="button" class="counter-btn counter-lcd @(_arcadeFilter == "handhelds" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("handhelds")'>
-                            <b>LCD</b><span>@HandheldCatalog.All.Count</span>
+                        <button type="button" class="wing-tile wing-hardware @(_wing == "hardware" ? "is-active" : null)" @onclick='() => JumpWing("hardware")'>
+                            <span class="wing-icon" aria-hidden="true">🕹️</span>
+                            <span class="wing-info"><strong>Retro Hardware</strong><small>@(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count) · 3D Shells</small></span>
                         </button>
-                        <button type="button" class="counter-btn counter-vfd @(_arcadeFilter == "tabletops" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("tabletops")'>
-                            <b>VFD</b><span>@HandheldCatalog.Tabletops.Count</span>
+                        <button type="button" class="wing-tile wing-cabinets @(_wing == "cabinets" ? "is-active" : null)" @onclick='() => JumpWing("cabinets")'>
+                            <span class="wing-icon" aria-hidden="true">⚙️</span>
+                            <span class="wing-info"><strong>3D Cabinets &amp; Pub</strong><small>@(HandheldCatalog.Electromech.Count + HandheldCatalog.Parlour.Count + HandheldCatalog.Sports.Count) · 100% 3D</small></span>
                         </button>
-                        <button type="button" class="counter-btn counter-crt @(_arcadeFilter == "vectrex" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("vectrex")'>
-                            <b>CRT</b><span>@HandheldCatalog.Vectrex.Count</span>
+                        <button type="button" class="wing-tile wing-puzzles @(_wing == "puzzles" ? "is-active" : null)" @onclick='() => JumpWing("puzzles")'>
+                            <span class="wing-icon" aria-hidden="true">🧠</span>
+                            <span class="wing-info"><strong>Puzzles &amp; Micro</strong><small>@(HandheldCatalog.Logic.Count + HandheldCatalog.Paper.Count + HandheldCatalog.Puzzles.Count + HandheldCatalog.Micro.Count + HandheldCatalog.Craft.Count) · Brain &amp; Craft</small></span>
                         </button>
-                        <button type="button" class="counter-btn counter-em @(_arcadeFilter == "electromech" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("electromech")'>
-                            <b>EM</b><span>@HandheldCatalog.Electromech.Count</span>
+                        <button type="button" class="wing-tile wing-arcade @(_wing == "arcade" ? "is-active" : null)" @onclick='() => JumpWing("arcade")'>
+                            <span class="wing-icon" aria-hidden="true">⚡</span>
+                            <span class="wing-info"><strong>Midway &amp; Rhythm</strong><small>@(HandheldCatalog.Carnival.Count + HandheldCatalog.Reflex.Count + HandheldCatalog.Synth.Count) · Fair &amp; Sound</small></span>
                         </button>
-                        <button type="button" class="counter-btn counter-logic @(_arcadeFilter == "logic" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("logic")'>
-                            <b>LOG</b><span>@HandheldCatalog.Logic.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-parlour @(_arcadeFilter == "parlour" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("parlour")'>
-                            <b>PUB</b><span>@HandheldCatalog.Parlour.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-paper @(_arcadeFilter == "paper" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("paper")'>
-                            <b>PEN</b><span>@HandheldCatalog.Paper.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-synth @(_arcadeFilter == "synth" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("synth")'>
-                            <b>SYN</b><span>@HandheldCatalog.Synth.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-classics @(_arcadeFilter == "classics" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("classics")'>
-                            <b>WLD</b><span>@HandheldCatalog.Classics.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-sports @(_arcadeFilter == "sports" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("sports")'>
-                            <b>SPT</b><span>@HandheldCatalog.Sports.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-puzzles @(_arcadeFilter == "puzzles" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("puzzles")'>
-                            <b>BRN</b><span>@HandheldCatalog.Puzzles.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-micro @(_arcadeFilter == "micro" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("micro")'>
-                            <b>8BT</b><span>@HandheldCatalog.Micro.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-reflex @(_arcadeFilter == "reflex" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("reflex")'>
-                            <b>RFX</b><span>@HandheldCatalog.Reflex.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-cipher @(_arcadeFilter == "cipher" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("cipher")'>
-                            <b>LAB</b><span>@HandheldCatalog.Cipher.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-science @(_arcadeFilter == "science" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("science")'>
-                            <b>SCI</b><span>@HandheldCatalog.Science.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-carnival @(_arcadeFilter == "carnival" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("carnival")'>
-                            <b>FAIR</b><span>@HandheldCatalog.Carnival.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-nav @(_arcadeFilter == "nav" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("nav")'>
-                            <b>NAV</b><span>@HandheldCatalog.Nav.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-terminal @(_arcadeFilter == "terminal" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("terminal")'>
-                            <b>TERM</b><span>@HandheldCatalog.Terminal.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-studio @(_arcadeFilter == "studio" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("studio")'>
-                            <b>ART</b><span>@HandheldCatalog.Studio.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-atlas @(_arcadeFilter == "atlas" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("atlas")'>
-                            <b>MAP</b><span>@HandheldCatalog.Atlas.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-theory @(_arcadeFilter == "theory" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("theory")'>
-                            <b>EAR</b><span>@HandheldCatalog.Theory.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-clocks @(_arcadeFilter == "clocks" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("clocks")'>
-                            <b>CLK</b><span>@HandheldCatalog.Clocks.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-craft @(_arcadeFilter == "craft" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("craft")'>
-                            <b>GEO</b><span>@HandheldCatalog.Craft.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-scripts @(_arcadeFilter == "scripts" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("scripts")'>
-                            <b>INK</b><span>@HandheldCatalog.Scripts.Count</span>
-                        </button>
-                        <button type="button" class="counter-btn counter-sky @(_arcadeFilter == "sky" ? "is-active" : null)"
-                                @onclick='() => JumpArcade("sky")'>
-                            <b>SKY</b><span>@HandheldCatalog.Sky.Count</span>
+                        <button type="button" class="wing-tile wing-labs @(_wing == "labs" ? "is-active" : null)" @onclick='() => JumpWing("labs")'>
+                            <span class="wing-icon" aria-hidden="true">🏛️</span>
+                            <span class="wing-info"><strong>Discovery Labs</strong><small>@HandheldCatalog.Every.Count(h => h.Wing == "labs") · 11 Museums</small></span>
                         </button>
                     </div>
                 </div>
@@ -343,9 +263,20 @@
                     }
                 </div>
 
-                <div class="lobby-chips" role="group" aria-label="Kinds of game">
-                    <button class="lobby-chip @(_category is null && _arcadeFilter is null ? "is-active" : null)" aria-pressed="@(_category is null && _arcadeFilter is null ? "true" : "false")"
-                            @onclick="() => { _category = null; _arcadeFilter = null; _arcadePick = null; }">All <span class="lobby-chip-count">@TotalMatchingCount</span></button>
+                <div class="lens-bar" role="group" aria-label="Quick filters">
+                    <button type="button" class="lobby-chip @(_wing is null && _category is null && _arcadeFilter is null && !_only3D ? "is-active" : null)"
+                            @onclick="ResetToAll">All <span class="lobby-chip-count">@TotalMatchingCount</span></button>
+                    <button type="button" class="lobby-chip @(_only3D ? "is-active" : null)" aria-pressed="@(_only3D ? "true" : "false")"
+                            @onclick="() => { _only3D = !_only3D; }">🧊 Full 3D <span class="lobby-chip-count">@(GameCatalog.All.Count(Fits) + HandheldCatalog.Every.Count(h => h.IsFull3D && FitsArcade(h)))</span></button>
+                    <button type="button" class="lobby-chip @(_wing == "tables" ? "is-active" : null)" @onclick='() => JumpWing("tables")'>🎲 Tables <span class="lobby-chip-count">@GameCatalog.All.Count(Fits)</span></button>
+                    <button type="button" class="lobby-chip @(_wing == "hardware" ? "is-active" : null)" @onclick='() => JumpWing("hardware")'>🕹️ Retro <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "hardware" && FitsArcade(h))</span></button>
+                    <button type="button" class="lobby-chip @(_wing == "cabinets" ? "is-active" : null)" @onclick='() => JumpWing("cabinets")'>⚙️ 3D Cabinets <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "cabinets" && FitsArcade(h))</span></button>
+                    <button type="button" class="lobby-chip @(_wing == "labs" ? "is-active" : null)" @onclick='() => JumpWing("labs")'>🏛️ Labs <span class="lobby-chip-count">@HandheldCatalog.Every.Count(h => h.Wing == "labs" && FitsArcade(h))</span></button>
+                </div>
+
+                <details class="shelf-drawer" open="@(_category is not null || _arcadeFilter is not null)">
+                    <summary class="shelf-drawer-summary">Browse all categories &amp; 25 shelves @(_arcadeFilter is not null ? $"· {_arcadeFilter}" : _category is not null ? $"· {GameCategories.Name(_category.Value)}" : "")</summary>
+                    <div class="lobby-chips" role="group" aria-label="Kinds of game">
                     @foreach (var category in GameCategories.All)
                     {
                         var kind = category;
@@ -454,7 +385,8 @@
                             @onclick='() => ToggleArcadeFilter("sky")'>
                         Sky <span class="lobby-chip-count">@HandheldCatalog.Sky.Count(FitsArcade)</span>
                     </button>
-                </div>
+                    </div>
+                </details>
             </div>
 
             @if (_arcadePick is { } arcadePick && ShownArcade(arcadePick))
@@ -497,11 +429,11 @@
                         <span class="lobby-card-art" aria-hidden="true">
                             @if (Shipped.Contains(game.Type))
                             {
-                                <img class="lobby-card-preview" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
+                                <img class="lobby-card-preview" width="640" height="400" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
                             }
                             else
                             {
-                                <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
+                                <img class="lobby-card-preview" width="640" height="400" data-preview="@game.Type" alt="" />
                             }
                             <span class="lobby-card-icon">@game.Icon</span>
                             <span class="lobby-format-badge lobby-format-@spine.ToLowerInvariant()">@spine</span>
@@ -547,7 +479,7 @@
                        style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : arcade.Folder == "nav" ? 196 : arcade.Folder == "terminal" ? 34 : arcade.Folder == "studio" ? 280 : arcade.Folder == "atlas" ? 194 : arcade.Folder == "theory" ? 36 : arcade.Folder == "clocks" ? 40 : arcade.Folder == "craft" ? 168 : arcade.Folder == "scripts" ? 16 : arcade.Folder == "sky" ? 236 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
-                            <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
+                            <img class="lobby-card-preview" width="640" height="400" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
                             <span class="lobby-format-badge lobby-format-@arcade.Folder">@arcade.BadgeLabel</span>
                         </span>
                         <span class="lobby-card-body">
@@ -641,10 +573,12 @@
         {
             var items = new List<SpotlightItem>();
             if (InProgress) items.Add(new(Board: GameCatalog.Get(Current)));
-            if (HandheldCatalog.Vectrex.FirstOrDefault(g => g.Id == "apex-vector") is { } av) items.Add(new(Arcade: av));
+            if (HandheldCatalog.Sky.FirstOrDefault(g => g.Id == "orrery-planets") is { } orr) items.Add(new(Arcade: orr));
             items.Add(new(Board: GameCatalog.Get(GameType.Chess)));
-            if (HandheldCatalog.Tabletops.FirstOrDefault(g => g.Id == "high-noon-lane") is { } hn) items.Add(new(Arcade: hn));
-            if (HandheldCatalog.All.FirstOrDefault(g => g.Id == "pie-noon") is { } pn) items.Add(new(Arcade: pn));
+            if (HandheldCatalog.Electromech.FirstOrDefault(g => g.Id == "claw-crane") is { } cc) items.Add(new(Arcade: cc));
+            if (HandheldCatalog.Scripts.FirstOrDefault(g => g.Id == "cuneiform-clay") is { } ct) items.Add(new(Arcade: ct));
+            if (HandheldCatalog.Vectrex.FirstOrDefault(g => g.Id == "apex-vector") is { } av) items.Add(new(Arcade: av));
+            if (HandheldCatalog.Clocks.FirstOrDefault(g => g.Id == "sundial-arc") is { } sa) items.Add(new(Arcade: sa));
             return items[_spotIndex % items.Count];
         }
     }
@@ -664,6 +598,8 @@
     private string _query = "";
     private GameCategory? _category;
     private string? _arcadeFilter;
+    private string? _wing;
+    private bool _only3D;
     private string? _era;
     private GameEase? _ease;
     private int _seats, _time;
@@ -674,7 +610,7 @@
     private int TotalCount => GameCatalog.All.Count + HandheldCatalog.Every.Count;
     private int TotalMatchingCount => GameCatalog.All.Count(Fits) + HandheldCatalog.Every.Count(FitsArcade);
     private int ShownCount => GameCatalog.All.Count(Shown) + HandheldCatalog.Every.Count(ShownArcade);
-    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _arcadeFilter is not null || _era is not null || _ease is not null;
+    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _arcadeFilter is not null || _wing is not null || _only3D || _era is not null || _ease is not null;
 
     private bool MatchesEra(GameType type)
     {
@@ -693,29 +629,39 @@
 
     private bool Shown(GameDescriptor game) =>
         _arcadeFilter is null
+        && (_wing is null || _wing == "tables")
         && (_category is null || GameCategories.For(game.Type) == _category)
         && Fits(game);
 
     private bool FitsArcade(Handheld h) =>
-        (_era is null || _era == "arcade80s")
+        (!_only3D || h.IsFull3D)
+        && (_era is null || _era == "arcade80s")
         && (_seats == 0 || _seats == 1 || (_seats == 2 && h.SupportsTwoPlayers))
         && (_ease is null || _ease == GameEase.Easy)
         && h.Matches(_query);
 
     private bool ShownArcade(Handheld h) =>
         _category is null
+        && (_wing is null || h.Wing == _wing)
         && (_arcadeFilter is null || h.Folder == _arcadeFilter)
         && FitsArcade(h);
 
     private void ToggleArcadeFilter(string folder)
     {
-        _category = null; _pick = null; _arcadePick = null;
+        _category = null; _wing = null; _pick = null; _arcadePick = null;
         _arcadeFilter = _arcadeFilter == folder ? null : folder;
+    }
+
+    private async Task JumpWing(string wing)
+    {
+        _category = null; _arcadeFilter = null; _era = null;
+        _wing = _wing == wing ? null : wing;
+        await ShowPanel(tour: false, map: false, timeline: false);
     }
 
     private async Task JumpArcade(string folder)
     {
-        _category = null; _era = null; _arcadeFilter = folder;
+        _category = null; _wing = null; _era = null; _arcadeFilter = folder;
         await ShowPanel(tour: false, map: false, timeline: false);
     }
 
@@ -781,7 +727,7 @@
 
     private void ClearFilters()
     {
-        _query = ""; _category = null; _arcadeFilter = null; _era = null; _ease = null;
+        _query = ""; _category = null; _arcadeFilter = null; _wing = null; _only3D = false; _era = null; _ease = null;
         _seats = _time = 0; _pick = null; _arcadePick = null;
     }
 

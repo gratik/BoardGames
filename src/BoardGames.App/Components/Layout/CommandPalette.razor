@@ -38,7 +38,7 @@
             <div class="cmd-foot">
                 <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
                 <span><kbd>Enter</kbd> Launch</span>
-                <span><kbd>@@shelf</kbd> Filter shelf</span>
+                <span><kbd>@@3d</kbd> <kbd>@@duel</kbd> <kbd>@@labs</kbd> <kbd>@@shelf</kbd> Filter</span>
                 <span><kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> Anytime</span>
             </div>
         </div>
@@ -166,12 +166,12 @@
         AddAction("Graphics: Standard 3D", "Balanced speed & visuals", "graphics quality standard balanced", "quality:standard");
         AddAction("Graphics: Simple 3D (fast)", "Low-power fallback", "graphics quality simple fast fallback", "quality:simple");
 
-        if (shelfFilter is null || "board".StartsWith(shelfFilter, StringComparison.Ordinal) || "brd".StartsWith(shelfFilter, StringComparison.Ordinal) || "crd".StartsWith(shelfFilter, StringComparison.Ordinal))
+        if (shelfFilter is null || shelfFilter == "3d" || "board".StartsWith(shelfFilter, StringComparison.Ordinal) || "brd".StartsWith(shelfFilter, StringComparison.Ordinal) || "crd".StartsWith(shelfFilter, StringComparison.Ordinal))
         {
             foreach (var g in GameCatalog.All)
             {
                 var catName = GameCategories.Name(GameCategories.For(g.Type));
-                int s = MatchScore(q, g.Name, catName, $"{g.Tagline} board");
+                int s = MatchScore(q, g.Name, catName, $"{g.Tagline} board 3d");
                 if (s >= 0)
                 {
                     string badge = GameCategories.For(g.Type) == GameCategory.CardsAndTiles ? "CRD" : "BRD";
@@ -181,9 +181,12 @@
         }
         foreach (var h in HandheldCatalog.Every)
         {
-            if (shelfFilter is not null && !h.Folder.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase) && !h.BadgeLabel.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase)) continue;
+            if (shelfFilter == "3d") { if (!h.IsFull3D) continue; }
+            else if (shelfFilter == "duel") { if (!h.SupportsTwoPlayers) continue; }
+            else if (shelfFilter == "labs") { if (h.Wing != "labs") continue; }
+            else if (shelfFilter is not null && !h.Folder.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase) && !h.BadgeLabel.StartsWith(shelfFilter, StringComparison.OrdinalIgnoreCase)) continue;
             string players = h.SupportsTwoPlayers ? "1–2P" : "Solo";
-            int s = MatchScore(q, h.Name, $"{h.KindLabel} · {players}", $"{h.BadgeLabel} {h.Folder} arcade {h.Tagline}");
+            int s = MatchScore(q, h.Name, $"{h.KindLabel} · {players}", $"{h.BadgeLabel} {h.Folder} {h.Wing} {(h.IsFull3D ? "3d webgl" : "")} arcade {h.Tagline}");
             if (s >= 0)
             {
                 results.Add(new(h.Folder, h.BadgeLabel, h.Name, $"{h.KindLabel} · {players}", s, Arcade: h));

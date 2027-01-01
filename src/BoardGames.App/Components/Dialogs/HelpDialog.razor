@@ -1,3 +1,4 @@
+@using BoardGames.App.Core.Handhelds
 @using BoardGames.App.Core.Models
 @implements IDisposable
 @inject BoardGames.App.ViewModels.HomeViewModel ViewModel
@@ -28,42 +29,87 @@
                                 <li class="game-list-group" aria-hidden="true">@GameCategories.Name(category)</li>
                                 @foreach (var game in games)
                                 {
-                                    <li class="@(SelectedGame == game.Type ? "active" : "")" @onclick="() => SelectGame(game.Type)">
+                                    <li class="@(_selectedArcade is null && SelectedGame == game.Type ? "active" : "")" @onclick="() => SelectGame(game.Type)">
                                         <span class="game-list-icon" aria-hidden="true">@game.Icon</span>
                                         <span class="game-list-name">@game.Name</span>
                                     </li>
                                 }
                             }
-                            @if (!GameCatalog.All.Any(g => GameCategories.Matches(g, _query)))
+                            @{
+                                var arcadeMatches = HandheldCatalog.Every.Where(h => h.Matches(_query)).ToList();
+                            }
+                            @if (arcadeMatches.Count > 0)
+                            {
+                                <li class="game-list-group" aria-hidden="true">Retro &amp; Discovery (@arcadeMatches.Count)</li>
+                                @foreach (var h in arcadeMatches)
+                                {
+                                    <li class="@(_selectedArcade?.Id == h.Id ? "active" : "")" @onclick="() => SelectArcade(h)">
+                                        <span class="game-list-icon" aria-hidden="true">@(h.IsFull3D ? "🧊" : h.HasShell3D ? "🕹️" : "🏛️")</span>
+                                        <span class="game-list-name">@h.Name</span>
+                                    </li>
+                                }
+                            }
+                            @if (!GameCatalog.All.Any(g => GameCategories.Matches(g, _query)) && arcadeMatches.Count == 0)
                             {
                                 <li class="game-list-none">No games match.</li>
                             }
                         </ul>
                     </aside>
                     <main class="help-main">
-                        <div class="help-tabs" role="tablist" aria-label="@GameCatalog.DisplayName(SelectedGame)">
-                            <button role="tab" id="help-tab-rules" class="help-tab @(Tab == HelpTab.Rules ? "active" : null)"
-                                    aria-selected="@(Tab == HelpTab.Rules ? "true" : "false")" aria-controls="help-panel"
-                                    @onclick="() => Tab = HelpTab.Rules">📖 Rules</button>
-                            <button role="tab" id="help-tab-history" class="help-tab @(Tab == HelpTab.History ? "active" : null)"
-                                    aria-selected="@(Tab == HelpTab.History ? "true" : "false")" aria-controls="help-panel"
-                                    @onclick="() => Tab = HelpTab.History">📜 History</button>
-                            @if (Tab == HelpTab.Rules)
-                            {
-                                <a class="btn btn-sm btn-outline help-print" href="@($"/print/{SelectedGame}")" target="_blank" rel="noopener noreferrer"
-                                   title="The board, its pieces and these rules, laid out to print or save as a PDF">🖨️ Print and play</a>
-                            }
-                        </div>
-                        <div id="help-panel" role="tabpanel" aria-labelledby="@(Tab == HelpTab.Rules ? "help-tab-rules" : "help-tab-history")">
-                            @if ((Tab == HelpTab.Rules ? HelpComponent(SelectedGame) : HistoryComponent(SelectedGame)) is { } page)
-                            {
-                                <DynamicComponent Type="page" />
-                            }
-                            else
-                            {
-                                <p>No @(Tab == HelpTab.Rules ? "instructions" : "history") yet for @GameCatalog.DisplayName(SelectedGame).</p>
-                            }
-                        </div>
+                        @if (_selectedArcade is { } selArcade)
+                        {
+                            var guide = BoardGames.App.Core.Handhelds.ArcadeGuideCatalog.Get(selArcade.Id);
+                            <div class="help-tabs" role="tablist" aria-label="@selArcade.Name">
+                                <button role="tab" class="help-tab @(Tab == HelpTab.Rules ? "active" : null)" @onclick="() => Tab = HelpTab.Rules">📖 Rules &amp; Tutorial</button>
+                                <button role="tab" class="help-tab @(Tab == HelpTab.History ? "active" : null)" @onclick="() => Tab = HelpTab.History">📜 History</button>
+                                <button type="button" class="btn btn-sm btn-primary help-print" @onclick="() => PlayArcade(selArcade)">▶ Play now</button>
+                            </div>
+                            <div id="help-panel" role="tabpanel">
+                                <h4>@selArcade.Name <small style="opacity:0.7;">· @selArcade.KindLabel · @guide.YearLabel</small></h4>
+                                @if (Tab == HelpTab.Rules)
+                                {
+                                    <p>@guide.Objective</p>
+                                    <h5>Controls</h5>
+                                    <ul>@foreach (var c in guide.Controls) { <li>@c</li> }</ul>
+                                    <h5>Quick tutorial</h5>
+                                    <ol>@foreach (var s in guide.TutorialSteps) { <li>@s</li> }</ol>
+                                    <h5>Tips</h5>
+                                    <ul>@foreach (var t in guide.Tips) { <li>@t</li> }</ul>
+                                }
+                                else
+                                {
+                                    <p class="history-lead">Inspired by <strong>@guide.OriginalName</strong> (@guide.YearLabel · @guide.Maker).</p>
+                                    <p>@guide.History</p>
+                                    <p><small>Shelf: <strong>@guide.Era</strong> · @(selArcade.IsFull3D ? "Full-3D Babylon.js WebGL" : selArcade.HasShell3D ? "Includes rotatable 3D console shell" : "Interactive standalone canvas/SVG")</small></p>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="help-tabs" role="tablist" aria-label="@GameCatalog.DisplayName(SelectedGame)">
+                                <button role="tab" id="help-tab-rules" class="help-tab @(Tab == HelpTab.Rules ? "active" : null)"
+                                        aria-selected="@(Tab == HelpTab.Rules ? "true" : "false")" aria-controls="help-panel"
+                                        @onclick="() => Tab = HelpTab.Rules">📖 Rules</button>
+                                <button role="tab" id="help-tab-history" class="help-tab @(Tab == HelpTab.History ? "active" : null)"
+                                        aria-selected="@(Tab == HelpTab.History ? "true" : "false")" aria-controls="help-panel"
+                                        @onclick="() => Tab = HelpTab.History">📜 History</button>
+                                @if (Tab == HelpTab.Rules)
+                                {
+                                    <a class="btn btn-sm btn-outline help-print" href="@($"/print/{SelectedGame}")" target="_blank" rel="noopener noreferrer"
+                                       title="The board, its pieces and these rules, laid out to print or save as a PDF">🖨️ Print and play</a>
+                                }
+                            </div>
+                            <div id="help-panel" role="tabpanel" aria-labelledby="@(Tab == HelpTab.Rules ? "help-tab-rules" : "help-tab-history")">
+                                @if ((Tab == HelpTab.Rules ? HelpComponent(SelectedGame) : HistoryComponent(SelectedGame)) is { } page)
+                                {
+                                    <DynamicComponent Type="page" />
+                                }
+                                else
+                                {
+                                    <p>No @(Tab == HelpTab.Rules ? "instructions" : "history") yet for @GameCatalog.DisplayName(SelectedGame).</p>
+                                }
+                            </div>
+                        }
                     </main>
                 </div>
             </div>
@@ -73,6 +119,7 @@
 
 @code {
     private GameType SelectedGame { get; set; } = GameType.TicTacToe;
+    private BoardGames.App.Core.Handhelds.Handheld? _selectedArcade;
     private HelpTab Tab { get; set; }
     private bool _wasOpen;
     private string _query = "";
@@ -118,7 +165,19 @@
 
     private void SelectGame(GameType game)
     {
+        _selectedArcade = null;
         SelectedGame = game;
+    }
+
+    private void SelectArcade(BoardGames.App.Core.Handhelds.Handheld arcade)
+    {
+        _selectedArcade = arcade;
+    }
+
+    private void PlayArcade(BoardGames.App.Core.Handhelds.Handheld arcade)
+    {
+        ViewModel.ToggleHelp();
+        ViewModel.OpenArcade(arcade);
     }
 
     /// <summary>Each game's rules live in <c>Components/Help/{GameType}Help.razor</c>.</summary>

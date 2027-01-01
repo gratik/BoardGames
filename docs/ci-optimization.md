@@ -18,6 +18,19 @@ Measured baseline from GitHub Actions run **`53146405422`** (`6dc6abe5`, 2027-01
 3. **Eliminated 2× duplicate smoke tests:** Shards `1` and `2` now pass `--filter "FullyQualifiedName~EveryGame_Renders"` so the 8 shared UI/handheld/tabletop/Vectrex/23-shelf-embed/keyboard/mobile tests run **once** on shard `0` instead of **3×** per push.
 4. **Condition-based embed wait:** Replaced fixed `900ms` sleeps across 23 shelves in `EmbeddedArcade_HasNoNestedVerticalScrollbar` with `WaitForFunctionAsync` polling (up to `1500ms`), finishing fast shelves immediately.
 
+## Measured Results After Optimization (`53149842332`, `097568b1`)
+
+| Job | Before (`53146405422`) | After (`53149842332`) | Delta |
+|---|---|---|---|
+| `Detect changes` | — | `0m 09s` | skips **33m+** on docs-only pushes |
+| `Build and test` | `6m 04s` | `6m 25s` *(cold cache warm)* | cache warmed for subsequent pushes |
+| `3D smoke test (0)` | `10m 02s` | **`9m 33s`** | **-29s** |
+| `3D smoke test (1)` | `11m 14s` | **`8m 14s`** | **-3m 00s (-27%)** |
+| `3D smoke test (2)` | `9m 20s` | **`5m 25s`** | **-3m 55s (-42%)** |
+| `Deploy to Azure` | `2m 29s` | **`2m 13s`** | **-16s** |
+| **Total billed** | **`~39m 09s`** | **`~31m 59s`** *(first run)* | **-7m 10s (-18.3%)** |
+| **Wall-clock** | **`13m 48s`** | **`12m 11s`** | **-1m 37s (-11.7%)** |
+
 ## Further Optimization Opportunities (Tracked in `docs/backlog-500.md` `B-471`–`B-500`)
 
 - Reuse a single `IClassFixture<WebApplicationFactory<Program>>` + shared Playwright browser across `BoardSmokeTests` instead of spinning up 9 separate servers/browsers.
