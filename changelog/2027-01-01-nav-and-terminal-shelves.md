@@ -1,0 +1,3 @@
+- New: **Nautical & Aviation Instruments** shelf (`/nav/`): Compass Rose, Signal Flags, Sonar Ping, Tide Clock, and Horizon Gauge.
+- New: **Retro Typing & Terminal Desk** shelf (`/terminal/`): Teletype Race, Word Fall, Key Chord, Command Quiz, and Hex Stream.
+- Better: Unified lobby, Command Palette, sitemap, PWA manifest, and docs updated to 348 games across 18 standalone shelves.

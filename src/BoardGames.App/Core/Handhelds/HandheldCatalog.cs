@@ -31,6 +31,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "cipher" => "Lab",
         "science" => "Sci",
         "carnival" => "Fair",
+        "nav" => "Nav",
+        "terminal" => "Term",
         _ => "LCD",
     };
 
@@ -52,6 +54,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "cipher" => "Maths & cipher",
         "science" => "Science & nature",
         "carnival" => "Boardwalk carnival",
+        "nav" => "Nautical & aviation",
+        "terminal" => "Retro terminal",
         _ => "Handheld",
     };
 
@@ -77,6 +81,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "cipher" => "math maths cipher lab caesar binary bit switch speed sums calculator prime factor roman numeral",
             "science" => "science nature orbit gravity sling prism laser mirror periodic element chemistry oscilloscope wave constellation star",
             "carnival" => "carnival boardwalk midway fair duck pond balloon dart high striker shell shuffle coin plate toss",
+            "nav" => "nav nautical aviation compass rose signal flags sonar radar tide clock horizon attitude cockpit maritime",
+            "terminal" => "terminal typing teletype vt100 word fall key chord unix shell command hex stream crt amber",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -359,7 +365,27 @@ public static class HandheldCatalog
         new("coin-toss", "Plate Toss", "Pitch shiny silver quarters onto glazed carnival saucers — stick cleanly inside the rim!", "carnival"),
     ];
 
-    /// <summary>All electronic games across all 16 standalone shelves.</summary>
+    /// <summary>Nautical &amp; aviation instruments (Compass Rose, Signal Flags, Sonar Ping, Tide Clock, Horizon Gauge).</summary>
+    public static IReadOnlyList<Handheld> Nav { get; } =
+    [
+        new("compass-rose", "Compass Rose", "Steer the antique brass binnacle needle onto each ordered magnetic heading!", "nav"),
+        new("signal-flags", "Signal Flags", "Identify historic maritime ICS signal pennants hoisted across the ship’s yardarm!", "nav"),
+        new("sonar-ping", "Sonar Ping", "Watch the rotating green phosphor sweep light up hidden contacts and ping every blip!", "nav"),
+        new("tide-clock", "Tide Clock", "Release the ferry exactly at High Water slack as the brass lunar hand sweeps 12 o’clock!", "nav"),
+        new("horizon-gauge", "Horizon Gauge", "Bank left and right to keep the brass cockpit wings locked on the glowing horizon!", "nav"),
+    ];
+
+    /// <summary>Retro typing &amp; terminal desk (Teletype Race, Word Fall, Key Chord, Command Quiz, Hex Stream).</summary>
+    public static IReadOnlyList<Handheld> Terminal { get; } =
+    [
+        new("teletype-race", "Teletype Race", "Type crisp vintage computing lines straight into the amber phosphor teletype prompt!", "terminal"),
+        new("word-fall", "Word Fall", "Intercept descending amber CRT words before they crash onto the mainframe floor!", "terminal"),
+        new("key-chord", "Key Chord", "Tap the glowing amber home-row key in rapid streaks to sharpen your typing rhythm!", "terminal"),
+        new("command-quiz", "Command Quiz", "Match concise sysadmin tasks to the iconic classic UNIX shell command!", "terminal"),
+        new("hex-stream", "Hex Stream", "Decode the decimal value of glowing 2-digit hexadecimal bytes off the amber monitor tape!", "terminal"),
+    ];
+
+    /// <summary>All electronic games across all 18 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal];
 }

@@ -1,0 +1,66 @@
+/* Nautical & Aviation Instruments — brass bezels, deep navy slate, amber & radar-green dials */
+body { background: radial-gradient(circle at 50% 0%, #0e293d 0%, #050e17 75%); color: #f1f5f9; }
+
+.nv-helm {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #a17c38;
+    background: linear-gradient(180deg, #0d2233 0%, #07131e 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(234, 179, 8, 0.25);
+}
+
+.nv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.nv-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #f5d073; letter-spacing: 0.03em; }
+.nv-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.nv-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #8a6c2f;
+    background: #04101a;
+    color: #fde68a;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.nv-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.nv-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #6b5526;
+    background: #102a40;
+    color: #f8fafc;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.nv-btn:hover { border-color: #f5d073; }
+.nv-btn.is-active, .nv-btn.primary { background: #d4a64a; border-color: #fde68a; color: #161108; }
+
+.nv-stage {
+    min-height: 360px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid #2b4e69;
+    background: #040d14;
+    padding: 0.75rem;
+    overflow: hidden;
+}
+.nv-stage canvas { width: 100%; max-width: 520px; height: auto; border-radius: 8px; cursor: crosshair; display: block; }
+.nv-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
+
+.nv-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; margin-top: 0.65rem; }
+.nv-choices { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.75rem; width: 100%; max-width: 340px; }
+.nv-flag-box { display: flex; gap: 0.75rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+.nv-flag {
+    width: 92px; height: 64px; border: 2px solid #d4a64a; border-radius: 6px;
+    overflow: hidden; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

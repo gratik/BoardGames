@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nautical &amp; Aviation Instruments</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#071521">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="../handhelds/handhelds.css">
+    <link rel="stylesheet" href="nav.css">
+    <script src="/js/localStorage.js"></script>
+    <script type="module" src="main.js"></script>
+</head>
+<body>
+    <header class="top">
+        <a class="back" href="/">← All games</a>
+        <button type="button" class="top-button" id="sound">Sound</button>
+    </header>
+
+    <main>
+        <section class="nv-helm" aria-label="Nautical and aviation instrument panel">
+            <div class="nv-head">
+                <h1 id="name">Compass Rose</h1>
+                <div class="nv-stats">
+                    <span class="nv-pill" id="stat-score">Score 0</span>
+                    <span class="nv-pill" id="stat-round">Leg 1</span>
+                    <span class="nv-pill" id="stat-best">Best 0</span>
+                </div>
+            </div>
+
+            <div class="nv-modes">
+                <button type="button" class="nv-btn" id="mode-a">Mode A</button>
+                <button type="button" class="nv-btn" id="mode-b">Mode B</button>
+                <button type="button" class="nv-btn primary" id="new-game">Reset Helm</button>
+            </div>
+
+            <div class="nv-stage" id="stage"></div>
+            <p class="nv-status" id="status" role="status"></p>
+        </section>
+
+        <section class="notes">
+            <p id="tagline" class="tagline"></p>
+            <h2>How to play</h2>
+            <ul id="how"></ul>
+            <p id="controls" class="controls"></p>
+            <p id="about" class="about"></p>
+        </section>
+    </main>
+</body>
+</html>

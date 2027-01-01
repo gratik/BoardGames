@@ -467,6 +467,8 @@
 .lobby-format-cipher { background: rgba(13, 39, 28, 0.94); border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
 .lobby-format-science { background: rgba(10, 34, 62, 0.94); border-color: rgba(125, 211, 252, 0.65); color: #bae6fd; }
 .lobby-format-carnival { background: rgba(74, 18, 28, 0.94); border-color: rgba(253, 224, 71, 0.72); color: #fef08a; }
+.lobby-format-nav { background: rgba(11, 34, 52, 0.94); border-color: rgba(212, 166, 74, 0.72); color: #f5d073; }
+.lobby-format-terminal { background: rgba(34, 22, 6, 0.94); border-color: rgba(251, 191, 36, 0.72); color: #fde68a; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

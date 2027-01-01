@@ -1,7 +1,7 @@
 {
   "name": "Board Games OS",
   "short_name": "Board Games",
-  "description": "338 classic board, card, dice, and retro arcade games across 16 standalone shelves including 3D EM, 3D parlour, 3D mini-sports, reflex, cipher, science, and boardwalk carnival.",
+  "description": "348 classic board, card, dice, and retro arcade games across 18 standalone shelves.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -26,7 +26,9 @@
     { "name": "Reflex & Timing", "short_name": "Reflex", "url": "/reflex/" },
     { "name": "Maths & Cipher", "short_name": "Cipher", "url": "/cipher/" },
     { "name": "Science & Nature", "short_name": "Science", "url": "/science/" },
-    { "name": "Boardwalk Carnival", "short_name": "Carnival", "url": "/carnival/" }
+    { "name": "Boardwalk Carnival", "short_name": "Carnival", "url": "/carnival/" },
+    { "name": "Nautical & Aviation", "short_name": "Nav", "url": "/nav/" },
+    { "name": "Retro Terminal", "short_name": "Terminal", "url": "/terminal/" }
   ],
   "icons": [
     { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

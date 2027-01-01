@@ -162,6 +162,14 @@
                                 @onclick='() => JumpArcade("carnival")'>
                             <b>FAIR</b><span>@HandheldCatalog.Carnival.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-nav @(_arcadeFilter == "nav" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("nav")'>
+                            <b>NAV</b><span>@HandheldCatalog.Nav.Count</span>
+                        </button>
+                        <button type="button" class="counter-btn counter-terminal @(_arcadeFilter == "terminal" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("terminal")'>
+                            <b>TERM</b><span>@HandheldCatalog.Terminal.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -382,6 +390,14 @@
                             @onclick='() => ToggleArcadeFilter("carnival")'>
                         Carnival <span class="lobby-chip-count">@HandheldCatalog.Carnival.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "nav" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "nav" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("nav")'>
+                        Nav &amp; flight <span class="lobby-chip-count">@HandheldCatalog.Nav.Count(FitsArcade)</span>
+                    </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "terminal" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "terminal" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("terminal")'>
+                        Terminal <span class="lobby-chip-count">@HandheldCatalog.Terminal.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -472,7 +488,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : arcade.Folder == "puzzles" ? 262 : arcade.Folder == "micro" ? 110 : arcade.Folder == "reflex" ? 290 : arcade.Folder == "cipher" ? 142 : arcade.Folder == "science" ? 202 : arcade.Folder == "carnival" ? 350 : arcade.Folder == "nav" ? 196 : arcade.Folder == "terminal" ? 34 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

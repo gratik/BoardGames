@@ -19,6 +19,8 @@ import { GAMES as REFLEX } from '../../src/BoardGames.App/wwwroot/reflex/games.j
 import { GAMES as CIPHER } from '../../src/BoardGames.App/wwwroot/cipher/games.js';
 import { GAMES as SCIENCE } from '../../src/BoardGames.App/wwwroot/science/games.js';
 import { GAMES as CARNIVAL } from '../../src/BoardGames.App/wwwroot/carnival/games.js';
+import { GAMES as NAV } from '../../src/BoardGames.App/wwwroot/nav/games.js';
+import { GAMES as TERMINAL } from '../../src/BoardGames.App/wwwroot/terminal/games.js';
 
 const CMD_ARITY = {
     M: 2, L: 2, T: 2,
@@ -172,6 +174,8 @@ test('all 12 newer standalone shelves satisfy metadata and uniqueness contracts'
         cipher: CIPHER,
         science: SCIENCE,
         carnival: CARNIVAL,
+        nav: NAV,
+        terminal: TERMINAL,
     };
     const globalIds = new Set([...HANDHELDS, ...TABLETOPS, ...VECTREX, ...ELECTROMECH].map((g) => g.id));
     for (const [label, games] of Object.entries(shelves)) {

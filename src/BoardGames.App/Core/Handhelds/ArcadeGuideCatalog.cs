@@ -16,7 +16,7 @@ public sealed record ArcadeGuide(
 
 /// <summary>
 /// Single source of truth for manuals, historical release dates, origin notes, and interactive
-/// tutorials across all 162 standalone electronic games across 16 shelves.
+/// tutorials across all 172 standalone electronic games across 18 shelves.
 /// </summary>
 public static class ArcadeGuideCatalog
 {
@@ -82,6 +82,8 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "terminal" => ["Type commands, press lit home-row keys, or pick shell/hex buttons straight on the amber terminal.", "Switch Mode A / Mode B for faster drops, full sprints, or 8-bit hex bytes."],
+            "nav" => ["Use ← / → keys, click radar contacts, or choose signal buttons on the brass instrument panel.", "Switch Mode A / Mode B for finer degrees, flag meanings, or storm gusts."],
             "carnival" => ["Click ducks, balloons, shells, saucers, or press Space to swing the High Striker mallet.", "Switch Mode A / Mode B for tougher currents, wind sway, or faster shuffles."],
             "science" => ["Adjust bench sliders, flip mirrors, click stars, or answer periodic cards directly.", "Switch Mode A / Mode B for stronger gravity wells, harder benches, or full decks."],
             "cipher" => ["Use the on-screen dials, toggle switches, number grid, or keyboard input to solve each lab puzzle.", "Switch Mode A / Mode B for harder number sets, hex bytes, or longer challenges."],
@@ -177,6 +179,50 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Retro Typing & Terminal Desk ───────────────────────────────
+            Build("teletype-race", "VT100 Terminal Trainer", 1978, "Retro Terminal Desk", "Digital Equipment Corporation (1978)",
+                "DEC’s 1978 VT100 amber and green video terminals brought instant scrolling command prompts to labs and universities worldwide, replacing clattering paper teletypes.",
+                "Type each displayed retro computing command verbatim and press Enter.",
+                ["Type the prompt inside the amber box and click RETURN or press Enter."]),
+            Build("word-fall", "Typing Invaders", 1982, "Retro Terminal Desk", "1980s Home-Computer Tutors",
+                "Early 1980s home computers turned touch-typing practice into arcade defense games where clearing falling words protected the bottom mainframe line.",
+                "Type any descending 4-letter computer word and press Enter before it strikes the floor.",
+                ["Type a falling word into the prompt box and hit Enter to zap it."]),
+            Build("key-chord", "Home-Row Key Drill", 1981, "Retro Terminal Desk", "Classroom Keyboard Tutors",
+                "Touch-typing tutors trained muscle memory on the core home-row keys (ASDF JKL) so operators could fly across keyboards without glancing down.",
+                "Strike each illuminated amber home-row keycap in brisk streaks.",
+                ["Click the glowing keycap or press its matching letter on your keyboard."]),
+            Build("command-quiz", "Classic Shell Reference", 1971, "Retro Terminal Desk", "Bell Labs UNIX Tradition",
+                "Born at Bell Labs in the early 1970s, concise two- to five-letter UNIX commands shaped half a century of interactive engineering workflows.",
+                "Pick the exact classic shell verb matching each short terminal prompt.",
+                ["Click one of the four shell command buttons below the terminal box."]),
+            Build("hex-stream", "Hex Monitor Tape", 1976, "Retro Terminal Desk", "Early Microprocessor Monitors",
+                "Sixteen-symbol hexadecimal notation let 1970s microprocessor programmers inspect full 8-bit memory bytes cleanly as pairs of digits from 0x00 to 0xFF.",
+                "Convert each glowing 2-digit hexadecimal byte on the tape into its exact decimal value.",
+                ["Click the matching decimal integer from the four choices below."]),
+
+            // ── 5 Nautical & Aviation Instruments ────────────────────────────
+            Build("compass-rose", "Mariner’s Magnetic Compass", 1190, "Nautical & Aviation Instruments", "Medieval Maritime Navigation",
+                "By the late 12th century, pivoted magnetic compasses enclosed in brass binnacles allowed sailors across China, the Mediterranean, and northern Europe to hold steady bearings through fog and night.",
+                "Steer the brass binnacle needle onto each ordered magnetic heading across eight legs.",
+                ["Use ← / → or the buttons below the bezel, then press Lock Course or Space."]),
+            Build("signal-flags", "International Code of Signals", 1857, "Nautical & Aviation Instruments", "Board of Trade (London, 1857)",
+                "First standardized in 1857 so vessels speaking different languages could communicate urgent warnings at sea, the bold geometric flags remain active on every bridge today.",
+                "Identify each hoisted ICS maritime pennant by its NATO name or operational meaning.",
+                ["Click one of the four answer buttons below the hoisted signal flag."]),
+            Build("sonar-ping", "CRT Radar / Sonar Scope", 1940, "Nautical & Aviation Instruments", "1940s Naval Instrumentation",
+                "Circular long-persistence green phosphor CRT scopes transformed invisible acoustic echoes and radio reflections into rotating visual maps of ships, coastlines, and aircraft.",
+                "Spot and click every glowing hidden contact revealed by the rotating emerald sonar sweep.",
+                ["Watch the green sweep beam, then click directly on glowing blips."]),
+            Build("tide-clock", "Harbour Tide Gauge", 1850, "Nautical & Aviation Instruments", "Victorian Coastal Port Authorities",
+                "Synced to the lunar half-day tide cycle, brass harbour tide clocks warned captains when narrow channels reached safe slack water at High or Low Tide.",
+                "Trigger departure exactly as the brass lunar hand crosses High Water at 12 o’clock.",
+                ["Click the dial or press Space when the brass hand passes High Water."]),
+            Build("horizon-gauge", "Attitude Indicator", 1929, "Nautical & Aviation Instruments", "Elmer Sperry & Jimmy Doolittle (1929)",
+                "Demonstrated in Jimmy Doolittle’s historic 1929 blind flight, the gyroscopic artificial horizon enabled pilots to keep wings level inside clouds with zero visual landmarks.",
+                "Counter gusting crosswinds to hold the miniature gold wings inside the green level zone for 20 seconds.",
+                ["Use ← / → or Bank Left / Bank Right buttons to keep the horizon flat."]),
 
             // ── 5 Retro Boardwalk Carnival ───────────────────────────────────
             Build("duck-pond", "Carnival Duck Pond", 1920, "Boardwalk Carnival", "American & European Travelling Fairs",
