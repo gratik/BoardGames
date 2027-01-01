@@ -90,6 +90,21 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseResponseCompression();
+// Redirect bare shelf/hub directory URLs (e.g. /encyclopedia/, /micro8/, /textadv/, /handhelds/) to their static index.html (B-519).
+app.Use(async (ctx, next) =>
+{
+    var p = ctx.Request.Path.Value;
+    if (p is not null && p.Length > 1 && p.EndsWith('/') && !p.Contains('.') && !p.Contains(".."))
+    {
+        var rel = p.Trim('/').Replace('/', Path.DirectorySeparatorChar);
+        if (app.Environment.WebRootPath is { } root && File.Exists(Path.Combine(root, rel, "index.html")))
+        {
+            ctx.Response.Redirect($"{p}index.html{ctx.Request.QueryString}", permanent: false);
+            return;
+        }
+    }
+    await next();
+});
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
@@ -159,6 +174,7 @@ app.MapGet("/sitemap.xml", (HttpContext ctx) =>
     Add("/sky/");
     Add("/micro8/");
     Add("/textadv/");
+    Add("/encyclopedia/");
     foreach (var g in GameCatalog.All) Add($"/print/{g.Type}");
     sb.AppendLine("</urlset>");
     return Results.Content(sb.ToString(), "application/xml; charset=utf-8");

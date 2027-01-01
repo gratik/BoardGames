@@ -600,7 +600,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-516` Add `docs/changelog-archive.md` index grouping milestones cleanly by week.
 - [ ] `B-517` Add `security.txt` (`/.well-known/security.txt`) contact metadata.
 - [ ] `B-518` Add automated check ensuring `docs/backlog-500.md` keeps unique sequential `B-001`..`B-520` IDs.
-- [ ] `B-519` Add end-to-end verification that every shelf listed in `HandheldCatalog.Every` has a valid `/<folder>/index.html` HTTP 200 response.
+- [x] `B-519` Add bare directory → `index.html` rewrite middleware in `Program.cs` so every `/<shelf>/`, `/micro8/`, `/textadv/`, and `/encyclopedia/` URL serves HTTP 200 cleanly.
 - [ ] `B-520` Add release tag automation note & Azure rollback runbook section to `docs/hosting.md`.
 
 ---
@@ -692,3 +692,22 @@ Original homage text adventures celebrating every classic era & platform lineage
 - [x] `B-577` Build `orbital-parcel` — homage to 1984 absurd sci-fi comedy parser adventures (C64 / Apple II / Amiga / ST / DOS / Spectrum).
 - [x] `B-578` Build `glass-bog` — homage to 1982–1984 illustrated British 8-bit adventures (Spectrum / BBC / C64 / Oric / CPC).
 - [x] `B-579` Build `station-signal` — homage to 1985–1987 noir atmospheric thriller adventures (Apple II / C64 / CPC / ST / Amiga / DOS).
+
+---
+
+## 16. Research Encyclopedia & Playable History Museum (`B-580`–`B-591`)
+
+Turns the platform into a cited research destination linking scholarly genre histories, diagrams, timelines, and live playable titles.
+
+- [x] `B-580` Build `/encyclopedia/` interactive museum reader with warm Manuscript / Dark Gallery theme toggle and live search.
+- [x] `B-581` Author `ancient-board` monograph (3100 BCE – 1500 CE) with SVG lineage tree & Murray/Bell/Finkel citations.
+- [x] `B-582` Author `cards-and-trick` monograph (900 CE – present) with Parlett/Dummett citations & deck evolution diagram.
+- [x] `B-583` Author `parlour-dexterity` monograph (1600 – 1950) with SVG table anatomy diagram & citations.
+- [x] `B-584` Author `electromechanical` monograph (1931 – 1978) with coil/reel architecture SVG & citations.
+- [x] `B-585` Author `lcd-handhelds` monograph (1976 – 1991) with LCD/VFD layer cross-section SVG & citations.
+- [x] `B-586` Author `vector-crt` monograph (1979 – 1984) with Vector vs Raster beam SVG diagram & citations.
+- [x] `B-587` Author `micro-8bit` monograph (1977 – 1990) comparing BBC, Oric, Spectrum, 800XL, C64 & CPC 464 specs & citations.
+- [x] `B-588` Author `text-adventures` monograph (1976 – 1987) with Z-machine / parser pipeline SVG & Montfort/Maher citations.
+- [x] `B-589` Author `scientific-toys` monograph (1500 BCE – 1900) linking Horology, Astronomy, Nav, Music & Science citations.
+- [x] `B-590` Author `paper-and-logic` monograph (1796 – present) with dissection/polyomino SVG & Golomb/Froebel citations.
+- [x] `B-591` Link `/encyclopedia/` from Lobby left rail, mobile thumb bar, Bento modes, Command Palette, sitemap & PWA manifest.

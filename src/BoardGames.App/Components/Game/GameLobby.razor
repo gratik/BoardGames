@@ -32,6 +32,10 @@
                 <span class="rail-icon" aria-hidden="true">⏳</span>
                 <span class="rail-label">Time</span>
             </button>
+            <a class="rail-btn" href="/encyclopedia/" style="text-decoration:none;">
+                <span class="rail-icon" aria-hidden="true">📚</span>
+                <span class="rail-label">Wiki</span>
+            </a>
         </nav>
     }
 
@@ -144,6 +148,9 @@
                         {
                             <button type="button" class="mode-pill lobby-tv" @onclick="OnWatch">📺 CvC TV</button>
                         }
+                        <a class="mode-pill" href="/encyclopedia/" style="text-decoration:none;">📚 Encyclopedia</a>
+                        <a class="mode-pill" href="/micro8/" style="text-decoration:none;">🖥️ 8-Bit Museum</a>
+                        <a class="mode-pill" href="/textadv/" style="text-decoration:none;">📜 Text Adventures</a>
                     </div>
                 </div>
             </div>
@@ -521,6 +528,7 @@
             <button type="button" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">🕹️<span>Arcade</span></button>
             <button type="button" @onclick="() => ShowPanel(tour: false, map: true, timeline: false)">🗺️<span>Map</span></button>
             <button type="button" @onclick="() => ShowPanel(tour: false, map: false, timeline: true)">⏳<span>Time</span></button>
+            <a href="/encyclopedia/" style="display:flex;flex-direction:column;align-items:center;gap:0.15rem;color:inherit;text-decoration:none;">📚<span>Wiki</span></a>
         </nav>
     }
 </div>

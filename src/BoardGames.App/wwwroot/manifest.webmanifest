@@ -37,7 +37,8 @@
     { "name": "Ancient Writing", "short_name": "Scripts", "url": "/scripts/" },
     { "name": "Sky Observatory", "short_name": "Sky", "url": "/sky/" },
     { "name": "8-Bit Museum", "short_name": "8-Bit", "url": "/micro8/" },
-    { "name": "Text Adventures", "short_name": "TextAdv", "url": "/textadv/" }
+    { "name": "Text Adventures", "short_name": "TextAdv", "url": "/textadv/" },
+    { "name": "Encyclopedia", "short_name": "Wiki", "url": "/encyclopedia/" }
   ],
   "icons": [
     { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

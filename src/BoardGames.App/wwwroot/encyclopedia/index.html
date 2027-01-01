@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Encyclopedia of Games &amp; Play · Research Archive</title>
+    <meta name="description" content="Cited historical encyclopedia of board games, cards, electromechanical arcades, LCD handhelds, 8-bit microcomputers, vector CRTs, text adventures, and scientific toys — with diagrams, timelines, and playable examples." />
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#ebe4d4">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="encyclopedia.css">
+    <script type="module" src="main.js"></script>
+</head>
+<body data-mode="paper">
+    <header class="en-top">
+        <a class="en-back" href="/">← Back to 395 Games</a>
+        <div class="en-brand">📚 Encyclopedia of Games &amp; Play</div>
+        <div class="en-top-actions">
+            <button type="button" class="en-btn" id="btn-mode">Dark Gallery</button>
+        </div>
+    </header>
+
+    <div class="en-shell">
+        <aside class="en-nav" aria-label="Genre articles">
+            <label class="en-search">
+                <span aria-hidden="true">🔍</span>
+                <input type="search" id="en-filter" placeholder="Search genres, sources, games…" aria-label="Search encyclopedia" />
+            </label>
+            <div class="en-nav-list" id="en-nav-list"></div>
+            <p class="en-nav-note">Every article links verified historical sources directly to playable original titles in our 395-game archive.</p>
+        </aside>
+
+        <main class="en-main" id="en-article" aria-live="polite"></main>
+    </div>
+</body>
+</html>

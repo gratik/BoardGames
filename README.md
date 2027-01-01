@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **395 classic board, card, dice, retro arcade, 8-bit museum, and interactive fiction games across 27 standalone shelves** (**46 full-3D Babylon.js WebGL standalone titles + 98 rotatable 3D console/computer models**) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [579-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
+A collection of **395 classic board, card, dice, retro arcade, 8-bit museum, and interactive fiction games across 27 standalone shelves** — paired with the cited **[Encyclopedia of Games & Play](/encyclopedia/)**, **46 full-3D Babylon.js WebGL standalone titles**, and **98 rotatable 3D console/computer models** — built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**. See [3D Engine & Realism Evaluation](docs/3d-engine-evaluation.md), [Platform Redesign](docs/platform-redesign-proposal.md), [591-Item Master Backlog](docs/backlog-500.md), and [CI Speed & Cost Analysis](docs/ci-optimization.md).
 
 ## Run locally
 
