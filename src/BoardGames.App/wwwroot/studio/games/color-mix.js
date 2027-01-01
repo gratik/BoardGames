@@ -42,19 +42,27 @@ export const GAME = {
                 el.innerHTML = '';
                 const pair = document.createElement('div'); pair.className = 'st-row'; pair.style.gap = '1.25rem';
                 const tSw = document.createElement('div'); tSw.className = 'st-swatch';
+                tSw.setAttribute('role', 'img');
+                tSw.setAttribute('aria-label', `Target colour: red ${this.target.r}, green ${this.target.g}, blue ${this.target.b}`);
                 tSw.style.background = `rgb(${this.target.r},${this.target.g},${this.target.b})`;
                 const mSw = document.createElement('div'); mSw.className = 'st-swatch';
+                mSw.setAttribute('role', 'img');
+                mSw.setAttribute('aria-label', `Your mixed colour: red ${this.r}, green ${this.g}, blue ${this.b}`);
                 mSw.style.background = `rgb(${this.r},${this.g},${this.b})`;
                 pair.append(tSw, mSw);
 
                 const sliders = document.createElement('div'); sliders.className = 'st-row';
+                const names = { r: 'Red ●', g: 'Green ▲', b: 'Blue ■' };
                 ['r', 'g', 'b'].forEach((k) => {
                     const l = document.createElement('label'); l.className = 'st-slider';
-                    l.innerHTML = `${k.toUpperCase()} <input type="range" min="0" max="255" value="${this[k]}">`;
+                    l.innerHTML = `${names[k]} <span>${this[k]}</span> <input type="range" min="0" max="255" value="${this[k]}" aria-label="${names[k]} channel">`;
                     const inp = l.querySelector('input');
+                    const readout = l.querySelector('span');
                     inp.addEventListener('input', () => {
                         this[k] = Number(inp.value);
+                        readout.textContent = String(this[k]);
                         mSw.style.background = `rgb(${this.r},${this.g},${this.b})`;
+                        mSw.setAttribute('aria-label', `Your mixed colour: red ${this.r}, green ${this.g}, blue ${this.b}`);
                     });
                     sliders.appendChild(l);
                 });

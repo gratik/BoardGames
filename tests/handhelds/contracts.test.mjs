@@ -299,3 +299,17 @@ test('manifest.webmanifest declares an existing maskable icon file (B-512)', asy
     const iconFile = path.join(root, String(maskable.src).replace(/^\//, ''));
     assert.ok(fs.existsSync(iconFile), `Maskable icon missing at ${iconFile}`);
 });
+
+test('all 27 standalone shelf index.html pages provide a polite role="status" live region (B-403)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve('src/BoardGames.App/wwwroot');
+    const shelves = [
+        'handhelds', 'tabletops', 'vectrex', 'electromech',
+        'logic', 'parlour', 'paper', 'synth', 'classics', 'sports', 'puzzles', 'micro',
+        'reflex', 'cipher', 'science', 'carnival', 'nav', 'terminal', 'studio',
+        'atlas', 'theory', 'clocks', 'craft', 'scripts', 'sky', 'micro8', 'textadv',
+    ];
+    const missing = shelves.filter((s) => !fs.readFileSync(path.join(root, s, 'index.html'), 'utf8').includes('role="status"'));
+    assert.deepEqual(missing, [], `Missing role="status" live region in: ${missing.join(', ')}`);
+});

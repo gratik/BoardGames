@@ -92,6 +92,8 @@ app.Use(async (ctx, next) =>
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["Permissions-Policy"] = "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)";
     headers["Content-Security-Policy-Report-Only"] = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'self'";
+    if (ctx.Request.Path.StartsWithSegments("/lib/babylonjs"))
+        headers.CacheControl = "public, max-age=31536000, immutable"; // B-414 vendored Babylon.js immutable cache
     await next();
 });
 

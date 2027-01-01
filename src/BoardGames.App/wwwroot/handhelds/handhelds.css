@@ -396,3 +396,21 @@ main { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
     outline-offset: 2px;
 }
 
+/* Sound activity indicator dot (B-428), 44px touch targets (B-405), and landscape tablet layout (B-421). */
+#sound.is-playing::after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 0.4rem;
+    border-radius: 50%;
+    background: #4ef0b5;
+}
+@media (pointer: coarse) {
+    .top-button, .back, .keys button, .pads button { min-height: 44px; min-width: 44px; }
+}
+@media (min-width: 900px) and (orientation: landscape) {
+    html:not(.is-embed) main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr); gap: 1.2rem; align-items: start; }
+    html:not(.is-embed) #status { grid-column: 1 / -1; }
+}
+

@@ -1,9 +1,9 @@
 // Hue Clash (#234): Stroop-effect ink-colour vs word speed gauntlet.
 const COLORS = [
-    { name: 'RED', hex: '#ef4444' },
-    { name: 'BLUE', hex: '#3b82f6' },
-    { name: 'GREEN', hex: '#22c55e' },
-    { name: 'AMBER', hex: '#fbbf24' },
+    { name: 'RED', hex: '#ef4444', shape: '●' },
+    { name: 'BLUE', hex: '#3b82f6', shape: '■' },
+    { name: 'GREEN', hex: '#22c55e', shape: '▲' },
+    { name: 'AMBER', hex: '#fbbf24', shape: '◆' },
 ];
 
 export const GAME = {
@@ -61,7 +61,8 @@ export const GAME = {
                 COLORS.forEach((c) => {
                     const b = document.createElement('button');
                     b.type = 'button'; b.className = 'hc-btn';
-                    b.style.background = c.hex; b.textContent = c.name;
+                    b.style.background = c.hex; b.textContent = `${c.shape} ${c.name}`;
+                    b.setAttribute('aria-label', `${c.name} ink`);
                     b.disabled = this.over;
                     b.addEventListener('click', () => {
                         const ok = this.answer(c.name);

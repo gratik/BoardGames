@@ -21,6 +21,12 @@ export function getAudioBus() {
         masterGain = sharedCtx.createGain();
         masterGain.gain.setValueAtTime(0.85, sharedCtx.currentTime);
         masterGain.connect(compressor).connect(sharedCtx.destination);
+        // Auto-suspend audio cleanly when tab hides (B-431).
+        document.addEventListener('visibilitychange', () => {
+            if (!sharedCtx) return;
+            if (document.hidden) sharedCtx.suspend?.().catch(() => {});
+            else if (sharedCtx.state === 'suspended') sharedCtx.resume?.().catch(() => {});
+        });
         if (sharedCtx.state === 'suspended') sharedCtx.resume().catch(() => {});
         return { ctx: sharedCtx, destination: masterGain };
     } catch {
@@ -44,6 +50,13 @@ export function playBusTone(freq = 660, dur = 0.08, type = 'sine', volume = 0.14
         osc.connect(gain).connect(destination);
         osc.start(t);
         osc.stop(t + Math.max(0.02, dur) + 0.02);
+        // Subtle visual activity pulse on Sound button during audio playback (B-428).
+        const sBtn = document.getElementById('sound');
+        if (sBtn) {
+            sBtn.classList.add('is-playing');
+            clearTimeout(sBtn._bgDotTimer);
+            sBtn._bgDotTimer = setTimeout(() => sBtn.classList.remove('is-playing'), Math.min(400, Math.round(dur * 1000) + 120));
+        }
         return true;
     } catch {
         return false;

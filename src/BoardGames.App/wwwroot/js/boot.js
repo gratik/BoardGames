@@ -149,4 +149,16 @@ window.tttBoot = {
             todayMinutes: () => Math.floor((read() + Math.round((Date.now() - start) / 1000)) / 60),
         };
     })();
+
+    // Prefetch lightweight /api/arcade-guides summary during idle time (B-426).
+    const idlePrefetch = () => {
+        if (window.location.pathname === '/' && navigator.onLine) {
+            fetch('/api/arcade-guides', { priority: 'low' }).catch(() => {});
+        }
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(idlePrefetch, { timeout: 4000 });
+    } else {
+        setTimeout(idlePrefetch, 3000);
+    }
 })();
