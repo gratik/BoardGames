@@ -17,12 +17,12 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     public bool IsFull3D => HandheldCatalog.Full3DIds.Contains(Id);
 
     /// <summary>Whether this console title includes the rotatable 3D shell showcase viewer.</summary>
-    public bool HasShell3D => Folder is "handhelds" or "tabletops" or "vectrex";
+    public bool HasShell3D => Folder is "handhelds" or "tabletops" or "vectrex" or "micro8";
 
     /// <summary>Curated museum wing key used on the Wing-First homepage.</summary>
     public string Wing => Folder switch
     {
-        "handhelds" or "tabletops" or "vectrex" => "hardware",
+        "handhelds" or "tabletops" or "vectrex" or "micro8" => "hardware",
         "electromech" or "parlour" or "sports" => "cabinets",
         "logic" or "paper" or "puzzles" or "micro" or "craft" => "puzzles",
         "carnival" or "reflex" or "synth" => "arcade",
@@ -56,6 +56,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "craft" => "Geo",
         "scripts" => "Ink",
         "sky" => "Sky",
+        "micro8" => "M8",
         _ => "LCD",
     };
 
@@ -86,6 +87,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "craft" => "Geometric craft",
         "scripts" => "Ancient writing",
         "sky" => "Sky observatory",
+        "micro8" => "8-bit museum",
         _ => "Handheld",
     };
 
@@ -120,6 +122,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "craft" => "craft tangram pentomino polyomino fold mirror paper symmetry mosaic hex tile quilt patch geometry",
             "scripts" => "script writing code cuneiform tablet clay morse telegraph braille dots semaphore flags rune futhark ancient",
             "sky" => "sky astronomy observatory orrery planets solar system moon phase lunar equinox tilt meteor shower gravity scale newton",
+            "micro8" => "bbc micro acorn oric atmos zx spectrum sinclair atari 800xl commodore c64 breadbin amstrad cpc 464 8-bit computer museum retro",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -492,7 +495,18 @@ public static class HandheldCatalog
         new("planet-weight", "Gravity Scale", "Slide the brass balance pointer to weigh Earth samples under alien surface gravity.", "sky"),
     ];
 
-    /// <summary>All 40 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
+    /// <summary>8-bit home microcomputer history museum (BBC Micro, Oric Atmos, ZX Spectrum, Atari 800XL, Commodore 64, Amstrad CPC 464).</summary>
+    public static IReadOnlyList<Handheld> Micro8 { get; } =
+    [
+        new("star-courier", "Star Courier", "BBC Micro style: dodge wireframe polygonal boulders along a deep-space courier corridor.", "micro8"),
+        new("canyon-glider", "Canyon Glider", "Oric Atmos style: pulse through crimson stalactite gates on crisp serial-colour terrain.", "micro8"),
+        new("lamp-runner", "Lamp Runner", "ZX Spectrum style: collect bright yellow lamps inside bold 8-colour attribute caverns.", "micro8"),
+        new("ore-burrow", "Ore Burrow", "Atari 800XL style: dig amber soil tunnels and harvest gems beneath tumbling boulders.", "micro8"),
+        new("sky-bastion", "Sky Bastion", "Commodore 64 style: defend the indigo raster horizon with sprite turret fire.", "micro8"),
+        new("chalk-trail", "Chalk Trail", "Amstrad CPC 464 style: paint every Mode-1 green phosphor grid cell while evading chasers.", "micro8"),
+    ];
+
+    /// <summary>All 46 standalone games with dedicated full-3D Babylon.js WebGL scenes.</summary>
     public static IReadOnlySet<string> Full3DIds { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
         // Electromech (10)
@@ -512,9 +526,11 @@ public static class HandheldCatalog
         "whirl-stop", "stack-tower",
         // Featured 3D labs (5)
         "latitude-dial", "scale-builder", "sundial-arc", "cuneiform-clay", "orrery-planets",
+        // 8-Bit Computer History Museum 3D hardware models (6)
+        "star-courier", "canyon-glider", "lamp-runner", "ore-burrow", "sky-bastion", "chalk-trail",
     };
 
-    /// <summary>All electronic games across all 25 standalone shelves.</summary>
+    /// <summary>All electronic games across all 26 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft, .. Scripts, .. Sky];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft, .. Scripts, .. Sky, .. Micro8];
 }

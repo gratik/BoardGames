@@ -1,0 +1,68 @@
+/* 8-Bit Computer History Museum — dark CRT lab with per-system accent trim */
+body { background: radial-gradient(circle at 50% 0%, #181f2e 0%, #090c12 75%); color: #f1f5f9; }
+
+.m8-hub, .m8-history {
+    width: min(100%, 960px);
+    margin: 0 auto 1.2rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid var(--m8-accent, #6366f1);
+    background: linear-gradient(180deg, #141925 0%, #0c0f16 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58);
+}
+
+.m8-tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.85rem; }
+.m8-tab {
+    padding: 0.36rem 0.72rem; border-radius: 8px; border: 1px solid #334155;
+    background: #1e293b; color: #e2e8f0; font-family: ui-monospace, monospace;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer;
+}
+.m8-tab:hover { border-color: var(--m8-accent, #6366f1); }
+.m8-tab.is-active { background: var(--m8-accent, #6366f1); border-color: #fff; color: #fff; }
+
+.m8-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.85rem; }
+.m8-kicker { display: block; font-family: ui-monospace, monospace; font-size: 0.7rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.08em; text-transform: uppercase; }
+.m8-head h1 { margin: 0.1rem 0 0; font-size: 1.35rem; font-weight: 800; color: #f8fafc; }
+.m8-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.m8-pill {
+    padding: 0.22rem 0.62rem; border-radius: 999px; border: 1px solid #475569;
+    background: #090c12; color: #e2e8f0; font-family: ui-monospace, monospace; font-size: 0.74rem; font-weight: 700;
+}
+
+.m8-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 780px) { .m8-grid { grid-template-columns: 1fr; } }
+
+.m8-3d-wrap, .m8-play-wrap { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
+.m8-3d-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-family: ui-monospace, monospace; font-size: 0.76rem; font-weight: 700; color: #cbd5e1; }
+.m8-3d-stage { position: relative; width: 100%; height: 290px; border-radius: 12px; border: 1px solid #334155; background: #07090e; overflow: hidden; }
+.m8-3d-stage .claw3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.m8-hint { margin: 0; font-family: ui-monospace, monospace; font-size: 0.68rem; color: #94a3b8; text-align: center; }
+
+.m8-modes { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+.m8-btn {
+    padding: 0.34rem 0.72rem; border-radius: 8px; border: 1px solid #475569;
+    background: #1e293b; color: #f8fafc; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.m8-btn.primary, .m8-btn.is-active { background: var(--m8-accent, #6366f1); border-color: #fff; color: #fff; }
+
+.m8-stage {
+    position: relative; min-height: 255px; display: grid; place-items: center;
+    border-radius: 12px; border: 2px solid #334155; background: #06090e; padding: 0.65rem;
+}
+.m8-stage canvas { display: block; width: 100%; max-width: 380px; height: auto; border-radius: 6px; image-rendering: pixelated; }
+.m8-status { margin: 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.8rem; color: #e2e8f0; }
+
+.m8-history h2 { margin: 0 0 0.45rem; font-size: 1.12rem; color: #f8fafc; }
+.m8-history h3 { margin: 0.9rem 0 0.35rem; font-size: 0.92rem; color: #cbd5e1; }
+.m8-history p { margin: 0 0 0.65rem; line-height: 1.55; color: #cbd5e1; }
+.m8-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; margin: 0.7rem 0; }
+.m8-specs div { padding: 0.5rem 0.7rem; border-radius: 8px; border: 1px solid #334155; background: #0b0e15; }
+.m8-specs dt { font-family: ui-monospace, monospace; font-size: 0.66rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+.m8-specs dd { margin: 0.15rem 0 0; font-size: 0.82rem; font-weight: 700; color: #f1f5f9; }
+.m8-legacy { font-style: italic; color: #fde68a !important; }
+.m8-roster { margin: 0; padding-left: 1.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.25rem; color: #e2e8f0; font-size: 0.84rem; }
+
+canvas[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

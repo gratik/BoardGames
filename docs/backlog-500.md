@@ -622,3 +622,58 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-533` Add "On This Day in Game History" dynamic card pulling from verified `ArcadeGuideCatalog` & `GameOrigins` years.
 - [ ] `B-534` Add desktop hover preview popover summarizing year, maker, 3D status, and player count.
 - [ ] `B-535` Add `docs/platform-redesign-proposal.md` user playtest checklist items comparing discovery time before vs after Wings.
+
+---
+
+## 14. 8-Bit Home Microcomputer History Museum & Original Games (`B-536`–`B-571`)
+
+Every title is **100% original open-source code, name, art, and sound** inspired solely by the era's genre mechanics — zero copyrighted ROMs, characters, or trademarks.
+
+- [x] `B-536` Build `/micro8/` interactive 8-Bit Computer History Museum hub (`index.html`, `micro8.css`, `main.js`, `systems.js`).
+- [x] `B-537` Build rotatable 3D Babylon.js PBR **BBC Micro Model B (1981)** with red function keys & matching monitor (`micro3d.js`).
+- [x] `B-538` Build rotatable 3D Babylon.js PBR **Oric Atmos (1984)** crimson-and-black wedge (`micro3d.js`).
+- [x] `B-539` Build rotatable 3D Babylon.js PBR **ZX Spectrum 48K (1982)** charcoal wedge with rainbow corner slash & rubber keys (`micro3d.js`).
+- [x] `B-540` Build rotatable 3D Babylon.js PBR **Atari 800XL (1983)** cream/espresso ribbed wedge & silver console keys (`micro3d.js`).
+- [x] `B-541` Build rotatable 3D Babylon.js PBR **Commodore 64 (1982)** breadbin & matching 1702 CRT + **Amstrad CPC 464 (1984)** built-in tape deck & RGB keys (`micro3d.js`).
+
+*BBC Micro (1981) — 5 Original Open-Source Games*
+- [x] `B-542` `star-courier` — Wireframe vector docking & asteroid lane dodge (flagship playable!).
+- [ ] `B-543` `acorn-chasm` — Side-scrolling cavern lander with fuel pods.
+- [ ] `B-544` `teletext-quiz` — Mode-7 blocky teletext trivia speed round.
+- [ ] `B-545` `owl-cipher` — Educational BASIC loop debugging mini-puzzle.
+- [ ] `B-546` `vectra-pod` — Dual-axis thruster pickup across low-gravity stations.
+
+*Oric Atmos (1984) — 5 Original Open-Source Games*
+- [x] `B-547` `canyon-glider` — Rhythmic horizontal cave-gap flyer dodging stalactites (flagship playable!).
+- [ ] `B-548` `redline-drift` — Top-down angular checkpoint racer.
+- [ ] `B-549` `lantern-vault` — Single-screen key & switch castle puzzle.
+- [ ] `B-550` `atmos-echo` — AY-3-8912 three-channel chord memory trainer.
+- [ ] `B-551` `spire-jump` — Vertical stepping-platform climb.
+
+*ZX Spectrum 48K (1982) — 5 Original Open-Source Games*
+- [x] `B-552` `lamp-runner` — Bright 8-colour attribute-cell cavern lamp collector (flagship playable!).
+- [ ] `B-553` `jet-packyard` — Fuel-cell rocket pad assembly shooter.
+- [ ] `B-554` `clash-match` — Isometric room key & trap avoidance puzzle.
+- [ ] `B-555` `byte-maze` — Colour-clash corridor chaser.
+- [ ] `B-556` `chalk-knight` — Bouncing geometric tile jumper.
+
+*Atari 800XL (1983) — 5 Original Open-Source Games*
+- [x] `B-557` `ore-burrow` — Colourful boulder-dodging dirt digger (flagship playable!).
+- [ ] `B-558` `canyon-wing` — Scrolling valley river rescue flyer.
+- [ ] `B-559` `star-ridge` — Horizon-tilting vector trench dodge.
+- [ ] `B-560` `pokey-drop` — Four-voice synthesized falling-block catch.
+- [ ] `B-561` `mesa-rescue` — Hovercraft terrain landing under gusting wind.
+
+*Commodore 64 (1982) — 5 Original Open-Source Games*
+- [x] `B-562` `sky-bastion` — Horizontal scrolling defense turret with warm synth pulse (flagship playable!).
+- [ ] `B-563` `sid-runner` — Multi-lane raster-bar rhythm dodger.
+- [ ] `B-564` `reef-patrol` — Sprite-layered submarine depth-charge runner.
+- [ ] `B-565` `breadbin-maze` — Flip-screen treasure mansion explorer.
+- [ ] `B-566` `synth-bounce` — Physics paddle orb splitter with arpeggio hits.
+
+*Amstrad CPC 464 (1984) — 5 Original Open-Source Games*
+- [x] `B-567` `chalk-trail` — Crisp Mode-1 four-colour grid painter outrunning chasers (flagship playable!).
+- [ ] `B-568` `tape-sprint` — Cassette load-time timing mini-game.
+- [ ] `B-569` `harbour-dash` — Crane-stacking crate drop puzzle.
+- [ ] `B-570` `green-phosphor` — GT65 monochrome radar submarine hunt.
+- [ ] `B-571` `crate-lift` — Warehouse push-box Sokoban rooms.

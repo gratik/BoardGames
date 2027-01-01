@@ -1,0 +1,3 @@
+- New: Added the interactive 8-Bit Computer History Museum (`/micro8/`) featuring verified histories, hardware specs, cultural legacies, and rotatable 3D Babylon.js PBR models for the BBC Micro Model B (1981), Oric Atmos (1984), ZX Spectrum 48K (1982), Atari 800XL (1983), Commodore 64 (1982), and Amstrad CPC 464 (1984).
+- New: Shipped 6 original open-source flagship games styled after each microcomputer (Star Courier, Canyon Glider, Lamp Runner, Ore Burrow, Sky Bastion, and Chalk Trail) with 24 additional copyright-safe titles queued on GitHub issues `#332`–`#337`.
+- Better: Unified all 389 games across 26 shelves inside search, HelpDialog, Command Palette (`@micro8`), `/sitemap.xml`, `manifest.webmanifest`, and the 26-shelf Playwright zero-nested-scroll smoke check.

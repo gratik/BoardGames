@@ -82,6 +82,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "micro8" => ["Switch between all 6 historic 8-bit microcomputers along the top museum tabs.", "Right-drag or toggle Rotate to inspect the rotatable 3D hardware model; press V to cycle views and R to reset.", "Play each 100% original open-source CRT game with arrow keys / Space or direct touch taps."],
             "scripts" => ["Click choices directly to decode tablets, Morse audio, Braille cells, semaphore flags, or runestones.", "On Cuneiform Tablet, right-drag or toggle Rotate to orbit the 3D clay slab; press V to cycle views."],
             "sky" => ["Click astronomy answer buttons or drag the gravity balance slider to score.", "On Brass Orrery, right-drag or toggle Rotate to orbit the 3D planets; press V to cycle views."],
             "clocks" => ["Read clock dials, trigger flyback splits, or tap active chess clock levers directly.", "On Sundial Shadow, right-drag or toggle Rotate to orbit the 3D brass plinth; press R to reset view."],
@@ -186,6 +187,32 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 6 8-Bit Home Microcomputer History Museum (original open-source games) ──
+            Build("star-courier", "BBC Micro Model B", 1981, "8-Bit Computer Museum", "Acorn Computers (Cambridge, UK, 1981)",
+                "Commissioned for the BBC Computer Literacy Project in December 1981, Acorn’s 2 MHz 6502A BBC Micro trained a generation of British programmers and helped fund the ARM processor. Our Star Courier is a 100% original open-source wireframe lane dodger.",
+                "Steer the crisp white delta courier past hollow polygonal rocks across rising deep-space sectors.",
+                ["Use ← / → keys (or tap left/right of the CRT) to dodge rocks.", "Orbit the rotatable 3D BBC Micro with its red function keys via right-drag or 🔄 Rotate."]),
+            Build("canyon-glider", "Oric Atmos", 1984, "8-Bit Computer Museum", "Tangerine Computer Systems (UK, 1984)",
+                "Launched in 1984 inside a dramatic crimson-and-black wedge casing, Tangerine’s Oric Atmos upgraded the Oric-1 with a full-travel keyboard and crisp GI AY-3-8912 sound chip, earning a dedicated following in France. Canyon Glider is an original open-source cave flyer.",
+                "Pulse lift smoothly through scrolling crimson stalactite gates for +100 points per cleared gate.",
+                ["Tap Space, ↑, or click the CRT screen to pulse upward.", "Spin the 3D crimson-and-black Atmos wedge 360° beside the live screen."]),
+            Build("lamp-runner", "ZX Spectrum 48K", 1982, "8-Bit Computer Museum", "Sinclair Research (Cambridge, UK, 1982)",
+                "Released at £175 in April 1982, Clive Sinclair’s rubber-keyed Z80A micro sparked Europe’s bedroom-coding revolution with iconic 8×8 attribute cells and cassette loading tones. Lamp Runner is a 100% original open-source cavern collector.",
+                "Gather every flashing yellow lamp inside the bold cyan-bordered screen while dodging the red patrol.",
+                ["Use arrow keys or tap toward your destination inside the CRT.", "Inspect the 3D charcoal wedge, rainbow corner slash, and rubber keys."]),
+            Build("ore-burrow", "Atari 800XL", 1983, "8-Bit Computer Museum", "Atari Inc. (Sunnyvale, CA, 1983)",
+                "Atari’s sleek 1983 two-tone cream-and-espresso XL flagship combined ANTIC, GTIA, and four-channel POKEY co-processors with built-in BASIC and vibrant scrolling palettes. Ore Burrow is a 100% original open-source tunnel digger.",
+                "Carve tunnels through warm amber earth and collect every cyan gem while avoiding tumbling boulders.",
+                ["Use arrow keys or tap adjacent tiles to burrow and scoop gems.", "Rotate the 3D ribbed cream/espresso 800XL and brushed silver key strip."]),
+            Build("sky-bastion", "Commodore 64", 1982, "8-Bit Computer Museum", "Commodore Business Machines (USA, 1982)",
+                "Launched in August 1982 inside the iconic thick taupe 'breadbin' case, the Commodore 64 paired 64 KB RAM with VIC-II hardware sprites and the legendary MOS 6581 SID synth, becoming the best-selling single home computer model in history. Sky Bastion is an original open-source shooter.",
+                "Slide up/down and fire bolts to stop incoming orange scout drones from crossing the left bastion wall.",
+                ["Use ↑ / ↓ and Space (or tap anywhere on the CRT) to aim and fire.", "Spin the 3D breadbin and matching taupe 1702 monitor."]),
+            Build("chalk-trail", "Amstrad CPC 464", 1984, "8-Bit Computer Museum", "Amstrad (Brentwood, UK, 1984)",
+                "Alan Sugar’s 1984 CPC 464 packed a Z80A, 64 KB RAM, bright primary-coloured keycaps, and a built-in cassette deck powered directly from its matching GT65 green-screen monitor. Chalk Trail is a 100% original open-source Mode-1 grid painter.",
+                "Paint all 40 phosphor-green tiles yellow-to-green before the magenta chaser tags your marker.",
+                ["Use arrow keys or tap adjacent cells to paint every tile.", "Rotate the wide 3D CPC 464 slab showing its built-in tape deck and RGB keys."]),
 
             // ── 5 Ancient Writing & Codes Desk ───────────────────────────────
             Build("cuneiform-clay", "Sumerian Clay Tablet", -3200, "Ancient Writing & Codes", "Sumerian Scribes (Uruk, c. 3200 BCE)",
