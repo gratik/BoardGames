@@ -150,6 +150,7 @@ app.MapGet("/sitemap.xml", (HttpContext ctx) =>
     Add("/carnival/");
     Add("/nav/");
     Add("/terminal/");
+    Add("/studio/");
     foreach (var g in GameCatalog.All) Add($"/print/{g.Type}");
     sb.AppendLine("</urlset>");
     return Results.Content(sb.ToString(), "application/xml; charset=utf-8");

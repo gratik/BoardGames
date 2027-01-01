@@ -1,0 +1,2 @@
+- New: **Retro Art & Optical Studio** shelf (`/studio/`): Pixel Mosaic, Lite Pegs, Spiro Gear, Sym Tile, and Colour Mix.
+- Better: Unified lobby, Command Palette, sitemap, PWA manifest, and docs synced to **353 games across 19 standalone shelves**.

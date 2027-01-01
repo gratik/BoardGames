@@ -33,6 +33,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "carnival" => "Fair",
         "nav" => "Nav",
         "terminal" => "Term",
+        "studio" => "Art",
         _ => "LCD",
     };
 
@@ -56,6 +57,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "carnival" => "Boardwalk carnival",
         "nav" => "Nautical & aviation",
         "terminal" => "Retro terminal",
+        "studio" => "Art & optical studio",
         _ => "Handheld",
     };
 
@@ -83,6 +85,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "carnival" => "carnival boardwalk midway fair duck pond balloon dart high striker shell shuffle coin plate toss",
             "nav" => "nav nautical aviation compass rose signal flags sonar radar tide clock horizon attitude cockpit maritime",
             "terminal" => "terminal typing teletype vt100 word fall key chord unix shell command hex stream crt amber",
+            "studio" => "studio art pixel mosaic lite brite pegs spirograph gear symmetry tile color colour mix rgb bauhaus optical",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -385,7 +388,17 @@ public static class HandheldCatalog
         new("hex-stream", "Hex Stream", "Decode the decimal value of glowing 2-digit hexadecimal bytes off the amber monitor tape!", "terminal"),
     ];
 
-    /// <summary>All electronic games across all 18 standalone shelves.</summary>
+    /// <summary>Retro art &amp; optical studio (Pixel Mosaic, Lite Pegs, Spiro Gear, Sym Tile, Colour Mix).</summary>
+    public static IReadOnlyList<Handheld> Studio { get; } =
+    [
+        new("pixel-mosaic", "Pixel Mosaic", "Recreate the glowing 5×5 sprite swatch tile by tile across the backlit studio grid!", "studio"),
+        new("lite-pegs", "Lite Pegs", "Press translucent glowing pegs into the dark velvet light-box to paint retro neon art!", "studio"),
+        new("spiro-gear", "Spiro Gear", "Tune inner and outer gear teeth to spin luminous hypotrochoid ribbons across the slate!", "studio"),
+        new("sym-tile", "Sym Tile", "Mirror the glowing left-half pattern across the center axis to complete each Bauhaus tile!", "studio"),
+        new("color-mix", "Colour Mix", "Dial Red, Green, and Blue phosphor channels until your swatch melts into the target hue!", "studio"),
+    ];
+
+    /// <summary>All electronic games across all 19 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio];
 }

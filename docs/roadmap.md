@@ -111,3 +111,9 @@ All 10 new games across `wwwroot/nav/` (`#259`–`#263`) and `wwwroot/terminal/`
 
 ### 3D WebGL Boardwalk Carnival Upgrades (`#254`–`#258`)
 All 5 Boardwalk Carnival booths (`#254`–`#258`) are **complete** in full 3D Babylon.js WebGL and recorded in [completed.md](completed.md).
+
+### Retro Art & Optical Studio (`#279`–`#283`)
+All 5 studio toys (`#279`–`#283`) are **complete** and recorded in [completed.md](completed.md).
+
+### Next 3D WebGL Upgrades (`#269`–`#278`)
+- [ ] [#269](https://github.com/gratik/BoardGames/issues/269)–[#278](https://github.com/gratik/BoardGames/issues/278) **10 more 3D Babylon.js WebGL upgrades** across Science (`Orbit Sling`, `Prism Ray`, `Scope Tuner`, `Constellation`), Nav (`Compass Rose`, `Sonar Ping`, `Tide Clock`, `Horizon Gauge`), and Reflex (`Cyclone Stop`, `Stack Tower`).

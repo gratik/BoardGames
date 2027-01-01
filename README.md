@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **348 classic board, card, dice, and retro electronic games across 18 standalone shelves** (including LCD handhelds, VFD tabletops, Vectrex CRT vector, 3D electromechanical, 3D parlour dexterity, 3D mini-sports, word & logic, pen-and-paper, pocket synth, world classics, brainteasers, 8-bit micro, reflex & timing, maths & cipher lab, science & nature toybox, boardwalk carnival booths, nautical & aviation instruments, and retro terminal desk) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
+A collection of **353 classic board, card, dice, and retro electronic games across 19 standalone shelves** (including LCD handhelds, VFD tabletops, Vectrex CRT vector, 3D electromechanical, 3D parlour dexterity, 3D mini-sports, 3D boardwalk carnival, word & logic, pen-and-paper, pocket synth, world classics, brainteasers, 8-bit micro, reflex & timing, maths & cipher lab, science & nature toybox, nautical & aviation instruments, retro terminal desk, and retro art studio) built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **348 integrated games in one unified lobby:**
+- **353 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)

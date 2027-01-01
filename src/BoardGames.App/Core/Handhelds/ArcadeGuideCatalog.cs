@@ -16,7 +16,7 @@ public sealed record ArcadeGuide(
 
 /// <summary>
 /// Single source of truth for manuals, historical release dates, origin notes, and interactive
-/// tutorials across all 172 standalone electronic games across 18 shelves.
+/// tutorials across all 177 standalone electronic games across 19 shelves.
 /// </summary>
 public static class ArcadeGuideCatalog
 {
@@ -82,6 +82,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "studio" => ["Click grid cells, colour swatches, or drag studio sliders directly to craft each pattern.", "Switch Mode A / Mode B for extra sprites, palettes, or gear tooth ratios."],
             "terminal" => ["Type commands, press lit home-row keys, or pick shell/hex buttons straight on the amber terminal.", "Switch Mode A / Mode B for faster drops, full sprints, or 8-bit hex bytes."],
             "nav" => ["Use ← / → keys, click radar contacts, or choose signal buttons on the brass instrument panel.", "Switch Mode A / Mode B for finer degrees, flag meanings, or storm gusts."],
             "carnival" => ["Click ducks, balloons, shells, saucers, or press Space to swing the High Striker mallet.", "Switch Mode A / Mode B for tougher currents, wind sway, or faster shuffles."],
@@ -179,6 +180,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Retro Art & Optical Studio ─────────────────────────────────
+            Build("pixel-mosaic", "Pixel Sprite Copying Board", 1983, "Retro Art & Optical Studio", "8-Bit Sprite Editor Lineage",
+                "Early 1980s home computers invited artists to plot iconic characters pixel by pixel on stark graph-paper grids before storing each row as binary bytes.",
+                "Toggle pixels on the right-hand 5×5 grid until it matches the glowing sprite swatch on the left.",
+                ["Click squares on the 5×5 canvas grid to flip cyan pixels ON or OFF."]),
+            Build("lite-pegs", "Lite-Brite", 1967, "Retro Art & Optical Studio", "Hasbro (1967)",
+                "First lit up in living rooms in 1967, backlit plastic pegboards turned dark matte frames into luminous mosaics of glowing translucent jewel tones.",
+                "Pick a colour swatch and press glowing translucent pegs into the 6×6 dark velvet frame.",
+                ["Select a colour dot, then click any peg socket to insert or remove a bulb."]),
+            Build("spiro-gear", "Spirograph", 1965, "Retro Art & Optical Studio", "Denys Fisher (1965)",
+                "Engineered by British inventor Denys Fisher in 1965, toothed plastic rings turned simple circular rolling into breathtaking mathematical hypotrochoid curves.",
+                "Adjust Outer Ring (R), Inner Gear (r), and Pen Offset (d) sliders, then stamp your favourite spirals.",
+                ["Drag R, r, and d sliders to reshape the curve and click Stamp."]),
+            Build("sym-tile", "Mirror Symmetry Blocks", 1979, "Retro Art & Optical Studio", "Bauhaus & Geometric Tile Puzzles",
+                "Rooted in geometric pattern blocks and Bauhaus visual design exercises, bilateral symmetry puzzles sharpen rapid spatial reflection.",
+                "Copy the left gold pattern as an exact mirror image across the right-hand half of the 4×4 tile.",
+                ["Click squares in columns 3 and 4 to mirror columns 2 and 1."]),
+            Build("color-mix", "Additive RGB Color Mixing", 1861, "Retro Art & Optical Studio", "James Clerk Maxwell (1861)",
+                "Demonstrated by physicist James Clerk Maxwell in 1861 using red, green, and blue lantern filters, additive light mixing underpins every CRT, OLED, and camera sensor built since.",
+                "Dial Red, Green, and Blue sliders (0–255) until your right swatch matches the target hue on the left.",
+                ["Drag the R, G, and B sliders, then click Match Swatch."]),
 
             // ── 5 Retro Typing & Terminal Desk ───────────────────────────────
             Build("teletype-race", "VT100 Terminal Trainer", 1978, "Retro Terminal Desk", "Digital Equipment Corporation (1978)",
