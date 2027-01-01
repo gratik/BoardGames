@@ -248,6 +248,7 @@
                         <Icon Name="search" Size="18" />
                         <input type="search" placeholder="@($"Search {TotalCount} games")" aria-label="Search games"
                                @bind="_query" @bind:event="oninput" />
+                        <span class="lobby-match-count" aria-live="polite" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);white-space:nowrap;padding-right:0.35rem;">@ShownCount matches</span>
                     </label>
                     @if (OnSurprise.HasDelegate)
                     {

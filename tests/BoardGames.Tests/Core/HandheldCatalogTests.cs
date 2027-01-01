@@ -221,4 +221,25 @@ public class HandheldCatalogTests
         }
         Assert.Equal(HandheldCatalog.Every.Count, ShelfCatalog.All.Sum(s => s.Items.Count));
     }
+
+    [Fact]
+    public void ManifestAndDocs_StayInSyncWithLiveCatalogCount()
+    {
+        var webRoot = WebRoot();
+        var repoRoot = Directory.GetParent(Directory.GetParent(Directory.GetParent(webRoot)!.FullName)!.FullName)!.FullName;
+        int total = GameCatalog.All.Count + HandheldCatalog.Every.Count;
+        string totalText = total.ToString();
+
+        var manifestJson = File.ReadAllText(Path.Combine(webRoot, "manifest.webmanifest"));
+        using var doc = System.Text.Json.JsonDocument.Parse(manifestJson);
+        var desc = doc.RootElement.GetProperty("description").GetString() ?? "";
+        Assert.Contains(totalText, desc);
+        Assert.True(doc.RootElement.GetProperty("shortcuts").GetArrayLength() >= 27);
+
+        var readme = File.ReadAllText(Path.Combine(repoRoot, "README.md"));
+        Assert.Contains($"**{totalText} ", readme);
+
+        var appRazor = File.ReadAllText(Path.Combine(repoRoot, "src", "BoardGames.App", "Components", "App.razor"));
+        Assert.Contains($"Play {totalText} ", appRazor);
+    }
 }

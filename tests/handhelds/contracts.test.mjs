@@ -212,3 +212,24 @@ test('all 23 newer standalone shelves satisfy metadata and uniqueness contracts'
         }
     }
 });
+
+test('all authored CSS stylesheets under wwwroot contain a prefers-reduced-motion guard (B-440)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve('src/BoardGames.App/wwwroot');
+    const missing = [];
+    function walk(dir) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                if (entry.name === 'lib') continue; // skip vendored libraries
+                walk(full);
+            } else if (entry.name.endsWith('.css')) {
+                const css = fs.readFileSync(full, 'utf8');
+                if (!css.includes('prefers-reduced-motion')) missing.push(path.relative(root, full));
+            }
+        }
+    }
+    walk(root);
+    assert.deepEqual(missing, [], `Missing prefers-reduced-motion guard in: ${missing.join(', ')}`);
+});

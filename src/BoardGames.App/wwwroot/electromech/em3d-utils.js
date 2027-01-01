@@ -35,7 +35,8 @@ function makeProceduralTex(B, scene, key, size, drawFn, cache, mapOpts = null) {
 /** Classifies a semantic material name into calibrated real-world PBR parameters. */
 function pbrProfile(name, hex) {
     const n = String(name || '').toLowerCase();
-    if (/brass|gold|bell|coin|hub|tick/.test(n)) return { metal: 0.92, rough: 0.24, coat: 0.25, tex: null };
+    if (/brass|gold|bell|coin|hub|tick/.test(n)) return { metal: 0.92, rough: 0.24, coat: 0.25, tex: 'brass' };
+    if (/slate|stone|granite|marble/.test(n)) return { metal: 0.04, rough: 0.62, coat: 0.14, tex: 'slate' };
     if (/chrome|silver|iron|steel|rail|prong/.test(n)) return { metal: 0.88, rough: 0.22, coat: 0.2, tex: null };
     if (/wood|oak|walnut|rim|tub|frame|column|trim|floor|shell|table|counter/.test(n) && !/felt|baize|water/.test(n)) {
         return { metal: 0.0, rough: 0.42, coat: 0.55, tex: 'wood', baseHex: hex };
@@ -178,6 +179,23 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
                 }, texCache, { strength: 1.9, minRough: 0.84, maxRough: 0.98, maxAniso: 4 });
                 m.albedoTexture = maps.albedo;
                 if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.55; }
+            } else if (p.tex === 'brass') {
+                const maps = makeProceduralTex(B, scene, `brass-${hex}`, 256, (c, sz) => {
+                    c.fillStyle = hex; c.fillRect(0, 0, sz, sz);
+                    for (let y = 0; y < sz; y += 2) {
+                        const a = 0.03 + (((y * 29) % 10) / 160);
+                        c.fillStyle = y % 4 === 0 ? `rgba(255,248,220,${a})` : `rgba(80,55,15,${a})`;
+                        c.fillRect(0, y, sz, 1);
+                    }
+                }, texCache, { strength: 0.9, minRough: 0.16, maxRough: 0.34, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.32; }
+            } else if (p.tex === 'slate') {
+                const maps = makeProceduralTex(B, scene, `slate-${hex}`, 256, (c, sz) => {
+                    drawNoise(c, sz, hex, '#111827', hex.charCodeAt(1) * 19 + 5, 3200, 0.10);
+                }, texCache, { strength: 2.1, minRough: 0.52, maxRough: 0.78, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.72; }
             }
             if (opts.emissive) {
                 m.emissiveColor = B.Color3.FromHexString(opts.emissive);
@@ -223,6 +241,8 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         scene.render();
     };
     resetBtn.addEventListener('click', (e) => { e.stopPropagation(); applyView(); });
+    const onDblClick = () => applyView();
+    glCanvas.addEventListener('dblclick', onDblClick);
     const onKey = (e) => {
         if (e.key?.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.target?.closest?.('input,textarea,select')) {
             applyView();
@@ -231,8 +251,31 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
     window.addEventListener('keydown', onKey);
     applyView();
 
+    const addStudioTable = (y = -1.6, w = 14, d = 10) => {
+        const slab = box('studio-table', w, 0.5, d, 0, y - 0.25, 0, mat('wood-walnut-table', '#3b2414'));
+        slab.receiveShadows = !!shadowGen;
+        return slab;
+    };
+
+    const addBrassPlaque = (text, x = 0, y = 0, z = 0, w = 2.4, h = 0.55) => {
+        const dt = new B.DynamicTexture(`plaque-${text}`, { width: 512, height: 128 }, scene, true);
+        const c = dt.getContext();
+        c.fillStyle = '#c89b3c'; c.fillRect(0, 0, 512, 128);
+        c.strokeStyle = '#6b4f15'; c.lineWidth = 10; c.strokeRect(8, 8, 496, 112);
+        c.fillStyle = '#1f1606'; c.font = 'bold 46px Georgia, serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(text || ''), 256, 66);
+        dt.update();
+        const pm = new B.StandardMaterial(`plaque-mat-${text}`, scene);
+        pm.diffuseTexture = dt;
+        const p = B.MeshBuilder.CreateBox(`plaque-box-${text}`, { width: w, height: h, depth: 0.08 }, scene);
+        p.position.set(x, y, z);
+        p.material = pm;
+        return p;
+    };
+
     return {
-        B, engine, scene, cam, mat, box, cyl, addGround,
+        B, engine, scene, cam, mat, box, cyl, addGround, addStudioTable, addBrassPlaque,
         castShadow(mesh) { if (shadowGen && mesh) shadowGen.addShadowCaster(mesh); },
         get cameraName() { return views[viewIdx].name; },
         cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(); return views[viewIdx].name; },
@@ -240,6 +283,7 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         dispose() {
             window.removeEventListener('resize', onResize);
             window.removeEventListener('keydown', onKey);
+            glCanvas.removeEventListener('dblclick', onDblClick);
             if (studioEnv) { scene.environmentTexture = null; studioEnv.dispose(); }
             Object.values(texCache).forEach((entry) => {
                 entry?.albedo?.dispose?.();

@@ -1,0 +1,3 @@
+- New: Upgraded `orrery3d.js` with ringed Saturn and Jupiter's orbiting Galilean moons (`B-092`).
+- New: Added procedural brushed-brass & slate PBR texture profiles, `addStudioTable()`, `addBrassPlaque()`, and double-click camera reset to `em3d-utils.js` (`B-005`, `B-008`, `B-011`, `B-013`, `B-018`).
+- Better: Added stale-while-revalidate offline caching for standalone JS/CSS/WebP assets in `sw.js` (`B-415`), a live match counter inside the lobby search bar (`B-372`), an automated `prefers-reduced-motion` CSS guard test (`B-440`), and an automated manifest/doc-drift count verification test.

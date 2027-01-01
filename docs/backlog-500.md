@@ -12,20 +12,20 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-002` Attach tangent-space normal maps to procedural wood grain PBR materials in `em3d-utils.js`.
 - [x] `B-003` Attach roughness maps to procedural wood grain PBR materials in `em3d-utils.js`.
 - [x] `B-004` Attach tangent-space normal maps to felt/baize/plush PBR materials in `em3d-utils.js`.
-- [ ] `B-005` Add procedural brushed-brass anisotropic streak texture to `em3d-utils.js`.
+- [x] `B-005` Add procedural brushed-brass anisotropic streak texture to `em3d-utils.js`.
 - [ ] `B-006` Add procedural knurled-chrome bump texture for arcade joysticks and plungers.
 - [ ] `B-007` Add procedural hammered-copper texture for vintage parlour and horology plates.
-- [ ] `B-008` Add procedural carved-slate micro-grain normal map for Shove Ha'penny & Sundial plinths.
+- [x] `B-008` Add procedural carved-slate micro-grain normal map for Shove Ha'penny & Sundial plinths.
 - [ ] `B-009` Add procedural leatherette cabinet-wrap texture for tabletop & Vectrex housings.
 - [ ] `B-010` Add procedural marble vein normal map for Classics & Craft tabletops.
-- [ ] `B-011` Add reusable `addStudioTable()` mahogany/oak base pedestal helper to `em3d-utils.js`.
+- [x] `B-011` Add reusable `addStudioTable()` mahogany/oak base pedestal helper to `em3d-utils.js`.
 - [ ] `B-012` Add reusable `addGlassCover()` refractive acrylic dome/pane helper to `em3d-utils.js`.
-- [ ] `B-013` Add reusable `addBrassPlaque(text)` engraved DynamicTexture nameplate helper.
+- [x] `B-013` Add reusable `addBrassPlaque(text)` engraved DynamicTexture nameplate helper.
 - [ ] `B-014` Add reusable `addLedBeacon(color)` glowing jewel indicator light helper.
 - [ ] `B-015` Add reusable `addScrewCorners()` brass corner fastener instancing helper.
 - [ ] `B-016` Add camera preset transition easing (smooth lerp) when pressing `V` or `R`.
 - [ ] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
-- [ ] `B-018` Add double-click/double-tap camera reset shortcut inside 3D stages.
+- [x] `B-018` Add double-click/double-tap camera reset shortcut inside 3D stages.
 - [ ] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
 - [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
 - [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
@@ -109,7 +109,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-089` Wire `/sky/` into lobby, cabinet, palette, layout, sitemap, and PWA manifest.
 - [x] `B-090` Add `tests/handhelds/sky.test.mjs` and register in `contracts.test.mjs` & `HandheldCatalogTests.cs`.
 - [x] `B-091` Capture 5 distinct `.webp` previews for `/sky/` and verify SHA-256 uniqueness.
-- [ ] `B-092` Add Saturn ring mesh & Galilean moons orbiting Jupiter inside `orrery3d.js`.
+- [x] `B-092` Add Saturn ring mesh & Galilean moons orbiting Jupiter inside `orrery3d.js`.
 - [ ] `B-093` Add brass hand-crank animation driving gear ratios proportionally in `orrery3d.js`.
 - [ ] `B-094` Add 3D terminator shadow sphere mode for `moon-phase`.
 - [ ] `B-095` Add latitude selector (London, Equator, Sydney, Arctic Circle) to `equinox-tilt`.
@@ -438,7 +438,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-369` Add "Continue Playing" resume strip showing last 3 played games (board + standalone).
 - [ ] `B-370` Add shelf dropdown quick-jump selector inside `ArcadeCabinet.razor` top bar.
 - [ ] `B-371` Add `Alt+←` / `Alt+→` browser-friendly previous/next shelf navigation shortcuts.
-- [ ] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
+- [x] `B-372` Add live matching count badge inside lobby search input (`383 games` → `12 matches`).
 - [ ] `B-373` Add "Clear All Filters" button appearing automatically when 2+ lobby filters are active.
 - [ ] `B-374` Add lobby sort selector (`Featured`, `A–Z`, `Newest`, `Oldest`, `Most Played`).
 - [ ] `B-375` Add lobby grid density toggle (`Comfort` / `Compact` / `List`).
@@ -486,7 +486,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-412` Lazy-decode lobby card `.webp` images with `fetchpriority="low"` below the fold.
 - [ ] `B-413` Add explicit `width="640" height="400"` attributes on `.lobby-card-preview` images (zero CLS!).
 - [ ] `B-414` Add `preconnect` / cache-control tuning for `/lib/babylonjs/babylon.js` (`immutable`, 1 year when versioned).
-- [ ] `B-415` Add `sw.js` stale-while-revalidate caching for standalone shelf JS/CSS/WebP assets (offline play!).
+- [x] `B-415` Add `sw.js` stale-while-revalidate caching for standalone shelf JS/CSS/WebP assets (offline play!).
 - [ ] `B-416` Add offline indicator pill when service worker serves cached standalone game.
 - [ ] `B-417` Add "Install App" prompt card in Settings drawer when `beforeinstallprompt` fires.
 - [ ] `B-418` Add `touch-action: manipulation` on every arcade button eliminating 300ms mobile tap delay.
@@ -511,7 +511,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-437` Add WebGL context-loss recovery toast & automatic 2D canvas fallback across `em3d-utils.js`.
 - [ ] `B-438` Add frame-rate cap toggle (`30 FPS Eco` / `60 FPS`) for battery-powered laptops.
 - [ ] `B-439` Add memory telemetry probe in `window.bgBoard3dCaps` showing active Babylon textures/meshes.
-- [ ] `B-440` Add automated test ensuring every CSS file under `wwwroot/` contains a `prefers-reduced-motion` guard.
+- [x] `B-440` Add automated test ensuring every CSS file under `wwwroot/` contains a `prefers-reduced-motion` guard.
 
 ---
 

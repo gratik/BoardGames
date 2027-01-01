@@ -2,11 +2,12 @@
 import { createEMScene } from '../electromech/em3d-utils.js';
 
 const BODIES = [
-    { name: 'Mercury', r: 1.5, d: 0.24, hex: '#a8a29e', spd: 1.55 },
-    { name: 'Venus', r: 2.1, d: 0.34, hex: '#fcd34d', spd: 1.1 },
-    { name: 'Earth', r: 2.75, d: 0.38, hex: '#38bdf8', spd: 0.85 },
-    { name: 'Mars', r: 3.35, d: 0.28, hex: '#f97316', spd: 0.62 },
-    { name: 'Jupiter', r: 4.15, d: 0.62, hex: '#fbbf24', spd: 0.36 },
+    { name: 'Mercury', r: 1.45, d: 0.24, hex: '#a8a29e', spd: 1.55 },
+    { name: 'Venus', r: 2.02, d: 0.34, hex: '#fcd34d', spd: 1.1 },
+    { name: 'Earth', r: 2.65, d: 0.38, hex: '#38bdf8', spd: 0.85 },
+    { name: 'Mars', r: 3.22, d: 0.28, hex: '#f97316', spd: 0.62 },
+    { name: 'Jupiter', r: 3.92, d: 0.60, hex: '#fbbf24', spd: 0.36, moons: 2 },
+    { name: 'Saturn', r: 4.78, d: 0.50, hex: '#fde68a', spd: 0.24, ring: true },
 ];
 
 export async function mountOrrery3D(container) {
@@ -34,7 +35,23 @@ export async function mountOrrery3D(container) {
         track.material = mat('brass-track', '#8a6d33');
         const sphere = B.MeshBuilder.CreateSphere(`pl-${b.name}`, { diameter: b.d }, scene);
         sphere.material = mat(`porcelain-${b.name}`, b.hex);
-        return { ...b, sphere, phase: i * 1.18 + 0.4 };
+        let saturnRing = null;
+        if (b.ring) {
+            saturnRing = B.MeshBuilder.CreateTorus(`saturn-ring`, { diameter: b.d * 2.1, thickness: 0.085, tessellation: 48 }, scene);
+            saturnRing.scaling.y = 0.2;
+            saturnRing.rotation.x = 0.38;
+            saturnRing.parent = sphere;
+            saturnRing.material = mat('brass-saturn-ring', '#e7cfa0');
+        }
+        const moons = [];
+        if (b.moons) {
+            for (let mi = 0; mi < b.moons; mi++) {
+                const m = B.MeshBuilder.CreateSphere(`moon-${b.name}-${mi}`, { diameter: 0.11 }, scene);
+                m.material = mat('ivory-moon', mi === 0 ? '#fef3c7' : '#cbd5e1');
+                moons.push({ mesh: m, radius: 0.48 + mi * 0.18, speed: 2.6 - mi * 0.9, phase: mi * 2.2 });
+            }
+        }
+        return { ...b, sphere, moons, phase: i * 1.18 + 0.4 };
     });
 
     const ring = B.MeshBuilder.CreateTorus('highlight-ring', { diameter: 0.72, thickness: 0.055, tessellation: 32 }, scene);
@@ -50,6 +67,14 @@ export async function mountOrrery3D(container) {
             for (const p of planets) {
                 const a = p.phase + t * p.spd;
                 p.sphere.position.set(Math.cos(a) * p.r, 0.45, Math.sin(a) * p.r);
+                for (const m of p.moons) {
+                    const ma = m.phase + t * m.speed;
+                    m.mesh.position.set(
+                        p.sphere.position.x + Math.cos(ma) * m.radius,
+                        0.45 + Math.sin(ma * 0.7) * 0.08,
+                        p.sphere.position.z + Math.sin(ma) * m.radius,
+                    );
+                }
                 if (p.name === targetName) {
                     ring.position.copyFrom(p.sphere.position);
                     ring.scaling.setAll(p.d * 2.2);
