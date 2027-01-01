@@ -42,6 +42,12 @@ export function createRuneStone({ mode = 'a' } = {}) {
                 hint.style.cssText = 'font-size:0.84rem;color:#fed7aa;';
                 hint.textContent = `Traditional gloss: ${cur.meaning}`;
                 host.appendChild(hint);
+            } else {
+                const ogham = document.createElement('div');
+                ogham.style.cssText = 'font-size:0.9rem;color:#fde68a;font-family:ui-monospace,monospace;letter-spacing:0.15em;';
+                const oghamStr = ['ᚁ', 'ᚃ', 'ᚆ', 'ᚉ', 'ᚍ'][idx % 5];
+                ogham.textContent = `Ogham edge: ᚛${oghamStr}᚜`;
+                host.appendChild(ogham);
             }
             if (over) return;
             const grid = document.createElement('div');

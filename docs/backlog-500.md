@@ -77,22 +77,22 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-062` Capture 5 distinct `.webp` previews for `/scripts/` and verify SHA-256 uniqueness.
 - [x] `B-063` Add live Web Audio telegraph sidetone oscillator modulation & WPM speed slider to `morse-key`.
 - [x] `B-064` Add full alphabet reference drawer inside `braille-cell`.
-- [ ] `B-065` Add animated Chappe wooden rooftop semaphore tower mode to `semaphore-arms`.
+- [x] `B-065` Add animated Chappe wooden rooftop semaphore tower mode to `semaphore-arms`.
 - [x] `B-066` Add carved granite normal map lighting to `tablet3d.js` cuneiform wedge impressions.
-- [ ] `B-067` Add Sumerian base-60 sexagesimal number challenge mode to `cuneiform-clay`.
-- [ ] `B-068` Add Ogham notched-edge wood branch mode to `rune-stone`.
+- [x] `B-067` Add Sumerian base-60 sexagesimal number challenge mode to `cuneiform-clay`.
+- [x] `B-068` Add Ogham notched-edge wood branch mode to `rune-stone`.
 - [x] `B-069` Add Egyptian hieroglyph phonetic cartouche game idea (`cartouche-read`).
 - [x] `B-070` Add Mayan vigesimal dot-bar calendar numeral game idea (`maya-glyph`).
 - [x] `B-071` Add Greek Attic/Ionic numeral decoder game idea (`attic-num`).
 - [x] `B-072` Add Phoenician maritime abjad trade-tablet game idea (`phoenician-log`).
-- [ ] `B-073` Add Linear B palace inventory tally game idea (`linear-tally`).
-- [ ] `B-074` Add NATO phonetic alphabet voice-readout drill (`nato-spell`).
-- [ ] `B-075` Add 19th-century polygraph Pigpen cipher engraving game (`pigpen-cut`).
-- [ ] `B-076` Add Playfair digraph cipher grid puzzle (`playfair-grid`).
-- [ ] `B-077` Add Enigma 3-rotor simplified educational demo (`rotor-step`).
-- [ ] `B-078` Add printable PDF/HTML reference sheets for Morse, Braille, Semaphore, and Futhark.
+- [x] `B-073` Add Linear B palace inventory tally game idea (`linear-tally`).
+- [x] `B-074` Add NATO phonetic alphabet voice-readout drill (`nato-spell`).
+- [x] `B-075` Add 19th-century polygraph Pigpen cipher engraving game (`pigpen-cut`).
+- [x] `B-076` Add Playfair digraph cipher grid puzzle (`playfair-grid`).
+- [x] `B-077` Add Enigma 3-rotor simplified educational demo (`rotor-step`).
+- [x] `B-078` Add printable PDF/HTML reference sheets for Morse, Braille, Semaphore, and Futhark.
 - [x] `B-079` Add keyboard-only dot/dash keying (`F`/`J` or `Space`) for `morse-key`.
-- [ ] `B-080` Add touch chord dot buttons for `braille-cell`.
+- [x] `B-080` Add touch chord dot buttons for `braille-cell`.
 
 ---
 

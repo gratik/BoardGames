@@ -8,8 +8,8 @@ function byId(id) {
     return g;
 }
 
-test('scripts catalog has all 9 ancient writing & code games with metadata', () => {
-    assert.equal(GAMES.length, 9);
+test('scripts catalog has all 14 ancient writing & code games with metadata', () => {
+    assert.equal(GAMES.length, 14);
     for (const g of GAMES) {
         assert.ok(g.id && g.name && g.tagline && g.controls && g.about, g.id);
         assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
@@ -69,4 +69,23 @@ test('attic-num and phoenician-log validate acrophonic numbers and abjad names',
     const pl = byId('phoenician-log').create({ mode: 'b' });
     assert.equal(pl.guess(pl.current.name), true);
     assert.equal(pl.score, 160);
+});
+
+test('remaining #319 games (linear-tally, nato-spell, pigpen-cut, playfair-grid, rotor-step) and Braille chords work', () => {
+    const bc = byId('braille-cell').create({ mode: 'a' });
+    assert.equal(bc.toggleDot(0), true); // dot 1 = A
+    assert.equal(bc.score, 120);
+
+    const lt = byId('linear-tally').create({ mode: 'a' });
+    assert.equal(lt.guess(lt.current.value), true);
+    const ns = byId('nato-spell').create({ mode: 'a' });
+    assert.equal(ns.guess(ns.current.word), true);
+    const pp = byId('pigpen-cut').create({ mode: 'a' });
+    assert.equal(pp.guess(pp.current.ch), true);
+    const pf = byId('playfair-grid').create({ mode: 'a' });
+    assert.equal(pf.guess(pf.current.answer), true);
+    const rs = byId('rotor-step').create({ mode: 'a' });
+    const c1 = rs.encode('A');
+    const c2 = rs.encode('A');
+    assert.notEqual(c1, c2, 'rotor shift must advance on every keypress');
 });

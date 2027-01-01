@@ -17,6 +17,7 @@ const ALPHABET = [
 export function createBrailleCell({ mode = 'a' } = {}) {
     let idx = 0;
     let score = 0;
+    let chord = [0, 0, 0, 0, 0, 0];
     let over = false;
     let message = 'Read the raised six-dot Braille cell (columns 1–3 left, 4–6 right).';
 
@@ -26,6 +27,16 @@ export function createBrailleCell({ mode = 'a' } = {}) {
         get roundLabel() { return over ? 'Complete' : `Cell ${idx + 1}/${CELLS.length}`; },
         get over() { return over; },
         get current() { return CELLS[idx]; },
+        get chord() { return [...chord]; },
+        toggleDot(d) {
+            if (over || d < 0 || d > 5) return;
+            chord[d] = chord[d] ? 0 : 1;
+            if (chord.every((v, i) => v === CELLS[idx].dots[i])) {
+                chord = [0, 0, 0, 0, 0, 0];
+                return this.guess(CELLS[idx].ch);
+            }
+            return false;
+        },
         get message() { return message; },
         guess(ch) {
             if (over) return false;
@@ -59,6 +70,18 @@ export function createBrailleCell({ mode = 'a' } = {}) {
                 grid.appendChild(b);
             }
             host.appendChild(grid);
+            const chordBar = document.createElement('div');
+            chordBar.style.cssText = 'display:flex;gap:0.3rem;flex-wrap:wrap;justify-content:center;margin-top:0.3rem;';
+            for (let d = 0; d < 6; d++) {
+                const cb = document.createElement('button');
+                cb.type = 'button'; cb.className = 'sc-btn';
+                cb.style.cssText = `font-size:0.74rem;padding:0.25rem 0.5rem;${chord[d] ? 'background:#d97706;color:#111;' : ''}`;
+                cb.textContent = `Dot ${d + 1}`;
+                cb.setAttribute('aria-pressed', String(!!chord[d]));
+                cb.addEventListener('click', () => { playTone?.(420 + d * 60, 0.05); this.toggleDot(d); redraw(); });
+                chordBar.appendChild(cb);
+            }
+            host.appendChild(chordBar);
             const ref = document.createElement('details');
             ref.style.cssText = 'margin-top:0.5rem;font-size:0.78rem;color:#cbd5e1;max-width:340px;';
             const sum = document.createElement('summary');

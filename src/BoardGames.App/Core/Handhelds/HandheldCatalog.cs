@@ -399,6 +399,11 @@ public static class HandheldCatalog
         new("maya-glyph", "Maya Numerals", "Decode Classic Maya vigesimal carved stone shell, dot, and bar numerals.", "scripts"),
         new("attic-num", "Attic Numerals", "Read Classical Athenian acrophonic stone numeral inscriptions (Π, Δ, Η, Χ).", "scripts"),
         new("phoenician-log", "Phoenician Log", "Read ancient Phoenician merchant abjad signs that evolved into our modern alphabet.", "scripts"),
+        new("linear-tally", "Linear B Tally", "Count Mycenaean clay palace inventory marks (○=100, —=10, |=1).", "scripts"),
+        new("nato-spell", "NATO Phonetic", "Drill the 1956 ICAO/NATO aviation and maritime radiotelephony spelling alphabet.", "scripts"),
+        new("pigpen-cut", "Pigpen Cipher", "Crack classic geometric tic-tac-toe and X-grid substitution cipher marks.", "scripts"),
+        new("playfair-grid", "Playfair Grid", "Encode letter pairs using Charles Wheatstone’s 1854 5×5 Playfair cipher rules.", "scripts"),
+        new("rotor-step", "Rotor Cipher", "Step three linked rotating cipher drums and watch every keypress change shift.", "scripts"),
     ];
 
     /// <summary>Astronomy &amp; sky observatory (Brass Orrery, Lunar Phase Dial, Equinox Tilt, Meteor Calendar, Gravity Scale).</summary>

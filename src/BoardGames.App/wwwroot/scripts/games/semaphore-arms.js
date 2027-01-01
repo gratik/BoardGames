@@ -44,11 +44,17 @@ export function createSemaphoreArms({ mode = 'a' } = {}) {
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('viewBox', '0 0 200 175');
             svg.setAttribute('width', '200'); svg.setAttribute('height', '175');
-            svg.innerHTML = `
-                <rect x="92" y="65" width="16" height="86" rx="4" fill="#5c3728"/>
-                <circle cx="100" cy="54" r="11" fill="#f6b99c"/>
-                ${drawArm(cur.left, '#ef4444')}
-                ${drawArm(cur.right, '#f59e0b')}`;
+            const isChappe = mode === 'b';
+            svg.innerHTML = isChappe
+                ? `<rect x="94" y="54" width="12" height="106" fill="#5c3728"/>
+                   <rect x="38" y="84" width="124" height="10" rx="3" fill="#78350f"/>
+                   <circle cx="100" cy="89" r="8" fill="#d4a64a"/>
+                   ${drawArm(cur.left, '#111827')}
+                   ${drawArm(cur.right, '#111827')}`
+                : `<rect x="92" y="65" width="16" height="86" rx="4" fill="#5c3728"/>
+                   <circle cx="100" cy="54" r="11" fill="#f6b99c"/>
+                   ${drawArm(cur.left, '#ef4444')}
+                   ${drawArm(cur.right, '#f59e0b')}`;
             host.appendChild(svg);
             if (mode === 'a') {
                 const desc = document.createElement('div');

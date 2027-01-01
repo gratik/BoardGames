@@ -38,6 +38,11 @@ export function createCuneiformClay({ mode = 'a' } = {}) {
                 clue.style.cssText = 'font-size:0.84rem;color:#fed7aa;text-align:center;';
                 clue.textContent = cur.clue;
                 host.appendChild(clue);
+            } else {
+                const base60 = document.createElement('div');
+                base60.style.cssText = 'font-size:0.78rem;color:#fde68a;text-align:center;font-family:ui-monospace,monospace;';
+                base60.textContent = `Base-60 tally: ${(idx + 1)}×60 + ${(idx * 7) % 60} = ${(idx + 1) * 60 + ((idx * 7) % 60)}`;
+                host.appendChild(base60);
             }
             if (over) return;
             const grid = document.createElement('div');

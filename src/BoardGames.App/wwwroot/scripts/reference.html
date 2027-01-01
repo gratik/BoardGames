@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Printable Reference Sheets — Morse, Braille, Semaphore &amp; Futhark</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Georgia, serif; background: #fbf8f1; color: #1c1917; max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+    header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #92400e; padding-bottom: 0.75rem; margin-bottom: 1.25rem; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 1.25rem 0 0.5rem; color: #78350f; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.45rem; }
+    .cell { border: 1px solid #d6c6a5; border-radius: 6px; padding: 0.35rem 0.5rem; background: #fffdf8; font-family: ui-monospace, monospace; font-size: 0.88rem; display: flex; justify-content: space-between; }
+    .btn { padding: 0.4rem 0.9rem; border: 1px solid #92400e; border-radius: 6px; background: #fff; cursor: pointer; font: 700 0.85rem system-ui; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ancient Writing &amp; Signal Reference Sheets</h1>
+    <div class="no-print">
+      <button class="btn" onclick="window.print()">Print Sheet</button>
+      <a class="btn" href="./index.html" style="text-decoration:none;color:inherit;margin-left:0.4rem;">← Back</a>
+    </div>
+  </header>
+
+  <h2>1. International Morse Code (1838 / 1865)</h2>
+  <div class="grid">
+    <div class="cell"><b>A</b><span>·—</span></div><div class="cell"><b>B</b><span>—···</span></div><div class="cell"><b>C</b><span>—·—·</span></div><div class="cell"><b>D</b><span>—··</span></div>
+    <div class="cell"><b>E</b><span>·</span></div><div class="cell"><b>F</b><span>··—·</span></div><div class="cell"><b>G</b><span>——·</span></div><div class="cell"><b>H</b><span>····</span></div>
+    <div class="cell"><b>I</b><span>··</span></div><div class="cell"><b>J</b><span>·———</span></div><div class="cell"><b>K</b><span>—·—</span></div><div class="cell"><b>L</b><span>·—··</span></div>
+    <div class="cell"><b>M</b><span>——</span></div><div class="cell"><b>N</b><span>—·</span></div><div class="cell"><b>O</b><span>———</span></div><div class="cell"><b>P</b><span>·——·</span></div>
+    <div class="cell"><b>Q</b><span>——·—</span></div><div class="cell"><b>R</b><span>·—·</span></div><div class="cell"><b>S</b><span>···</span></div><div class="cell"><b>T</b><span>—</span></div>
+    <div class="cell"><b>U</b><span>··—</span></div><div class="cell"><b>V</b><span>···—</span></div><div class="cell"><b>W</b><span>·——</span></div><div class="cell"><b>X</b><span>—··—</span></div>
+    <div class="cell"><b>Y</b><span>—·——</span></div><div class="cell"><b>Z</b><span>——··</span></div>
+  </div>
+
+  <h2>2. Louis Braille Six-Dot Alphabet (1824)</h2>
+  <div class="grid">
+    <div class="cell"><b>A</b><span>⠁</span></div><div class="cell"><b>B</b><span>⠃</span></div><div class="cell"><b>C</b><span>⠉</span></div><div class="cell"><b>D</b><span>⠙</span></div>
+    <div class="cell"><b>E</b><span>⠑</span></div><div class="cell"><b>F</b><span>⠋</span></div><div class="cell"><b>G</b><span>⠛</span></div><div class="cell"><b>H</b><span>⠓</span></div>
+    <div class="cell"><b>I</b><span>⠊</span></div><div class="cell"><b>J</b><span>⠚</span></div><div class="cell"><b>K</b><span>⠅</span></div><div class="cell"><b>L</b><span>⠇</span></div>
+    <div class="cell"><b>M</b><span>⠍</span></div><div class="cell"><b>N</b><span>⠝</span></div><div class="cell"><b>O</b><span>⠕</span></div><div class="cell"><b>P</b><span>⠏</span></div>
+    <div class="cell"><b>Q</b><span>⠟</span></div><div class="cell"><b>R</b><span>⠗</span></div><div class="cell"><b>S</b><span>⠎</span></div><div class="cell"><b>T</b><span>⠞</span></div>
+    <div class="cell"><b>U</b><span>⠥</span></div><div class="cell"><b>V</b><span>⠧</span></div><div class="cell"><b>W</b><span>⠺</span></div><div class="cell"><b>X</b><span>⠭</span></div>
+    <div class="cell"><b>Y</b><span>⠽</span></div><div class="cell"><b>Z</b><span>⠵</span></div>
+  </div>
+
+  <h2>3. Optical Semaphore Key Angles (1792 / 1860s)</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+    <div class="cell"><b>A</b><span>135° / 180°</span></div>
+    <div class="cell"><b>B</b><span>90° / 180°</span></div>
+    <div class="cell"><b>D</b><span>0° / 180°</span></div>
+    <div class="cell"><b>N</b><span>135° / 225°</span></div>
+    <div class="cell"><b>R</b><span>90° / 270°</span></div>
+  </div>
+
+  <h2>4. Elder Futhark Runes (c. 150 CE)</h2>
+  <div class="grid">
+    <div class="cell"><b>ᚠ</b><span>Fehu (F)</span></div>
+    <div class="cell"><b>ᚨ</b><span>Ansuz (A)</span></div>
+    <div class="cell"><b>ᚱ</b><span>Raido (R)</span></div>
+    <div class="cell"><b>ᛊ</b><span>Sowilo (S)</span></div>
+    <div class="cell"><b>ᛏ</b><span>Tiwaz (T)</span></div>
+  </div>
+</body>
+</html>
