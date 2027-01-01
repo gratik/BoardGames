@@ -36,6 +36,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "studio" => "Art",
         "atlas" => "Map",
         "theory" => "Ear",
+        "clocks" => "Clk",
+        "craft" => "Geo",
         _ => "LCD",
     };
 
@@ -62,6 +64,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "studio" => "Art & optical studio",
         "atlas" => "World atlas",
         "theory" => "Music theory",
+        "clocks" => "Clocks & timers",
+        "craft" => "Geometric craft",
         _ => "Handheld",
     };
 
@@ -92,6 +96,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "studio" => "studio art pixel mosaic lite brite pegs spirograph gear symmetry tile color colour mix rgb bauhaus optical",
             "atlas" => "atlas world map geography flag capital time zone utc meridian globe latitude continent",
             "theory" => "music theory ear training interval scale piano keyboard chord triad clef staff treble metronome bpm tempo",
+            "clocks" => "clock clocks watch timer sundial shadow gnomon stopwatch chronograph chess clock metronome bpm roman dial",
+            "craft" => "craft tangram pentomino polyomino fold mirror paper symmetry mosaic hex tile quilt patch geometry",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -424,7 +430,27 @@ public static class HandheldCatalog
         new("tempo-match", "Tempo Match", "Listen to the steady brass metronome tick and slide the BPM dial right onto its true tempo!", "theory"),
     ];
 
-    /// <summary>All electronic games across all 21 standalone shelves.</summary>
+    /// <summary>Vintage clocks &amp; precision timers (Analog Dial Quiz, Sundial Shadow, Stopwatch Split, Chess Clock Duel, Metronome Polyrhythm).</summary>
+    public static IReadOnlyList<Handheld> Clocks { get; } =
+    [
+        new("analog-read", "Analog Dial Quiz", "Read brushed-brass hour and minute hands across Arabic and Roman clock faces.", "clocks"),
+        new("sundial-arc", "Sundial Shadow", "Read the moving gnomon shadow across a rotatable 3D brass horizontal sundial.", "clocks"),
+        new("stop-split", "Stopwatch Split", "Trigger the mechanical flyback needle on exact tenths-of-a-second splits.", "clocks"),
+        new("chess-tempo", "Chess Clock Duel", "Alternate twin mechanical brass levers before either side’s red flag falls.", "clocks"),
+        new("metronome-beat", "Metronome Polyrhythm", "Match the swinging pyramid pendulum weight across 4/4 march and 3/4 waltz meters.", "clocks"),
+    ];
+
+    /// <summary>Geometric craft &amp; tangram desk (Tangram Silhouette, Pentomino Tray, Paper Fold Mirror, Hex Mosaic, Quilt Patch).</summary>
+    public static IReadOnlyList<Handheld> Craft { get; } =
+    [
+        new("tangram-fit", "Tangram Silhouette", "Rotate and lock all seven classic tan polygons to complete traditional silhouettes.", "craft"),
+        new("pentomino-pack", "Pentomino Tray", "Match classic 5-square polyominoes inside a birch peg tray.", "craft"),
+        new("fold-mirror", "Paper Fold Mirror", "Count how many symmetrical cutouts appear when a folded square unfolds.", "craft"),
+        new("hex-mosaic", "Hex Mosaic", "Align encaustic hexagonal tiles into a seamless Victorian rosette ring.", "craft"),
+        new("quilt-block", "Quilt Patch", "Rotate amber-and-teal half-square triangles into classic Pinwheel and Star blocks.", "craft"),
+    ];
+
+    /// <summary>All electronic games across all 23 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas, .. Theory, .. Clocks, .. Craft];
 }

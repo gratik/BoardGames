@@ -57,6 +57,12 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
             { name: 'Front Deck', alpha: -Math.PI / 2, beta: 1.38, radius: 11.0, targetY: 0.4, targetZ: 0 },
             { name: 'Back Case', alpha: Math.PI / 2 - 0.35, beta: 1.18, radius: 11.6, targetY: 0.4, targetZ: 0 },
         ]
+        : kind === 'vectrex'
+        ? [
+            { name: 'Vectrex 3/4', alpha: -Math.PI / 2 + 0.48, beta: 1.24, radius: 12.2, targetY: 0.25, targetZ: 0 },
+            { name: 'CRT Front', alpha: -Math.PI / 2, beta: 1.44, radius: 11.4, targetY: 0.25, targetZ: 0 },
+            { name: 'Rear Vent', alpha: Math.PI / 2 - 0.38, beta: 1.22, radius: 12.4, targetY: 0.25, targetZ: 0 },
+        ]
         : [
             { name: 'Handheld 3/4', alpha: -Math.PI / 2 + 0.42, beta: 1.24, radius: 9.8, targetY: 0, targetZ: 0 },
             { name: 'Faceplate', alpha: -Math.PI / 2, beta: 1.48, radius: 9.2, targetY: 0, targetZ: 0 },
@@ -70,7 +76,53 @@ export function openCabinetShowcase3D({ kind = 'handheld', name = 'Cabinet', she
         if (gl) { gl.style.width = '100%'; gl.style.height = '100%'; gl.style.display = 'block'; }
         ctx.addGround?.(-3.0, 22);
 
-        if (kind === 'tabletop') {
+        if (kind === 'vectrex') {
+            // Iconic 1982 GCE Vectrex tall charcoal CRT cabinet + docked 4-button controller pod (#304).
+            const mChar = mat('iron-shell', '#1e2125');
+            const mDark = mat('iron-bezel', '#0c0e10');
+            const mTrim = mat('brass-trim', '#b9aa76');
+            const mSilver = mat('chrome-plate', '#b7bec6');
+            const mLed = mat('led-red', '#ef4444', { emissive: '#ef4444' });
+            const tint = cleanHex(shell.overlay, '#4ade80');
+            const mOverlay = mat('glass-crt', tint, { emissive: tint });
+
+            // Deep tall CRT housing + rear tube hump + top carry handle recess
+            const body = box('vx-body', 4.3, 5.4, 3.6, 0, 0.3, 0.55, mChar);
+            ctx.castShadow?.(body);
+            box('vx-rear', 3.4, 4.1, 1.3, 0, 0.45, 2.75, mDark);
+            box('vx-base', 4.5, 0.45, 3.9, 0, -2.55, 0.5, mDark);
+            // Gold header pinstripe + recessed speaker louvers
+            box('vx-strip', 4.2, 0.08, 0.08, 0, 2.38, -1.27, mTrim);
+            for (const sx of [-1.45, -1.1, 1.1, 1.45]) {
+                box(`vx-spk-${sx}`, 0.22, 0.35, 0.08, sx, 2.66, -1.27, mDark);
+            }
+            // Front power LED + bezel + curved 3:4 phosphor CRT screen
+            box('vx-bezel', 3.65, 4.05, 0.26, 0, 0.22, -1.28, mDark);
+            const led = B.MeshBuilder.CreateSphere('vx-led', { diameter: 0.14 }, scene);
+            led.position.set(1.45, -1.56, -1.42); led.material = mLed;
+            const scr = box('vx-screen', 2.75, 3.45, 0.08, 0, 0.28, -1.40, mOverlay);
+            if (screenSrc) {
+                try {
+                    const tex = new B.Texture(screenSrc, scene);
+                    const sm = new B.StandardMaterial('vx-scr-tex', scene);
+                    sm.emissiveTexture = tex; sm.diffuseTexture = tex; sm.disableLighting = true;
+                    scr.material = sm;
+                } catch { /* ignore */ }
+            }
+            // Docked detachable 4-button controller pod with brushed silver deck & analog stick
+            const pod = box('vx-pod', 4.2, 0.62, 1.85, 0, -2.1, -2.1, mChar);
+            ctx.castShadow?.(pod);
+            box('vx-pod-deck', 3.95, 0.08, 1.62, 0, -1.78, -2.1, mSilver);
+            cyl('vx-stick-base', 0.66, 0.12, -1.15, -1.72, -2.1, mDark, null, 20);
+            cyl('vx-stick-shaft', 0.12, 0.56, -1.15, -1.44, -2.1, mSilver, null, 12);
+            const knob = B.MeshBuilder.CreateSphere('vx-knob', { diameter: 0.34 }, scene);
+            knob.position.set(-1.15, -1.16, -2.1); knob.material = mDark;
+            [0.25, 0.72, 1.19, 1.66].forEach((bx, idx) => {
+                cyl(`vx-btn-${idx}`, 0.36, 0.16, bx, -1.71, -2.1, idx === 3 ? mat('btn-blue', '#93c5fd') : mDark, null, 20);
+            });
+            // Coiled cord hint connecting pod to front bay
+            cyl('vx-cord', 0.1, 0.85, -1.6, -2.25, -1.25, mDark, null, 10).rotation.x = Math.PI / 2;
+        } else if (kind === 'tabletop') {
             const mBody = mat('wood-body', cleanHex(shell.body, '#2f3542'));
             const mDark = mat('trim-dark', cleanHex(shell.bodyDark, '#15181e'));
             const mTrim = mat('gold-trim', cleanHex(shell.trim, '#f0a32e'));

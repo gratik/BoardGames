@@ -326,11 +326,20 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             return;
         }
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 720 } });
-        foreach (var id in new[] { "flying-lessons", "lantern-deep", "star-sapper" })
+        // One representative from every single standalone shelf (all 23 shelves, #306).
+        string[] reps = [
+            "flying-lessons", "lantern-deep", "star-sapper", "claw-crane",
+            "hangman", "crokinole", "paper-soccer", "chime-memory",
+            "whitewash-towers", "table-golf", "lights-out", "brick-wall",
+            "reaction-lab", "caesar-crack", "orbit-sling", "duck-pond",
+            "compass-rose", "teletype-race", "pixel-mosaic", "flag-match",
+            "interval-ear", "analog-read", "tangram-fit",
+        ];
+        foreach (var id in reps)
         {
             await page.GotoAsync($"{_baseUrl}/?arcade={id}");
             await page.Locator("#arcade-cabinet-frame").WaitForAsync();
-            await page.WaitForTimeoutAsync(1200);
+            await page.WaitForTimeoutAsync(900);
             var hasNestedScroll = await page.EvaluateAsync<bool>(@"() => {
                 const f = document.getElementById('arcade-cabinet-frame');
                 if (!f || !f.contentDocument) return true;

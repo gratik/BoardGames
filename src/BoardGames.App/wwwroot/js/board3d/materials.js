@@ -129,7 +129,7 @@ export function drawNoise(ctx, size, base, speck, seed, count = 4000, alpha = 0.
 }
 
 // Converts a grayscale luminance canvas into a tangent-space normal map + optional roughness map.
-function buildMapsFromCanvas(B, scene, key, sourceCtx, size, { strength = 1.6, minRough = 0.28, maxRough = 0.62, invertRough = false, maxAniso = 8 } = {}) {
+export function buildMapsFromCanvas(B, scene, key, sourceCtx, size, { strength = 1.6, minRough = 0.28, maxRough = 0.62, invertRough = false, maxAniso = 8 } = {}) {
     const src = sourceCtx.getImageData(0, 0, size, size).data;
     const h = new Float32Array(size * size);
     for (let i = 0, p = 0; i < h.length; i++, p += 4) {

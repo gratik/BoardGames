@@ -1,6 +1,6 @@
 // Shared PBR + Studio HDR + Interactive Orbit helper for all 35 standalone 3D Babylon.js cabinets.
 import { createStudioEnvironment } from '../js/board3d/environment.js';
-import { drawWoodGrain, drawNoise } from '../js/board3d/materials.js';
+import { drawWoodGrain, drawNoise, buildMapsFromCanvas } from '../js/board3d/materials.js';
 
 export function loadBabylon() {
     if (window.BABYLON) return Promise.resolve(window.BABYLON);
@@ -14,14 +14,22 @@ export function loadBabylon() {
     });
 }
 
-function makeProceduralTex(B, scene, key, size, drawFn, cache) {
+function makeProceduralTex(B, scene, key, size, drawFn, cache, mapOpts = null) {
     if (cache[key]) return cache[key];
     const dt = new B.DynamicTexture(`tex-${key}`, { width: size, height: size }, scene, true);
     const ctx = dt.getContext();
     drawFn(ctx, size);
     dt.update();
-    cache[key] = dt;
-    return dt;
+    const entry = { albedo: dt, normal: null, rough: null };
+    if (mapOpts && typeof buildMapsFromCanvas === 'function') {
+        try {
+            const maps = buildMapsFromCanvas(B, scene, key, ctx, size, mapOpts);
+            entry.normal = maps.normalTex;
+            entry.rough = maps.roughTex;
+        } catch { /* fallback to albedo only */ }
+    }
+    cache[key] = entry;
+    return entry;
 }
 
 /** Classifies a semantic material name into calibrated real-world PBR parameters. */
@@ -158,13 +166,18 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
                 m.clearCoat.roughness = Math.max(0.08, p.rough * 0.35);
             }
             if (p.tex === 'wood') {
-                m.albedoTexture = makeProceduralTex(B, scene, `wood-${hex}`, 256, (c, sz) => {
+                const maps = makeProceduralTex(B, scene, `wood-${hex}`, 256, (c, sz) => {
                     drawWoodGrain(c, sz, hex, '#2b1608', hex.charCodeAt(1) * 13 + 7, 72);
-                }, texCache);
+                }, texCache, { strength: 1.5, minRough: 0.30, maxRough: 0.56, invertRough: true, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.65; }
+                if (maps.rough) { m.metallicTexture = maps.rough; m.useRoughnessFromMetallicTextureGreen = true; m.useRoughnessFromMetallicTextureAlpha = false; }
             } else if (p.tex === 'felt') {
-                m.albedoTexture = makeProceduralTex(B, scene, `felt-${hex}`, 256, (c, sz) => {
+                const maps = makeProceduralTex(B, scene, `felt-${hex}`, 256, (c, sz) => {
                     drawNoise(c, sz, hex, '#000000', hex.charCodeAt(2) * 17 + 3, 2800, 0.08);
-                }, texCache);
+                }, texCache, { strength: 1.9, minRough: 0.84, maxRough: 0.98, maxAniso: 4 });
+                m.albedoTexture = maps.albedo;
+                if (maps.normal) { m.bumpTexture = maps.normal; m.bumpTexture.level = 0.55; }
             }
             if (opts.emissive) {
                 m.emissiveColor = B.Color3.FromHexString(opts.emissive);
@@ -228,7 +241,11 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
             window.removeEventListener('resize', onResize);
             window.removeEventListener('keydown', onKey);
             if (studioEnv) { scene.environmentTexture = null; studioEnv.dispose(); }
-            Object.values(texCache).forEach((t) => t.dispose?.());
+            Object.values(texCache).forEach((entry) => {
+                entry?.albedo?.dispose?.();
+                entry?.normal?.dispose?.();
+                entry?.rough?.dispose?.();
+            });
             orbitHud.remove();
             scene.dispose();
             engine.dispose();

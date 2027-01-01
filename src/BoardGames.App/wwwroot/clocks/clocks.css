@@ -1,0 +1,74 @@
+/* Vintage Clocks & Precision Timers — aged walnut, brushed brass, enamel dial */
+body { background: radial-gradient(circle at 50% 0%, #2a1f14 0%, #0f0b08 75%); color: #f6efe2; }
+
+.ck-studio {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #c99b44;
+    background: linear-gradient(180deg, #241911 0%, #130d09 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(252, 211, 128, 0.25);
+}
+
+.ck-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.ck-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #f6d57a; letter-spacing: 0.02em; }
+.ck-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ck-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #9c7432;
+    background: #0e0906;
+    color: #fde68a;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.ck-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.ck-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #8a6932;
+    background: #2f2116;
+    color: #f6efe2;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ck-btn:hover { border-color: #f6d57a; }
+.ck-btn.is-active, .ck-btn.primary { background: #c99b44; border-color: #fde68a; color: #160f08; }
+
+.ck-stage {
+    position: relative;
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #594126;
+    background: #0d0907;
+    padding: 0.9rem;
+    overflow: hidden;
+}
+.ck-stage .claw3d-canvas { width: 100%; max-width: 540px; height: 280px; border-radius: 8px; cursor: pointer; display: block; }
+.ck-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
+
+.ck-choices { display: grid; grid-template-columns: repeat(2, minmax(128px, 1fr)); gap: 0.5rem; width: 100%; max-width: 340px; }
+.ck-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; }
+.ck-face { filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5)); }
+.ck-readout { font-family: ui-monospace, monospace; font-size: 2rem; font-weight: 800; color: #fde68a; letter-spacing: 0.04em; }
+.ck-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; max-width: 440px; }
+.ck-clock-box {
+    padding: 0.9rem; border-radius: 12px; border: 2px solid #8a6932;
+    background: linear-gradient(180deg, #1b140d, #110c08); text-align: center; cursor: pointer;
+}
+.ck-clock-box.is-turn { border-color: #fde047; box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.25); }
+.ck-slider { display: flex; align-items: center; gap: 0.45rem; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #f6d57a; }
+.ck-slider input[type="range"] { width: 170px; accent-color: #c99b44; }
+
+canvas[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -221,6 +221,18 @@ function build() {
     new ResizeObserver(() => display.fit()).observe($('#screen'));
     $('#pause').addEventListener('click', pause);
     $('#sound').addEventListener('click', () => { setMuted(!muted()); refresh(); });
+    $('#btn-3d-shell')?.addEventListener('click', () => {
+        const rgb = machine.overlay?.match(/\d+/g)?.slice(0, 3).map(Number);
+        const overlayHex = rgb?.length === 3
+            ? '#' + rgb.map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0')).join('')
+            : '#4ade80';
+        import('../handhelds/shell3d.js').then((m) => m.openCabinetShowcase3D({
+            kind: 'vectrex',
+            name: machine.name,
+            shell: { label: 'GCE Vectrex CRT · 1982', overlay: overlayHex },
+            screenSrc: `/images/previews/handhelds/${machine.id}.webp`,
+        }));
+    });
     joystick();
     actions();
     keyControls();

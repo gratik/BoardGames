@@ -1,0 +1,5 @@
+- New: Added a rotatable 3D GCE Vectrex CRT console showcase (`🧊 3D Shell`) across all 28 Vectrex games with live screen preview mapping, red power LED, side louvers, and brushed-metal 4-button controller pod.
+- New: Added the Vintage Clocks & Precision Timers shelf (`/clocks/`) with 5 games — Analog Dial Quiz, Sundial Shadow (rotatable 3D Babylon.js brass sundial), Stopwatch Split, Chess Clock Duel, and Metronome Polyrhythm.
+- New: Added the Geometric Craft & Tangram Desk shelf (`/craft/`) with 5 games — Tangram Silhouette, Pentomino Tray, Paper Fold Mirror, Hex Mosaic, and Quilt Patch.
+- Better: Exported procedural tangent-space normal and roughness maps from `materials.js` into `em3d-utils.js` for richer wood grain and felt/baize PBR relief across all 38 full-3D standalone games and 92 rotatable 3D console shells.
+- Better: Expanded the Playwright zero-nested-scroll smoke check to verify one representative game across every single one of all 23 standalone shelves.

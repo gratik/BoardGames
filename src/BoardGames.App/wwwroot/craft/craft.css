@@ -1,0 +1,71 @@
+/* Geometric Craft & Tangram Desk — birch cutting mat, terracotta & teal paper stock */
+body { background: radial-gradient(circle at 50% 0%, #1d2c28 0%, #0d1211 75%); color: #eef5f2; }
+
+.cr-studio {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #5eead4;
+    background: linear-gradient(180deg, #172320 0%, #0d1413 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(94, 234, 212, 0.25);
+}
+
+.cr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.cr-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #99f6e4; letter-spacing: 0.02em; }
+.cr-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.cr-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #2dd4bf;
+    background: #0b1210;
+    color: #ccfbf1;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.cr-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.cr-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #2d6a62;
+    background: #1d322e;
+    color: #eef5f2;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.cr-btn:hover { border-color: #99f6e4; }
+.cr-btn.is-active, .cr-btn.primary { background: #14b8a6; border-color: #99f6e4; color: #05201d; }
+
+.cr-stage {
+    position: relative;
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #294e47;
+    background: repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.05) 0 1px, transparent 1px 24px),
+                repeating-linear-gradient(90deg, rgba(94, 234, 212, 0.05) 0 1px, transparent 1px 24px),
+                #0e1715;
+    padding: 0.95rem;
+}
+.cr-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #99f6e4; }
+
+.cr-grid { display: grid; gap: 4px; }
+.cr-tile {
+    width: 48px; height: 48px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #1a2d29; cursor: pointer; display: grid; place-items: center; padding: 0;
+    font-size: 1.25rem; color: #fef3c7;
+}
+.cr-tile.is-filled { background: #f59e0b; border-color: #fde68a; color: #1c1205; }
+.cr-choices { display: grid; grid-template-columns: repeat(2, minmax(128px, 1fr)); gap: 0.5rem; width: 100%; max-width: 340px; }
+.cr-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; }
+
+canvas[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
