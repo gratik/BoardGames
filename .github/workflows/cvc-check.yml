@@ -47,6 +47,13 @@ jobs:
           GAMES: ${{ inputs.games || '20' }}
           ONLY: ${{ inputs.only }}
         run: |
+          started=$(date +%s)
           args=(--games "$GAMES" --budget 180 --strength --summary "$GITHUB_STEP_SUMMARY")
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           dotnet run --project tools/BoardGames.CvcCheck --configuration Release --no-build -- "${args[@]}"
+          elapsed=$(( $(date +%s) - started ))
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Total CvC wall-clock | ${elapsed}s |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Games per matchup | $GAMES |" >> "$GITHUB_STEP_SUMMARY"

@@ -31,6 +31,19 @@ Measured baseline from GitHub Actions run **`53146405422`** (`6dc6abe5`, 2027-01
 | **Total billed** | **`~39m 09s`** | **`~31m 59s`** *(first run)* | **-7m 10s (-18.3%)** |
 | **Wall-clock** | **`13m 48s`** | **`12m 11s`** | **-1m 37s (-11.7%)** |
 
+## Latest Full Green Run at 440 Games / 27 Shelves (`53172803639`, `bcb6006e`, `B-492`)
+
+| Job | Duration | Status |
+|---|---|---|
+| `Detect changes` | `0m 07s` | ✅ success |
+| `Build and test` | `8m 50s` | ✅ success |
+| `3D smoke test (0)` | `9m 49s` | ✅ success |
+| `3D smoke test (1)` | `7m 07s` | ✅ success |
+| `3D smoke test (2)` | `7m 39s` | ✅ success |
+| `Deploy to Azure` | `2m 08s` | ✅ success |
+| **Total billed** | **`35m 40s`** | *(down from `~39m` at 353 games despite +87 games & +8 shelves)* |
+| **Wall-clock** | **`12m 23s`** | *(all 6 jobs green)* |
+
 ## Further Optimization Opportunities (Tracked in `docs/backlog-500.md` `B-471`–`B-500`)
 
 - Reuse a single `IClassFixture<WebApplicationFactory<Program>>` + shared Playwright browser across `BoardSmokeTests` instead of spinning up 9 separate servers/browsers.

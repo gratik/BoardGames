@@ -1,0 +1,1 @@
+- Better: Recorded real post-optimization CI run `53172803639` timings (`35m 40s` billed / `12m 23s` wall-clock at 440 games) in `docs/ci-optimization.md` (`B-492`), added a timing summary table to `cvc-check.yml` (`B-489`), and wired asset-budget, a11y, contrast, and markdown-link audits directly into `scripts/verify.ps1` (`#329`).

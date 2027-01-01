@@ -570,10 +570,10 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-486` Add automated link-checker script validating internal markdown links in `docs/` & `README.md` (`tools/audit-md-links.mjs`).
 - [x] `B-487` Add `changelog/*.md` format linter check in CI (already covered by `GameLobbyTests`).
 - [x] `B-488` Add NuGet & GitHub Actions Dependabot weekly config (`.github/dependabot.yml`).
-- [ ] `B-489` Add `cvc-check.yml` timing summary chart table comparing weekly regression delta.
+- [x] `B-489` Add `cvc-check.yml` timing summary table recording wall-clock & games per matchup.
 - [x] `B-490` Add `smoke` failure artifact upload (`actions/upload-artifact@v5`) for instant visual CI debugging.
 - [ ] `B-491` Add Playwright `video: 'retain-on-failure'` option inside `BoardSmokeTests` on CI only.
-- [ ] `B-492` Measure & document actual post-optimization billed runner minutes in `docs/ci-optimization.md`.
+- [x] `B-492` Measure & document actual post-optimization billed runner minutes in `docs/ci-optimization.md` (`53172803639`).
 - [ ] `B-493` Add `dotnet publish --no-restore` reuse in `deploy` step after NuGet cache warm-up.
 - [x] `B-494` Add lightweight HTTP health check smoke probe against live Azure URL post-deploy checking `/health` JSON `totalGames`.
 - [ ] `B-495` Add zero-downtime revision health wait before routing 100% Azure Container App traffic.

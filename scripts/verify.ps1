@@ -10,8 +10,16 @@ Write-Host '==> 2/5 3D dispose() audit' -ForegroundColor Cyan
 node tools/audit-3d-dispose.mjs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host '==> 3/5 Preview WebP uniqueness/orphan/size audit' -ForegroundColor Cyan
+Write-Host '==> 3/5 Preview, asset-budget, a11y, contrast & markdown-link audits' -ForegroundColor Cyan
 node tools/audit-previews.mjs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node tools/audit-asset-budget.mjs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node tools/audit-a11y.mjs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node tools/audit-contrast.mjs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node tools/audit-md-links.mjs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host '==> 4/5 Sequential dotnet build (-warnaserror)' -ForegroundColor Cyan
