@@ -27,8 +27,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-017` Add touch two-finger pinch-to-zoom tuning on `ArcRotateCamera` in `em3d-utils.js`.
 - [x] `B-018` Add double-click/double-tap camera reset shortcut inside 3D stages.
 - [x] `B-019` Add ambient occlusion ground contact disc helper (`addContactShadow`) for SwiftShader/fallback GPUs.
-- [ ] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
-- [ ] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes.
+- [x] `B-020` Expose WebGPU opt-in toggle in Settings drawer when `detectWebGpu()` reports support.
+- [x] `B-021` Benchmark Babylon.js WebGPU vs WebGL2 frame times on 3 representative heavy scenes (`tools/benchmark-3d.mjs`, results in `docs/3d-engine-evaluation.md`).
 - [x] `B-022` Add snapshot-rendering mode option (`setSnapshotMode`) for static/idle frames in `em3d-utils.js`.
 - [x] `B-023` Pause `requestAnimationFrame` 3D loops automatically when `document.hidden === true`.
 - [x] `B-024` Add `IntersectionObserver` pause for off-screen 3D cabinets inside scrolled pages.
@@ -52,7 +52,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [x] `B-042` Add `dispose()` leak audit script verifying zero orphaned Babylon textures/materials on game switch.
 - [x] `B-043` Dispose any lingering previous Babylon.js `Engine` on rapid switches to avoid WebGL context warnings.
 - [x] `B-044` Document PBR material naming conventions in `docs/3d-engine-evaluation.md`.
-- [ ] `B-045` Add Playwright visual regression baseline screenshots for 10 flagship 3D cabinets.
+- [x] `B-045` Add Playwright visual regression baseline screenshots for 10 flagship 3D cabinets (`tools/capture-3d-baselines.mjs`, `tests/visual-baselines/3d/`).
 - [x] `B-046` Add `prefers-contrast: more` high-visibility rim lighting fallback in `em3d-utils.js`.
 - [x] `B-047` Add environment skybox gradient dome option for outdoor scenes (`sundial-arc`, `high-striker`, `table-golf`).
 - [x] `B-048` Add procedural brushed-aluminum bezel texture for 1980s stereo & Vectrex pods.

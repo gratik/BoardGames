@@ -70,4 +70,20 @@ window.tttBoot = {
     } else {
         syncOfflinePill();
     }
+
+    // Opt-in WebGPU preference helper probed by Settings drawer (B-020).
+    const WEBGPU_KEY = 'bg_prefer_webgpu';
+    window.bgWebGpu = {
+        async probe() {
+            if (!navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') return false;
+            try { return Boolean(await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })); }
+            catch { return false; }
+        },
+        getPreferred() {
+            try { return localStorage.getItem(WEBGPU_KEY) === '1'; } catch { return false; }
+        },
+        setPreferred(on) {
+            try { localStorage.setItem(WEBGPU_KEY, on ? '1' : '0'); } catch { /* storage blocked */ }
+        },
+    };
 })();

@@ -1,0 +1,1 @@
+- New: Completed all 50/50 `#318` Babylon.js 3D items — added the opt-in WebGPU preference toggle in the Settings drawer (`B-020`), `tools/benchmark-3d.mjs` with measured 3-scene baselines in `docs/3d-engine-evaluation.md` (`B-021`), and `tools/capture-3d-baselines.mjs` capturing 10 flagship 3D cabinet baselines under `tests/visual-baselines/3d/` (`B-045`).

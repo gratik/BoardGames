@@ -204,6 +204,13 @@
                     {
                         <small class="drawer-hint">Active: @GraphicsQuality.Label(ViewModel.ActiveQualityTier)@(string.IsNullOrEmpty(ViewModel.ActiveQualityReason) ? "" : $" ({ViewModel.ActiveQualityReason})")</small>
                     }
+                    @if (_webGpuSupported)
+                    {
+                        <label class="drawer-toggle" style="margin-top:0.35rem;">
+                            <input type="checkbox" checked="@_preferWebGpu" @onchange="HandleWebGpuToggled" />
+                            <span>Prefer WebGPU (experimental)</span>
+                        </label>
+                    }
                 </div>
 
                 @if (ViewModel.Is3DSupported)
@@ -254,6 +261,8 @@
     private string _accent = "#d94e1f";
     private bool _settingsOpen;
     private bool _paletteOpen;
+    private bool _webGpuSupported;
+    private bool _preferWebGpu;
 
     protected override async Task OnInitializedAsync()
     {
@@ -265,7 +274,24 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await js.TryInvokeVoidAsync("tttBoot.ready");
+        if (firstRender)
+        {
+            await js.TryInvokeVoidAsync("tttBoot.ready");
+            var probe = await js.TryInvokeAsync<bool>("bgWebGpu.probe");
+            if (probe.Available && probe.Value)
+            {
+                _webGpuSupported = true;
+                var pref = await js.TryInvokeAsync<bool>("bgWebGpu.getPreferred");
+                _preferWebGpu = pref.Available && pref.Value;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task HandleWebGpuToggled(ChangeEventArgs e)
+    {
+        _preferWebGpu = e.Value is true;
+        await js.TryInvokeVoidAsync("bgWebGpu.setPreferred", _preferWebGpu);
     }
 
     public void Dispose()

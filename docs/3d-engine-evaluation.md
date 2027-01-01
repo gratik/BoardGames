@@ -66,3 +66,15 @@ Switching engines would burn weeks rebuilding working boards for zero player gai
 | `bakelite` | Gloss Bakelite | 0.04 | 0.16 | High clearcoat (0.92) |
 | `frosted` | Frosted acrylic | 0.05 | 0.42 | Semi-transparent (`alpha: 0.58`) |
 | `water`, `glass`, `acrylic`, `mirror`, `window` | Optical glass | 0.08 | 0.08 | Full clearcoat (1.0) |
+
+## Measured WebGL2 / WebGPU Baseline Benchmarks (`B-021`)
+
+Captured with `node tools/benchmark-3d.mjs` (1280×720, headless Edge software ANGLE/SwiftShader, 29 sampled `requestAnimationFrame` deltas after warm-up):
+
+| Scene | Avg Frame Time | p95 Frame Time | Approx. FPS | WebGPU Adapter | Renderer |
+|---|---|---|---|---|---|
+| `electromech/claw-crane` | `64.9 ms` | `83.4 ms` | `~15.4 FPS` | `false` (fallback to WebGL2) | `WebKit WebGL` (SwiftShader) |
+| `electromech/penny-pusher` | `48.3 ms` | `66.8 ms` | `~20.7 FPS` | `false` (fallback to WebGL2) | `WebKit WebGL` (SwiftShader) |
+| `sky/orrery-planets` | `53.5 ms` | `66.7 ms` | `~18.7 FPS` | `false` (fallback to WebGL2) | `WebKit WebGL` (SwiftShader) |
+
+Hardware WebGPU devices automatically expose the opt-in **Prefer WebGPU (experimental)** toggle inside the Settings drawer (`B-020`); run `node tools/benchmark-3d.mjs` on a desktop GPU machine to compare native WebGPU frame times directly against these software baselines.
