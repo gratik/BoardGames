@@ -288,3 +288,14 @@ test('all 27 standalone shelf index.html pages declare lang="en" and UTF-8 chars
     }
     assert.deepEqual(bad, [], `Missing lang="en" or UTF-8 charset in: ${bad.join(', ')}`);
 });
+
+test('manifest.webmanifest declares an existing maskable icon file (B-512)', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve('src/BoardGames.App/wwwroot');
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+    const maskable = (manifest.icons || []).find((ic) => String(ic.purpose || '').includes('maskable'));
+    assert.ok(maskable && maskable.src, 'manifest.webmanifest must declare a maskable icon');
+    const iconFile = path.join(root, String(maskable.src).replace(/^\//, ''));
+    assert.ok(fs.existsSync(iconFile), `Maskable icon missing at ${iconFile}`);
+});

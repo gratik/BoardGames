@@ -1,0 +1,2 @@
+- New: Added `.github/workflows/ghcr-cleanup.yml` (`B-483`), `tools/audit-asset-budget.mjs` (`B-484`), `window.bgSessionTime` zero-cookie daily session timer (`B-511`), and `manifest.webmanifest` maskable icon verification test (`B-512`) (`#329`).
+- Better: Added `Content-Security-Policy-Report-Only` header (`B-496`), Production JSON console logging (`B-504`) in `Program.cs`, and iOS startup/capable meta tags in `App.razor` (`B-513`) (`#329`).

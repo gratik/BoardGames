@@ -12,6 +12,11 @@ using BoardGames.App.ViewModels;
 using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsProduction())
+{
+    // Structured JSON logging for container deployments (B-504).
+    builder.Logging.AddJsonConsole();
+}
 var startedAt = DateTimeOffset.UtcNow;
 
 // Add services to the container.
@@ -86,6 +91,7 @@ app.Use(async (ctx, next) =>
     headers["X-Frame-Options"] = "SAMEORIGIN";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["Permissions-Policy"] = "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)";
+    headers["Content-Security-Policy-Report-Only"] = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; frame-ancestors 'self'; base-uri 'self'";
     await next();
 });
 

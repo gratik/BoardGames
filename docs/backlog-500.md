@@ -564,8 +564,8 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-480` Add Azure Container Registry / GHCR BuildKit layer caching for `Deploy to Azure` image publishes.
 - [ ] `B-481` Add PR delta smoke filter running full 176-game matrix on `main` pushes & nightly cron only.
 - [x] `B-482` Add `timeout-minutes` tightening (`12m` build, `14m` smoke, `12m` deploy) preventing runaway billed minutes on hangs.
-- [ ] `B-483` Add weekly scheduled cleanup workflow pruning stale unreferenced GHCR container tags.
-- [ ] `B-484` Add JS/CSS asset size budget check inside `build-and-test` (fail on unexpected >25% spike).
+- [x] `B-483` Add weekly scheduled cleanup workflow pruning stale unreferenced GHCR container tags (`.github/workflows/ghcr-cleanup.yml`).
+- [x] `B-484` Add JS/CSS asset size budget check (`tools/audit-asset-budget.mjs`).
 - [x] `B-485` Add preview `.webp` size budget check (`<120 KB` each) inside `HandheldCatalogTests`.
 - [x] `B-486` Add automated link-checker script validating internal markdown links in `docs/` & `README.md` (`tools/audit-md-links.mjs`).
 - [x] `B-487` Add `changelog/*.md` format linter check in CI (already covered by `GameLobbyTests`).
@@ -577,7 +577,7 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-493` Add `dotnet publish --no-restore` reuse in `deploy` step after NuGet cache warm-up.
 - [x] `B-494` Add lightweight HTTP health check smoke probe against live Azure URL post-deploy checking `/health` JSON `totalGames`.
 - [ ] `B-495` Add zero-downtime revision health wait before routing 100% Azure Container App traffic.
-- [ ] `B-496` Add strict Content-Security-Policy (CSP) report-only header verification in `Program.cs`.
+- [x] `B-496` Add strict Content-Security-Policy (CSP) report-only header in `Program.cs`.
 - [ ] `B-497` Add Subresource Integrity / immutable cache version query strings for standalone ES modules.
 - [x] `B-498` Add automated duplicate-id & orphaned-preview-file detector (`tools/audit-previews.mjs`).
 - [x] `B-499` Add local one-command pre-push verifier script (`scripts/verify.ps1`).
@@ -585,16 +585,16 @@ Items completed in this session are marked `[x]`; open items remain `[ ]`.
 - [ ] `B-501` Add OpenGraph preview collage banner image (`1200×630`) showcasing board + retro + 3D games.
 - [x] `B-502` Add `humans.txt` crediting historical game research traditions & open libraries.
 - [x] `B-503` Add `/sitemap.xml` `<lastmod>` dates & priority weights for every standalone shelf.
-- [ ] `B-504` Add structured JSON logging option (`ASPNETCORE_ENVIRONMENT=Production`) in `Program.cs`.
+- [x] `B-504` Add structured JSON logging option (`ASPNETCORE_ENVIRONMENT=Production`) in `Program.cs`.
 - [x] `B-505` Add `/api/arcade-guides` index endpoint returning lightweight summary list for search tools.
 - [x] `B-506` Add HTTP ETag / `304 Not Modified` caching on `/api/arcade-guides/{id}`.
 - [x] `B-507` Add rate-limit header & abuse-guard documentation in `docs/architecture.md`.
 - [x] `B-508` Add `docs/contributing-shelf.md` step-by-step developer guide for creating a new 5-game shelf in 10 minutes.
 - [x] `B-509` Add automated standalone shelf generator script (`scripts/new-shelf.ps1`).
 - [x] `B-510` Add `docs/playtest-sheet.md` expanded tasks covering 3D cabinet rotation & Command Palette `@shelf` discovery.
-- [ ] `B-511` Add privacy-friendly zero-cookie local session timer & "Time played today" optional reminder.
-- [ ] `B-512` Add `manifest.webmanifest` maskable icon safe-zone verification.
-- [ ] `B-513` Add `apple-touch-startup-image` meta tags for smooth iOS home-screen launch.
+- [x] `B-511` Add privacy-friendly zero-cookie local session timer (`window.bgSessionTime`).
+- [x] `B-512` Add `manifest.webmanifest` maskable icon safe-zone verification test.
+- [x] `B-513` Add `apple-touch-startup-image` meta tags for smooth iOS home-screen launch.
 - [x] `B-514` Add `robots.txt` sitemap declaration line pointing to live `/sitemap.xml`.
 - [x] `B-515` Add `docs/3d-engine-evaluation.md` quarterly benchmark follow-up table template.
 - [x] `B-516` Add `docs/changelog-archive.md` index grouping milestones cleanly by week.

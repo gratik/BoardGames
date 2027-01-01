@@ -125,4 +125,28 @@ window.tttBoot = {
         setEcoFps(on) { try { localStorage.setItem(ECO_FPS_KEY, on ? '1' : '0'); } catch { } },
     };
     applyPrefs();
+
+    // Zero-cookie local session timer ("Time played today", B-511).
+    const SESSION_KEY = 'bg_time_today_v1';
+    window.bgSessionTime = (() => {
+        const start = Date.now();
+        const today = () => new Date().toISOString().slice(0, 10);
+        const read = () => {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+                return raw.date === today() ? (Number(raw.seconds) || 0) : 0;
+            } catch { return 0; }
+        };
+        const flush = () => {
+            try {
+                const secs = read() + Math.round((Date.now() - start) / 1000);
+                localStorage.setItem(SESSION_KEY, JSON.stringify({ date: today(), seconds: secs }));
+            } catch { /* storage blocked */ }
+        };
+        window.addEventListener('pagehide', flush, { once: true });
+        return {
+            todaySeconds: () => read() + Math.round((Date.now() - start) / 1000),
+            todayMinutes: () => Math.floor((read() + Math.round((Date.now() - start) / 1000)) / 60),
+        };
+    })();
 })();
