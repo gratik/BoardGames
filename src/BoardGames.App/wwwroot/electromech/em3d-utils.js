@@ -1,4 +1,7 @@
-// Shared lightweight helpers for lazy-loaded Babylon.js electromechanical 3D cabinets.
+// Shared PBR + Studio HDR + Interactive Orbit helper for all 35 standalone 3D Babylon.js cabinets.
+import { createStudioEnvironment } from '../js/board3d/environment.js';
+import { drawWoodGrain, drawNoise } from '../js/board3d/materials.js';
+
 export function loadBabylon() {
     if (window.BABYLON) return Promise.resolve(window.BABYLON);
     return new Promise((resolve, reject) => {
@@ -11,29 +14,142 @@ export function loadBabylon() {
     });
 }
 
+function makeProceduralTex(B, scene, key, size, drawFn, cache) {
+    if (cache[key]) return cache[key];
+    const dt = new B.DynamicTexture(`tex-${key}`, { width: size, height: size }, scene, true);
+    const ctx = dt.getContext();
+    drawFn(ctx, size);
+    dt.update();
+    cache[key] = dt;
+    return dt;
+}
+
+/** Classifies a semantic material name into calibrated real-world PBR parameters. */
+function pbrProfile(name, hex) {
+    const n = String(name || '').toLowerCase();
+    if (/brass|gold|bell|coin|hub|tick/.test(n)) return { metal: 0.92, rough: 0.24, coat: 0.25, tex: null };
+    if (/chrome|silver|iron|steel|rail|prong/.test(n)) return { metal: 0.88, rough: 0.22, coat: 0.2, tex: null };
+    if (/wood|oak|walnut|rim|tub|frame|column|trim|floor|shell|table|counter/.test(n) && !/felt|baize|water/.test(n)) {
+        return { metal: 0.0, rough: 0.42, coat: 0.55, tex: 'wood', baseHex: hex };
+    }
+    if (/felt|baize|turf|carpet|cloth|plush/.test(n)) return { metal: 0.0, rough: 0.92, coat: 0.0, tex: 'felt', baseHex: hex };
+    if (/porcelain|ceramic|ivory|pearl|balloon|duck/.test(n)) return { metal: 0.04, rough: 0.20, coat: 0.85, tex: null };
+    if (/water|glass|acrylic|mirror|window/.test(n)) return { metal: 0.08, rough: 0.08, coat: 1.0, tex: null };
+    return { metal: 0.06, rough: 0.48, coat: 0.15, tex: null };
+}
+
 export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.02]) {
     const B = await loadBabylon();
     const glCanvas = document.createElement('canvas');
     glCanvas.className = 'claw3d-canvas';
-    glCanvas.setAttribute('aria-hidden', 'true');
+    glCanvas.setAttribute('aria-label', 'Interactive 3D cabinet (drag to rotate, scroll to zoom, R to reset)');
     container.prepend(glCanvas);
+
+    // Subtle floating orbit control pill (toggle left-drag rotation + R reset) so clicking games never conflicts.
+    const orbitHud = document.createElement('div');
+    orbitHud.className = 'em3d-orbit-hud';
+    orbitHud.style.cssText = 'position:absolute;top:8px;right:8px;z-index:4;display:flex;gap:4px;pointer-events:auto;';
+    const orbitBtn = document.createElement('button');
+    orbitBtn.type = 'button';
+    orbitBtn.textContent = '🔄 Rotate';
+    orbitBtn.title = 'Toggle left-drag 3D cabinet rotation (right-drag always rotates)';
+    orbitBtn.style.cssText = 'padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(10,14,22,0.72);color:#e2e8f0;font:700 11px ui-monospace,monospace;cursor:pointer;';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.textContent = '⟲';
+    resetBtn.title = 'Reset camera view (R)';
+    resetBtn.style.cssText = 'padding:3px 7px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(10,14,22,0.72);color:#e2e8f0;font:700 11px ui-monospace,monospace;cursor:pointer;';
+    orbitHud.append(orbitBtn, resetBtn);
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+    container.appendChild(orbitHud);
 
     const engine = new B.Engine(glCanvas, true, { preserveDrawingBuffer: true, stencil: false, antialias: true });
     const scene = new B.Scene(engine);
     scene.clearColor = new B.Color4(clearHex[0], clearHex[1], clearHex[2], 1);
 
+    const isSoftware = /swiftshader|llvmpipe|software/i.test(engine.getGlInfo?.().renderer || '');
+    const usePbr = !isSoftware && typeof B.PBRMaterial === 'function';
+
+    // Procedural studio HDR reflections + ACES Filmic tone mapping (shared with board3d!).
+    let studioEnv = null;
+    if (usePbr) {
+        try {
+            studioEnv = createStudioEnvironment(B, scene, { floatTex: false }, 64, 'warm');
+            scene.environmentTexture = studioEnv;
+            scene.environmentIntensity = 0.78;
+        } catch { studioEnv = null; }
+        if (scene.imageProcessingConfiguration) {
+            const ipc = scene.imageProcessingConfiguration;
+            ipc.isEnabled = true;
+            ipc.toneMappingEnabled = true;
+            ipc.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES;
+            ipc.exposure = 1.06;
+            ipc.contrast = 1.08;
+        }
+    }
+
     const cam = new B.ArcRotateCamera('emcam', views[0].alpha, views[0].beta, views[0].radius, new B.Vector3(0, views[0].targetY, views[0].targetZ), scene);
     cam.fov = 0.62;
     cam.minZ = 0.2;
+    cam.lowerBetaLimit = 0.14;
+    cam.upperBetaLimit = Math.PI * 0.49;
+    cam.lowerRadiusLimit = Math.max(4, views[0].radius * 0.55);
+    cam.upperRadiusLimit = views[0].radius * 1.75;
+    cam.wheelPrecision = 24;
+    cam.inertia = 0.86;
+    cam.panningSensibility = 0;
+
+    // Default: right-click (button 2) or middle-click (button 1) orbits; Orbit toggle enables left-click drag.
+    cam.attachControl(glCanvas, false);
+    const ptrInput = cam.inputs.attached.pointers;
+    if (ptrInput) ptrInput.buttons = [2, 1];
+    let orbitMode = false;
+    const syncOrbitBtn = () => {
+        if (ptrInput) ptrInput.buttons = orbitMode ? [0, 1, 2] : [2, 1];
+        orbitBtn.style.background = orbitMode ? 'rgba(14,165,233,0.92)' : 'rgba(10,14,22,0.72)';
+        orbitBtn.style.color = orbitMode ? '#04101c' : '#e2e8f0';
+    };
+    orbitBtn.addEventListener('click', (e) => { e.stopPropagation(); orbitMode = !orbitMode; syncOrbitBtn(); });
 
     const hemi = new B.HemisphericLight('hemi', new B.Vector3(0, 1, 0), scene);
-    hemi.intensity = 0.90;
-    hemi.groundColor = new B.Color3(0.45, 0.30, 0.18);
-    const key = new B.DirectionalLight('key', new B.Vector3(-0.3, -1, 0.45), scene);
-    key.position = new B.Vector3(3, 9, -5);
-    key.intensity = 0.72;
+    hemi.intensity = usePbr ? 0.48 : 0.90;
+    hemi.groundColor = new B.Color3(0.42, 0.28, 0.18);
+    const key = new B.DirectionalLight('key', new B.Vector3(-0.32, -1, 0.42), scene);
+    key.position = new B.Vector3(4, 10, -6);
+    key.intensity = usePbr ? 1.15 : 0.72;
+    const rim = new B.DirectionalLight('rim', new B.Vector3(0.35, -0.5, -0.78), scene);
+    rim.position = new B.Vector3(-5, 6, 8);
+    rim.intensity = usePbr ? 0.45 : 0.25;
+
+    const texCache = {};
 
     const mat = (name, hex, opts = {}) => {
+        if (usePbr) {
+            const p = pbrProfile(name, hex);
+            const m = new B.PBRMaterial(name, scene);
+            m.albedoColor = B.Color3.FromHexString(hex);
+            m.metallic = opts.metal ?? p.metal;
+            m.roughness = opts.rough ?? p.rough;
+            if (p.coat > 0 && m.clearCoat) {
+                m.clearCoat.isEnabled = true;
+                m.clearCoat.intensity = opts.coat ?? p.coat;
+                m.clearCoat.roughness = Math.max(0.08, p.rough * 0.35);
+            }
+            if (p.tex === 'wood') {
+                m.albedoTexture = makeProceduralTex(B, scene, `wood-${hex}`, 256, (c, sz) => {
+                    drawWoodGrain(c, sz, hex, '#2b1608', hex.charCodeAt(1) * 13 + 7, 72);
+                }, texCache);
+            } else if (p.tex === 'felt') {
+                m.albedoTexture = makeProceduralTex(B, scene, `felt-${hex}`, 256, (c, sz) => {
+                    drawNoise(c, sz, hex, '#000000', hex.charCodeAt(2) * 17 + 3, 2800, 0.08);
+                }, texCache);
+            }
+            if (opts.emissive) {
+                m.emissiveColor = B.Color3.FromHexString(opts.emissive);
+                m.emissiveIntensity = 0.78;
+            }
+            return m;
+        }
         const m = new B.StandardMaterial(name, scene);
         m.diffuseColor = B.Color3.FromHexString(hex);
         m.specularColor = opts.spec ? B.Color3.FromHexString(opts.spec) : new B.Color3(0.35, 0.3, 0.22);
@@ -71,12 +187,29 @@ export async function createEMScene(container, views, clearHex = [0.08, 0.04, 0.
         cam.getViewMatrix(true);
         scene.render();
     };
+    resetBtn.addEventListener('click', (e) => { e.stopPropagation(); applyView(); });
+    const onKey = (e) => {
+        if (e.key?.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.target?.closest?.('input,textarea,select')) {
+            applyView();
+        }
+    };
+    window.addEventListener('keydown', onKey);
     applyView();
 
     return {
         B, engine, scene, cam, mat, box, cyl,
         get cameraName() { return views[viewIdx].name; },
         cycleCamera() { viewIdx = (viewIdx + 1) % views.length; applyView(); return views[viewIdx].name; },
-        dispose() { window.removeEventListener('resize', onResize); scene.dispose(); engine.dispose(); glCanvas.remove(); },
+        resetCamera() { applyView(); },
+        dispose() {
+            window.removeEventListener('resize', onResize);
+            window.removeEventListener('keydown', onKey);
+            if (studioEnv) { scene.environmentTexture = null; studioEnv.dispose(); }
+            Object.values(texCache).forEach((t) => t.dispose?.());
+            orbitHud.remove();
+            scene.dispose();
+            engine.dispose();
+            glCanvas.remove();
+        },
     };
 }

@@ -1,6 +1,8 @@
-// Global Ctrl+K / Cmd+K / '/' shortcut hook and keyboard/focus helpers for CommandPalette and ArcadeCabinet.
+// Global Ctrl+K / Cmd+K / '/' shortcut hook, keyboard/focus helpers, and seamless auto-height iframe sync.
 window.bgPalette = (() => {
     let handler = null;
+    let frameCleanup = null;
+
     return {
         attach(dotNetRef) {
             this.detach();
@@ -21,6 +23,70 @@ window.bgPalette = (() => {
                 window.removeEventListener('keydown', handler);
                 handler = null;
             }
+        },
+        /** Auto-sizes the embedded game iframe to its full document height so there is NEVER a nested vertical scrollbar. */
+        watchCabinetFrame(id) {
+            if (frameCleanup) { frameCleanup(); frameCleanup = null; }
+            const iframe = document.getElementById(id);
+            if (!iframe) return;
+
+            let ro = null;
+            let mo = null;
+            let timer = null;
+
+            const syncHeight = () => {
+                try {
+                    const doc = iframe.contentDocument;
+                    if (!doc || !doc.body) return;
+                    const bodyH = doc.body.scrollHeight || 0;
+                    const docH = doc.documentElement ? doc.documentElement.scrollHeight : 0;
+                    const next = Math.max(520, Math.ceil(Math.max(bodyH, docH)) + 16);
+                    if (Math.abs((parseInt(iframe.style.height, 10) || 0) - next) > 4) {
+                        iframe.style.height = `${next}px`;
+                    }
+                } catch { /* ignore cross-origin */ }
+            };
+
+            const attachObservers = () => {
+                ro?.disconnect();
+                mo?.disconnect();
+                try {
+                    const doc = iframe.contentDocument;
+                    if (!doc || !doc.body) return;
+                    doc.documentElement.style.overflowY = 'hidden';
+                    doc.body.style.overflowY = 'hidden';
+                    if (window.ResizeObserver) {
+                        ro = new ResizeObserver(syncHeight);
+                        ro.observe(doc.body);
+                        ro.observe(doc.documentElement);
+                    }
+                    if (window.MutationObserver) {
+                        mo = new MutationObserver(syncHeight);
+                        mo.observe(doc.body, { childList: true, subtree: true, attributes: true });
+                    }
+                    syncHeight();
+                    setTimeout(syncHeight, 120);
+                    setTimeout(syncHeight, 500);
+                    setTimeout(syncHeight, 1200);
+                } catch { /* ignore */ }
+            };
+
+            const onLoad = () => attachObservers();
+            iframe.addEventListener('load', onLoad);
+            window.addEventListener('resize', syncHeight);
+            if (iframe.contentDocument?.readyState === 'complete') attachObservers();
+            timer = setInterval(syncHeight, 900);
+
+            frameCleanup = () => {
+                iframe.removeEventListener('load', onLoad);
+                window.removeEventListener('resize', syncHeight);
+                ro?.disconnect();
+                mo?.disconnect();
+                clearInterval(timer);
+            };
+        },
+        unwatchCabinetFrame() {
+            if (frameCleanup) { frameCleanup(); frameCleanup = null; }
         },
         focusInput(id) {
             requestAnimationFrame(() => document.getElementById(id)?.focus());

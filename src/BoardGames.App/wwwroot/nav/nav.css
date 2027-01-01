@@ -66,3 +66,5 @@ body { background: radial-gradient(circle at 50% 0%, #0e293d 0%, #050e17 75%); c
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+canvas[hidden] { display: none !important; }

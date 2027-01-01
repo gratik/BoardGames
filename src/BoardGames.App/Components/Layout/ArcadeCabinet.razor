@@ -24,8 +24,8 @@
     </div>
     <div class="cabinet-stage">
         <div class="cabinet-shimmer" aria-hidden="true"><span>LOADING CARTRIDGE…</span></div>
-        <iframe @key="Game.Id" class="cabinet-frame" src="@EmbedUrl" title="@Game.Name"
-                loading="eager" referrerpolicy="no-referrer"
+        <iframe @key="Game.Id" id="arcade-cabinet-frame" class="cabinet-frame" src="@EmbedUrl" title="@Game.Name"
+                scrolling="no" loading="eager" referrerpolicy="no-referrer"
                 sandbox="allow-scripts allow-same-origin allow-pointer-lock"
                 allow="autoplay; fullscreen"></iframe>
     </div>
@@ -33,6 +33,7 @@
 
 <ArcadeGuideDialog Game="@(_showGuide ? Game : null)" OnClose="() => _showGuide = false" />
 
+@implements IDisposable
 @code {
     [Parameter, EditorRequired] public Handheld Game { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
@@ -72,6 +73,7 @@
         "nav" => HandheldCatalog.Nav,
         "terminal" => HandheldCatalog.Terminal,
         "studio" => HandheldCatalog.Studio,
+        "atlas" => HandheldCatalog.Atlas,
         _ => HandheldCatalog.All,
     };
 
@@ -94,7 +96,17 @@
             _focusedId = Game.Id;
             _copied = false;
             try { await _backBtn.FocusAsync(); } catch (Exception) { }
+            await JS.TryInvokeVoidAsync("bgPalette.watchCabinetFrame", "arcade-cabinet-frame");
         }
+        else if (firstRender)
+        {
+            await JS.TryInvokeVoidAsync("bgPalette.watchCabinetFrame", "arcade-cabinet-frame");
+        }
+    }
+
+    public void Dispose()
+    {
+        _ = JS.TryInvokeVoidAsync("bgPalette.unwatchCabinetFrame");
     }
 
     private Task Prev() => Step(-1);

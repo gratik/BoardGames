@@ -199,3 +199,9 @@
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Embed mode: zero nested scrollbars, full CRT + controls visible cleanly */
+html.is-embed .vector-console { --display: min(72vw, 380px); }
+html.is-embed .screen-bezel { margin: 0.6rem auto; }
+html.is-embed .control-deck { padding: 0.7rem 1.1rem 0.9rem; }
+

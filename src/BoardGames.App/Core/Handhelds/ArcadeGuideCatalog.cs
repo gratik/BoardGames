@@ -16,7 +16,7 @@ public sealed record ArcadeGuide(
 
 /// <summary>
 /// Single source of truth for manuals, historical release dates, origin notes, and interactive
-/// tutorials across all 177 standalone electronic games across 19 shelves.
+/// tutorials across all 182 standalone electronic games across 20 shelves.
 /// </summary>
 public static class ArcadeGuideCatalog
 {
@@ -82,6 +82,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "atlas" => ["Click answer choices or slide the latitude dial on the rotatable 3D brass globe.", "Right-drag or click 🔄 Rotate to spin the 3D globe 360°; press R to reset view."],
             "studio" => ["Click grid cells, colour swatches, or drag studio sliders directly to craft each pattern.", "Switch Mode A / Mode B for extra sprites, palettes, or gear tooth ratios."],
             "terminal" => ["Type commands, press lit home-row keys, or pick shell/hex buttons straight on the amber terminal.", "Switch Mode A / Mode B for faster drops, full sprints, or 8-bit hex bytes."],
             "nav" => ["Use ← / → keys, click radar contacts, or choose signal buttons on the brass instrument panel.", "Switch Mode A / Mode B for finer degrees, flag meanings, or storm gusts."],
@@ -180,6 +181,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 World Atlas Desk ───────────────────────────────────────────
+            Build("flag-match", "World Flag Atlas", 1794, "World Atlas Desk", "Historic Vexillology Lineage",
+                "Modern national tricolours and geometric emblems emerged in the late eighteenth century—from France’s 1794 naval flag onward—as bold visual shorthand readable across oceans.",
+                "Identify iconic national flags and learn the verified year each flag was adopted.",
+                ["Click the country name matching the displayed flag."]),
+            Build("capital-dash", "World Gazetteer", 1855, "World Atlas Desk", "Classical Cartography & Gazetteers",
+                "Victorian reference gazetteers paired crisp city indices with world atlases so travellers and students could place every nation’s seat of government at a glance.",
+                "Match each featured country to its official capital city.",
+                ["Click the correct capital city button from the four choices."]),
+            Build("time-zones", "Prime Meridian Conference", 1884, "World Atlas Desk", "Greenwich Observatory (1884)",
+                "Adopted at the 1884 International Meridian Conference in Washington, D.C., global hourly time zones anchored to Greenwich harmonized railways, telegraphs, and maritime navigation.",
+                "Match major world cities to their standard UTC offset east or west of Greenwich.",
+                ["Click the matching UTC offset chip."]),
+            Build("meridian-hop", "Board Games World Atlas", 1570, "World Atlas Desk", "Abraham Ortelius (1570) & Board Games OS",
+                "Building on Abraham Ortelius’s 1570 *Theatrum Orbis Terrarum*—the first modern bound atlas—this quiz connects our own World Tour games back to their homeland continents.",
+                "Match each classic ancient game or tradition to the continent where it began.",
+                ["Click the matching continent button."]),
+            Build("latitude-dial", "Terrestrial Brass Globe", 1492, "World Atlas Desk", "Martin Behaim (Nuremberg, 1492)",
+                "Martin Behaim’s 1492 *Erdapfel* is the oldest surviving terrestrial globe—turning flat latitude parallels into tactile brass rings spanning pole to equator.",
+                "Slide the glowing latitude ring along our rotatable 3D brass globe to place each city near its real latitude.",
+                ["Drag the Latitude slider (−60° to +70°), right-drag or click 🔄 Rotate to spin the 3D globe, then click Lock Latitude."]),
 
             // ── 5 Retro Art & Optical Studio ─────────────────────────────────
             Build("pixel-mosaic", "Pixel Sprite Copying Board", 1983, "Retro Art & Optical Studio", "8-Bit Sprite Editor Lineage",

@@ -78,3 +78,5 @@ body { background: radial-gradient(circle at 50% 0%, #3d121d 0%, #16070b 75%); c
 @media (prefers-reduced-motion: reduce) {
     .cv-btn, .cv-cup { transition: none; transform: none; }
 }
+
+canvas[hidden] { display: none !important; }

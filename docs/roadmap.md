@@ -117,3 +117,6 @@ All 5 studio toys (`#279`–`#283`) are **complete** and recorded in [completed.
 
 ### Next 3D WebGL Upgrades (`#269`–`#278`)
 All 10 upgrades across Science, Nav, and Reflex (`#269`–`#278`) are **complete** in full 3D Babylon.js WebGL (35 full-3D standalone games total!) and recorded in [completed.md](completed.md).
+
+### Seamless Embeds, 3D Engine Evaluation, PBR Orbit & World Atlas Desk (`#284`–`#293`)
+All 10 items (`#284`–`#293`) are **complete** — zero nested vertical scrolling, interactive 360° cabinet rotation + PBR HDR IBL across all 36 standalone 3D games, `docs/3d-engine-evaluation.md`, and the 5-game `/atlas/` shelf (358 games across 20 shelves) recorded in [completed.md](completed.md).

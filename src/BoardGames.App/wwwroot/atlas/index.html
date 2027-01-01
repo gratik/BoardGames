@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>World Atlas Desk</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#0d1e2b">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="../handhelds/handhelds.css">
+    <link rel="stylesheet" href="atlas.css">
+    <script src="/js/localStorage.js"></script>
+    <script type="module" src="main.js"></script>
+</head>
+<body>
+    <header class="top">
+        <a class="back" href="/">← All games</a>
+        <button type="button" class="top-button" id="sound">Sound</button>
+    </header>
+
+    <main>
+        <section class="at-desk" aria-label="World atlas cartography desk">
+            <div class="at-head">
+                <h1 id="name">Flag Match</h1>
+                <div class="at-stats">
+                    <span class="at-pill" id="stat-score">Score 0</span>
+                    <span class="at-pill" id="stat-round">Stop 1</span>
+                    <span class="at-pill" id="stat-best">Best 0</span>
+                </div>
+            </div>
+
+            <div class="at-modes">
+                <button type="button" class="at-btn" id="mode-a">Mode A</button>
+                <button type="button" class="at-btn" id="mode-b">Mode B</button>
+                <button type="button" class="at-btn primary" id="new-game">New Route</button>
+                <button type="button" class="at-btn" id="btn-cam" hidden>🎥 View</button>
+            </div>
+
+            <div class="at-stage" id="stage"></div>
+            <p class="at-status" id="status" role="status"></p>
+        </section>
+
+        <section class="notes">
+            <p id="tagline" class="tagline"></p>
+            <h2>How to play</h2>
+            <ul id="how"></ul>
+            <p id="controls" class="controls"></p>
+            <p id="about" class="about"></p>
+        </section>
+    </main>
+</body>
+</html>

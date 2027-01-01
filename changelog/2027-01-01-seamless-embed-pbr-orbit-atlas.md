@@ -1,0 +1,4 @@
+- Fixed: Eliminated the nested vertical-scroll viewport inside embedded handheld, tabletop, and Vectrex cabinets — `ArcadeCabinet` now auto-sizes to the game's full height with zero inner scrollbar and tighter console framing so controls remain visible.
+- Better: Upgraded all 36 standalone 3D WebGL games (`em3d-utils.js`) with **interactive 360° cabinet/table rotation** (`🔄 Rotate` toggle, right-drag orbit, wheel zoom, `R` reset), **PBR metallic/roughness/clearcoat materials**, **Studio HDR reflections**, **ACES tone mapping**, and procedural wood/felt grain.
+- New: **World Atlas Desk** shelf (`/atlas/`): Flag Match, Capital Dash, Time Zones, Meridian Hop, and Latitude Dial with a rotatable 3D brass globe (**358 games across 20 shelves**).
+- New: Published `docs/3d-engine-evaluation.md` documenting Babylon.js 9 vs Three.js WebGPU, PlayCanvas, and Godot 4 Web plus our realism roadmap.

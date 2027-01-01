@@ -34,6 +34,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "nav" => "Nav",
         "terminal" => "Term",
         "studio" => "Art",
+        "atlas" => "Map",
         _ => "LCD",
     };
 
@@ -58,6 +59,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "nav" => "Nautical & aviation",
         "terminal" => "Retro terminal",
         "studio" => "Art & optical studio",
+        "atlas" => "World atlas",
         _ => "Handheld",
     };
 
@@ -86,6 +88,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "nav" => "nav nautical aviation compass rose signal flags sonar radar tide clock horizon attitude cockpit maritime",
             "terminal" => "terminal typing teletype vt100 word fall key chord unix shell command hex stream crt amber",
             "studio" => "studio art pixel mosaic lite brite pegs spirograph gear symmetry tile color colour mix rgb bauhaus optical",
+            "atlas" => "atlas world map geography flag capital time zone utc meridian globe latitude continent",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -398,7 +401,17 @@ public static class HandheldCatalog
         new("color-mix", "Colour Mix", "Dial Red, Green, and Blue phosphor channels until your swatch melts into the target hue!", "studio"),
     ];
 
-    /// <summary>All electronic games across all 19 standalone shelves.</summary>
+    /// <summary>World atlas cartography desk (Flag Match, Capital Dash, Time Zones, Meridian Hop, Latitude Dial).</summary>
+    public static IReadOnlyList<Handheld> Atlas { get; } =
+    [
+        new("flag-match", "Flag Match", "Identify iconic national flags and discover the year each design was first adopted!", "atlas"),
+        new("capital-dash", "Capital Dash", "Name the true capital city of iconic nations across all six inhabited continents!", "atlas"),
+        new("time-zones", "Time Zones", "Match major world cities around Greenwich to their standard UTC meridian offset!", "atlas"),
+        new("meridian-hop", "Meridian Hop", "Trace iconic ancient games and classics straight back to their homeland continent!", "atlas"),
+        new("latitude-dial", "Latitude Dial", "Slide the brass pointer along our rotatable 3D globe to place each world city near its true latitude!", "atlas"),
+    ];
+
+    /// <summary>All electronic games across all 20 standalone shelves.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports, .. Puzzles, .. Micro, .. Reflex, .. Cipher, .. Science, .. Carnival, .. Nav, .. Terminal, .. Studio, .. Atlas];
 }

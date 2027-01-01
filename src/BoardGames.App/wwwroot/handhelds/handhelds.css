@@ -380,3 +380,10 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Embed mode: zero nested scrollbars, full console + controls visible cleanly */
+html.is-embed body { min-height: 0; overflow-y: hidden; }
+html.is-embed main { padding: 0.45rem 0.85rem 1rem; }
+html.is-embed .device { --screen: min(100%, 600px); }
+html.is-embed .device.is-tall { --screen: min(100%, 440px); }
+

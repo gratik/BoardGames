@@ -1,0 +1,75 @@
+/* World Atlas Desk — parchment brass cartography slate, deep teal oceans */
+body { background: radial-gradient(circle at 50% 0%, #163245 0%, #07131d 75%); color: #f5f0e1; }
+
+.at-desk {
+    width: min(100%, 620px);
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.15rem 1.2rem;
+    border-radius: 18px;
+    border: 2px solid #b58d46;
+    background: linear-gradient(180deg, #102533 0%, #091721 100%);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 224, 170, 0.25);
+}
+
+.at-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+.at-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #f6d98e; letter-spacing: 0.02em; }
+.at-stats { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.at-pill {
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid #967236;
+    background: #061018;
+    color: #fde68a;
+    font-family: ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.at-modes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+.at-btn {
+    padding: 0.36rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid #8a6c34;
+    background: #143044;
+    color: #f5f0e1;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.at-btn:hover { border-color: #f6d98e; }
+.at-btn.is-active, .at-btn.primary { background: #c99d42; border-color: #fde68a; color: #161108; }
+
+.at-stage {
+    position: relative;
+    min-height: 340px;
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    border: 1px solid #2b4e64;
+    background: #05111a;
+    padding: 0.85rem;
+    overflow: hidden;
+}
+.at-stage .claw3d-canvas { width: 100%; max-width: 540px; height: 320px; border-radius: 8px; cursor: grab; display: block; }
+.at-status { margin: 0.65rem 0 0; min-height: 1.3em; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #fde68a; }
+
+.at-flag {
+    width: 152px; height: 98px; border: 2px solid #d4a64a; border-radius: 8px;
+    overflow: hidden; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.at-prompt {
+    font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700;
+    color: #f8f1dc; text-align: center; max-width: 440px;
+}
+.at-choices { display: grid; grid-template-columns: repeat(2, minmax(130px, 1fr)); gap: 0.5rem; width: 100%; max-width: 360px; }
+.at-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; }
+.at-slider { display: flex; align-items: center; gap: 0.45rem; font-family: ui-monospace, monospace; font-size: 0.8rem; color: #f6d98e; }
+.at-slider input[type="range"] { width: 160px; accent-color: #d4a64a; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+canvas[hidden] { display: none !important; }

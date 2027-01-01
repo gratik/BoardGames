@@ -304,3 +304,9 @@
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Embed mode: zero nested scrollbars, full cabinet + deck visible cleanly */
+html.is-embed .cabinet { --display: min(100%, 520px); }
+html.is-embed .hood { padding: 0.5rem 1rem 0.65rem; }
+html.is-embed .deck { padding: 0.7rem 1.15rem 0.85rem; }
+

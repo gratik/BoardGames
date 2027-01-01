@@ -136,13 +136,14 @@
     z-index: 1;
     display: block;
     width: 100%;
-    height: min(82dvh, 860px);
-    min-height: 540px;
+    height: 760px;
+    min-height: 520px;
     border: 0;
+    overflow: hidden;
     background: transparent;
 }
 
 @media (max-width: 640px) {
     .cabinet-sub, .cabinet-index { display: none; }
-    .cabinet-frame { height: calc(100dvh - 135px); min-height: 460px; }
+    .cabinet-frame { min-height: 460px; }
 }

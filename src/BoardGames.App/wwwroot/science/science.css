@@ -88,3 +88,5 @@ body { background: radial-gradient(circle at 50% 0%, #10253f 0%, #070d16 70%); c
 @media (prefers-reduced-motion: reduce) {
     .sc-btn, .sc-cell { transition: none; }
 }
+
+canvas[hidden] { display: none !important; }
